@@ -46,6 +46,7 @@ public/                   EVERYTHING the website serves (this folder is what get
   gdp-player.js           shared player layer for BOTH apps: rank/XP/streak, daily work orders, lesson quests,
                           practice links, toasts. localStorage key "gdp-player"
   firebase-config.js      PUBLIC Firebase web config (safe to ship; it is not a secret)
+  gdp-adaptive.css        UI-IPAD: phone / tablet / desktop spacing for the lesson site (loaded after index.html's inline styles)
   hark-*.css / hark-*.js  the UI component kit the site was built on (cards, hero, charts). Keep the names; index.html links them
   chart.js, datalabels.js vendored third-party libraries (Chart.js + datalabels plugin); don't edit
   _headers                response headers (keeps /sim-preview/* out of search engines); same file format on Cloudflare Pages and Netlify
@@ -55,6 +56,10 @@ public/                   EVERYTHING the website serves (this folder is what get
     index.html            game markup: header HUD, bay (start) screen, job screen, tool panels, overlays
     sim.js                all game logic and UI (sections marked with "// ----" headers)
     sim.css               game styles (CSS variables at the top)
+    adaptive.css / .js    UI-IPAD: device layouts (phone <= 600, tablet 601-1199 portrait / landscape, desktop >= 1200; body[data-lay]),
+                          Details toggles (ticket, Torque, meter spec & notes, tool explanations). Loaded after sim.css / sim.js
+    diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
+                          full screen, Apple Pencil marks / hover / precise pins
     gdp-fault-engine.js   SERVED COPY of the fault engine (must equal vehicle/engine/gdp-fault-engine.js)
     data/gidipea-car.json minified SERVED COPY of vehicle/gidipea-car.json (must be equal as JSON)
     data/engine/*.json    SERVED COPIES of vehicle/engine/fault-templates.json and gdp-dtc-subset.json
@@ -82,6 +87,7 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_game.py            long Shop Bay game loops: core, fuse, visual, overhaul parts, iPad + desktop
   test_sim.py             older Shop Bay smoke test
   test_frc.py             Ferrari-critique fixes (FRC-xx), own server on port 8781 (runs in --full)
+  test_adaptive.py        UI-IPAD / CAR-02 / DIA-01: layouts at 375, 820x1180, 1180x820, 1280, 1440; car tap keeps scroll; diagram + pen (port 8799)
   shots.py                screenshot helper (python3 tests/shots.py after)
 scripts/
   check-sync.sh           verifies the two engine/data copies are identical

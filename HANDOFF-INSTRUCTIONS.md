@@ -10,6 +10,15 @@ Before starting: read AGENTS.md, claim the task in TEAM-CHECKLIST.md, and run `s
 - Before Pages goes live, the founder adds its domain (the project's `*.pages.dev` address and any custom domain) to Firebase Authentication, Authorized domains, or Google sign-in fails there.
 - `public/_headers` uses the same format on Pages and Netlify; no change needed.
 
+## UI-IPAD / CAR-02 / DIA-01 · Adaptive layout, car taps, diagram tools (DONE 2026-12-05; notes for the next agent)
+- Layouts are keyed on `body[data-lay]` (phone, tabletP, tabletL, desk), set by `public/sim-preview/adaptive.js` from media queries. All layout CSS is in `adaptive.css` (overrides only, loaded after sim.css). To change a layout, edit that file, not sim.css.
+- adaptive.js MOVES `#car-stage` between columns (desk: its own `.col-car`; tabletL: top of `.col-left`; phone / tabletP: before `#panel-host`) and docks the readout window in `#ro-dock` on desk / tabletL. Select elements by id, never by column.
+- Collapsed text (REMOVE NOTHING): ticket "Details" (`.ticket.tk-min`), Torque bubble 2-3 line clamp (tap to read all), meter "Spec & notes" (`#dmm-more`), `<details class="ad-more">` around the scan / Power Probe (safety) / diagram explanations, locked badges in the garage (`details.gp-more`). Tests that read this text still find it in the DOM.
+- No page jumps: use `nearView(el)` (scroll only as far as needed, below the sticky HUD / car) and `holdPlace(el)` (keep an element where it is while content changes; iOS Safari has no scroll anchoring). Never `window.scrollTo(0, …)` for a tap.
+- Car taps: `GDPCarStage.setParts(ids, fn)`; a crowded spot zooms first (2.4x, then 3.8x), the next tap picks. `pickFromCar()` in sim.js opens the part on the meter (or Power Probe if in hand); PDC-U / PDC-I open the fuse box.
+- Diagram: `diagram-tools.js` owns pointer handling on `#sheet-wrap` (touch-action:none; one finger pans the sheet then the page, two fingers pinch). Wire facts come from `E.cm(cfg).circuits[id]` (colour, function) only. Pen marks are per sheet, in memory, study aid only.
+- Test: `python3 tests/test_adaptive.py` (port 8799, in the default test-all run).
+
 ## Started but not finished
 
 As of 2026-12-05 (after the FRC fixes): nothing is half-built in code. PP-02 is still `in progress` for its illustrated-body part (see PP-02 below). GAM-03 and FRC-01..08 / FRC-21 are committed and tested but NOT deployed (deploy freeze). The tested upload zip is `work/gidipea-deploy-ferrari.zip` (outside the source root). The live site is still Netlify deploy `6b13eb216179bde2d5fd3027` (PP-02). Open FRC tasks (FRC-09..20) come from `human-review/FERRARI-CRITIQUE.md`; their what / files / acceptance lines in TEAM-CHECKLIST.md are the step notes.
