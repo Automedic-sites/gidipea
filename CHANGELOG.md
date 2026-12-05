@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · FUS-01 · Interactive fuse boxes · deploy PENDING-FUS01
+## 2026-12-05 · Hark · FUS-01 · Interactive fuse boxes · deploy 6b13de97dd39a88c4e28d2e5 (2026-12-05 4:51 AM ET, live verified: files match)
 - New `public/sim-preview/fusebox.js` (header comment) and an overlay `#fbx` in sim-preview/index.html, opened from a new "Fuse boxes" button in the fixed-points row of the Multimeter and Power Probe boards (Escape / ✕ closes).
 - Under-hood PDC-U and interior PDC-I drawn from the car data, sorted by id: mini fuses coloured by rating (existing FUSECOL), relays as blocks, and a lid diagram (slot, rating, BATT / IGN-RUN supply, what it feeds) with the car data's note that ratings are design choices.
 - Two top test points per fuse (44 px). Test with: **Meter** (RED lead there, BLACK on chassis; same `FUSE:<id>/in|out` checks, readings on the DMM), **Test light** (lights when the engine reads >= 1 V; game-design threshold, labelled), or the **Power Probe tip** (PP-01 display). Points are marked live / dead until the key moves. All billed and logged like any check.

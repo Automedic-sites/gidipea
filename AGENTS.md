@@ -163,7 +163,7 @@ Several AIs and the founder work on this at once.
 
 ## Current state (2026-12-05)
 
-- Live deploy: Netlify deploy `6b13dc3a165de1c1be63012c` (2026-12-05, 4:41 AM ET, SCN-01). Check CHANGELOG.md for the newest deploy; later checkpoint deploys are recorded there first.
+- Live deploy: Netlify deploy `6b13de97dd39a88c4e28d2e5` (2026-12-05, 4:51 AM ET, FUS-01). Check CHANGELOG.md for the newest deploy; later checkpoint deploys are recorded there first.
 - Shipped: unified rank/XP/streak (gdp-player.js), "Your garage" page with rank path and quest board, daily work orders, lesson quests (Study, Check, Prove) with practice links into the Shop Bay, glossary and tap-to-explain terms, quiz pass mark and review, jump bar, Shop Bay fixes (hints, ground leads, search, level picker, How to play).
 - Engine v0.1.3: 2,857 engine checks pass; validate.py PASS (0 errors, 0 warnings); site review 75/75.
 - The Drivetrain and EV/Hybrid lesson quests have only 2 steps because the Shop Bay has no jobs for those systems yet.
