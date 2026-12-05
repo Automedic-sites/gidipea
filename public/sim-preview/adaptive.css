@@ -245,3 +245,4 @@ body.dia-full-open .tray,body.dia-full-open .ro:not(.docked),body.dia-full-open 
 .cs-hs circle{r:4px}
 /* two / three-column layouts: Torque's corner reaction pops over the left column, not over the tool's keys */
 body[data-lay="tabletL"] .t-corner,body[data-lay="desk"] .t-corner{right:auto;left:max(12px,env(safe-area-inset-left));flex-direction:row-reverse}
+.dmm-mute{min-height:46px} /* comfortably >= 44 px at any sub-pixel zoom */
