@@ -60,7 +60,10 @@ public/                   EVERYTHING the website serves (this folder is what get
                           Details toggles (ticket, Torque, meter spec & notes, tool explanations). Loaded after sim.css / sim.js
     car-stage.js          CAR-01/02 + VIS-01/02: the HD plan-view car (snug camera fit, part picker, build variants, lamps, dash)
     car-visuals.js        VIS-02: fault-engine scenario -> what the car shows (build, lamps, dash lamps, corrosion, fans, rough idle)
-    visual.css            VIS-01: shaded palette / material layer, loaded last (after adaptive.css)
+    visual.css            VIS-01: shaded palette / material layer (after adaptive.css)
+    gameux.css / .js      UX-GAME-01: game HUD layer, loaded LAST: crisp radii + one button system, objective tracker in the HUD
+                          (Job card > Verify > Diagnose > Repair > Verify fix > Payout), one next action in the tool hotbar (#gx-next)
+                          with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
                           full screen, Apple Pencil marks / hover / precise pins
     gdp-fault-engine.js   SERVED COPY of the fault engine (must equal vehicle/engine/gdp-fault-engine.js)
@@ -92,6 +95,7 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_frc.py             Ferrari-critique fixes (FRC-xx), own server on port 8781 (runs in --full)
   test_adaptive.py        UI-IPAD / CAR-02 / DIA-01: layouts at 375, 820x1180, 1180x820, 1280, 1440; car tap keeps scroll; diagram + pen (port 8799)
   test_visual.py          VIS-01/02: car fills its stage, headlight-out lamp dark then lit after the fix, corrosion, variants, dash (port 8802)
+  test_gameux.py          UX-GAME-01: tracker + next action walk the whole job loop, reaction in the strip, no LCD overlap, radii, keys (port 8807)
   car_visuals_map.js      VIS-02 report: which jobs show a visible symptom on the car (node tests/car_visuals_map.js)
   shots.py                screenshot helper (python3 tests/shots.py after)
 scripts/
