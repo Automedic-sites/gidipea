@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · GAM-02 · Badges with unlock pop-up · deploy: pending
+## 2026-12-05 · Hark · GAM-02 · Badges with unlock pop-up · deploy 6b13e57803f999ec2d50b1e5 (2026-12-05 5:20 AM ET, live verified: gdp-player.js md5 match, badges grid in live index.html)
 - `public/gdp-player.js`: BADGES list (18: first lesson, first quiz pass, perfect quiz, first fix, 5 / 25 fixes, three-star fix, no-hint fix, Tech / Master fix, 3- and 7-day streaks, 5-fix streak, quest proved, track complete, daily sweep, weekly sweep, Junior Tech rank). Each is derived from stores that already exist (lessons, gdp-player events / claims, the Shop Bay profile gdp-sim-xp), so they are retroactive; only the earned date is stored (`gdp-player.badges`). `badgeCheck()` runs inside `check()` (so after every logged lesson / quiz / job and on site load) and never blocks a challenge award.
 - Garage: "Badges · n / 18" grid (`#garage-badges`), earned emblems solid charcoal with a Go Mango hex edge, locked ones dashed with "how to earn". Technical hex emblems (SVG line icons), no gold.
 - Unlock pop-up: one dialog (role=dialog, aria-modal, labelled), one summary when several unlock at once (existing players), focus on its 48 px "Nice" button, Escape / backdrop closes, focus returns; waits for the Shop Bay level-up and results card so it never covers them awkwardly; reduced motion = no pop animation.

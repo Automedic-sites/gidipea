@@ -92,7 +92,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: public/gdp-player.js (BADGES list, `badges()`, `badgeCheck()` called from `check()`, pop-up UI), public/index.html (garage block), sim.js (call after a job; don't cover the results card awkwardly).
   - Acceptance: badges derive from existing stores so they are retroactive; store only the earned date (`gdp-player.badges`); pop-up is a dialog with focus on its button and Escape to close; no gold (gold is the scan tool's); emblem art is technical/industrial.
   - Depends on: GAM-01 for the weekly-sweep badge (others independent)
-  - Notes: 2026-12-05 Hark. 18 badges derived from existing stores (retroactive), earned date only in gdp-player.badges, garage grid, one accessible summary pop-up (waits for level-up / results). tests/test_badges.js 17/17, review 80/80. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. 18 badges derived from existing stores (retroactive), earned date only in gdp-player.badges, garage grid, one accessible summary pop-up (waits for level-up / results). tests/test_badges.js 17/17, review 80/80. Deploy 6b13e57803f999ec2d50b1e5.
 
 - [ ] **GAM-03 · "One more job" nudge** · Status: todo · Owner: · P1
   - What: a short nudge on the Shop Bay start screen and on the results card that names the nearest goal: an unfinished daily/weekly challenge one fix away, XP to the next level/rank, a badge one fix away, or keeping the fix streak alive.
