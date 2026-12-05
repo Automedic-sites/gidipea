@@ -392,9 +392,16 @@
     var rows = partList().filter(function (P) { return !qy || (P.title + ' ' + P.sub + ' ' + P.id).toLowerCase().indexOf(qy) >= 0; }).slice(0, 60);
     q(el, 'plist').innerHTML = rows.length ? rows.map(function (P) { return '<button type="button" class="ck" data-part="' + esc(P.id) + '"><span class="ic">' + ({ fuse: 'F', relay: 'K', module: 'ECU', battery: '+−', inline: 'C' }[P.kind] || P.pins.length) + '</span><span class="tx"><b>' + esc(P.title) + '</b><small>' + esc(P.sub) + '</small></span></button>'; }).join('') : '<div class="empty-list">No part matches.</div>';
   }
+  // CAR-01 (2026-12-05): the car stage camera follows the part being worked on (car-stage.js; locations are illustrative)
+  function carFocus(id) {
+    if (!window.GDPCarStage || !S || !id) return;
+    var cm = E.cm(S.cm.id), c = E.connectors[id], f = cm.fuseById[id], P = partInfo(id);
+    window.GDPCarStage.focus(id, { zone: c && c.zone, owner: c && (cm.connOwner[id] || c.owner), box: f ? f.box : c && c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null, title: P ? P.title : null });
+  }
   function showPart(id, opts) {
     opts = opts || {};
     if (!partInfo(id)) return false;
+    carFocus(id);
     if (st.part !== id && !opts.keepLeads) { st.pb.red = null; st.pb.black = null; st.pb.next = 'red'; st.pp.tip = null; }
     st.part = id; boards().forEach(function (b) { q(b.el, 'pick').classList.add('hidden'); });
     renderBoards(); return true;
@@ -402,6 +409,7 @@
   // a list / diagram test shows its part with the leads where a tech would put them
   function syncBoardTo(e) {
     var part = partForTp(e.tp), l = leadsForTp(e.tp); if (!part) return;
+    carFocus(part);
     st.part = part; if (l) { st.pb.red = l[0]; st.pb.black = l[1]; st.pb.next = 'red'; }
     if (e.kind === 'R' || e.kind === 'C' || e.kind === 'G') st.pb.mode = 'R'; else if (e.kind === 'V') st.pb.mode = 'V';
     if (e.unplug && e.unplug.indexOf(part) >= 0) st.unplugged[part] = true;
@@ -718,7 +726,7 @@
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + 0.5) * 10) / 10;
-    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) window.GDPCarStage.overview(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -894,6 +902,7 @@
     if (t === 'meter') tipOnce('meter', job.lvl === 'master' ? 'Meter ready.' : 'Tap a cavity to place the RED lead, then the BLACK lead. Or pick a test from the list. I set the key for each test.');
     if (t === 'pprobe') tipOnce('pprobe', job.lvl === 'master' ? 'Power Probe ready.' : 'Power Probe: touch a point, then press + Power or − Ground to run a part. Never on module pins or sensor wires: that can burn them out.');
     if (t === 'scan') scanBoot();
+    if (t === 'scan' && job) carFocus('DLC');
     if (t === 'scan') tipOnce('scan', job.lvl === 'master' ? 'Scan tool connected.' : 'Press SCAN. Codes point to a circuit, not a part.');
     if (t === 'diagram') { tipOnce('diagram', job.lvl === 'master' ? 'Diagrams open.' : 'Tap a numbered test point, or its chip below, to measure it.'); if (st.zoom === 'fit') setZoom('fit'); }
     if (t === 'repair') tipOnce('repair', job.lvl === 'master' ? 'Repair when ready.' : 'Only repair what you have proved. A wrong guess is a comeback.');
@@ -1505,6 +1514,7 @@
     // probe boards
     $('pb').innerHTML = boardHTML(false); $('pp').innerHTML = boardHTML(true);
     if (window.GDPDmm) window.GDPDmm.mount($('dial-host'), function (k) { dialPick(k); });
+    if (window.GDPCarStage) window.GDPCarStage.mount($('car-stage'));
     boards().forEach(function (b) {
       b.el.addEventListener('click', function (e) {
         var t = e.target, x;

@@ -247,9 +247,56 @@ def run_fuse(b):
     check('fuse from the Power Probe: tip reads the fuse test point', float(txt(pg, '#pp-volts').split()[0]) > 11, txt(pg, '#pp-volts'))
     ctx.close()
 
-PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse}
+# ---------------------------------------------------------------- CAR-01
+def run_car(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'car ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-INJ-WINDING-OPEN:INJ2')
+        check(f'{L} car stage on the job screen', pg.is_visible('#car-stage .cs-svg'))
+        # every part the boards can show maps to a spot on the car
+        miss = pg.evaluate("""(() => { const S = window.__sim.scenario, E = S.E, cm = E.cm(S.cm.id), out = [];
+            const ids = Object.keys(E.connectors).concat(Object.keys(cm.fuseById));
+            ids.forEach(id => { const c = E.connectors[id], f = cm.fuseById[id]; const r = window.GDPCarStage.resolve(id, { zone: c && c.zone, owner: c && (cm.connOwner[id] || c.owner), box: f ? f.box : c && c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null });
+              if (!r || !r.p) out.push(id); }); return out; })()""")
+        check(f'{L} every part has a location', not miss, miss[:8])
+        exact = pg.evaluate("""(() => { const S = window.__sim.scenario, E = S.E, cm = E.cm(S.cm.id); let n = 0, a = 0;
+            Object.keys(E.connectors).forEach(id => { const c = E.connectors[id]; if (c.zone === 6) return; const r = window.GDPCarStage.resolve(id, { zone: c.zone, owner: cm.connOwner[id] || c.owner, box: c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null }); n++; if (r.approx) a++; }); return [n, a]; })()""")
+        results[f'{L} approximate locations (non-HV)'] = f'{exact[1]} of {exact[0]}'
+        tap(pg, '#t-meter', touch)
+        pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(700)
+        tf = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transform")
+        check(f'{L} picking the battery zooms the camera', tf != 'none' and 'matrix(1, 0, 0, 1' not in tf and pg.get_attribute('#car-stage', 'data-focus') == 'BAT', tf)
+        check(f'{L} label names the spot', 'Battery' in txt(pg, '#cs-lbl'), txt(pg, '#cs-lbl'))
+        dur = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transitionDuration")
+        check(f'{L} camera move <= 600 ms', all(float(d.strip().rstrip('s')) <= 0.6 for d in dur.split(',')), dur)
+        if lab == 'ipad': shot(pg, '#car-stage', 'car-zoom-battery-ipad.png')
+        # a test from the list moves the camera to that part (injector 2)
+        pg.fill('#m-search', 'INJ2'); pg.wait_for_timeout(100)
+        first = pg.evaluate("(document.querySelector('#m-list .ck[data-tp]')||{}).dataset?.tp")
+        if first:
+            tap(pg, f'#m-list .ck[data-tp="{first}"]', touch); pg.wait_for_timeout(700)
+            check(f'{L} list test moves the camera to its part', pg.get_attribute('#car-stage', 'data-focus') in ('INJ2', 'ECM-A', 'ECM-B', 'ECM-C', 'C101'), pg.get_attribute('#car-stage', 'data-focus'))
+        if lab == 'desktop': shot(pg, '#car-stage', 'car-zoom-injector-desktop.png')
+        tap(pg, '#t-scan', touch); pg.wait_for_timeout(700)
+        check(f'{L} scan tool zooms to the DLC', pg.get_attribute('#car-stage', 'data-focus') == 'DLC')
+        tap(pg, '#cs-all', touch); pg.wait_for_timeout(700)
+        check(f'{L} whole-car button', pg.get_attribute('#car-stage', 'data-focus') == '')
+        tap(pg, '#t-meter', touch); tap(pg, '#pb [data-act="fusebox"]', touch); pg.wait_for_timeout(200)
+        check(f'{L} fuse box zooms to its box', pg.get_attribute('#car-stage', 'data-focus') in ('PDC-U', 'PDC-I'))
+        tap(pg, '#fbx-close', touch)
+        if lab == 'phone': pg.evaluate("window.__sim.showPart('PDC-I' in {} ? 'F51' : 'F51')"); pg.wait_for_timeout(700); shot(pg, '#car-stage', 'car-zoom-interior-fuse-phone.png')
+        check(f'{L} car stage tap targets', not small_targets(pg, '#car-stage'), small_targets(pg, '#car-stage'))
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w, pg.evaluate('document.documentElement.scrollWidth'))
+        ctx.close()
+    ctx, pg = new_page(b, 375, 812, True, 'car rm', rm=True)
+    start(pg, 'T-INJ-WINDING-OPEN:INJ2'); pg.evaluate("window.__sim.showPart('BAT')")
+    check('car reduced motion: camera jumps (no transition)', pg.evaluate("document.getElementById('cs-cam').classList.contains('instant')") and pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transitionDuration") in ('0s',))
+    ctx.close()
+
+PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse, 'car': run_car}
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
-ALL = ['dmm', 'scan', 'fuse']  # parts that are shipped; add each new tool's part when its task is committed
+ALL = ['dmm', 'scan', 'fuse', 'car']  # parts that are shipped; add each new tool's part when its task is committed
 names = ALL if ARG == 'all' else ARG.split(',')
 with sync_playwright() as p:
     b = p.chromium.launch()

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · CAR-01 · Visible car with zoom-to-test-point · deploy: pending (see next entry / checklist)
+- New `public/sim-preview/car-stage.js` (header comment; loaded before sim.js) and a `#car-stage` region on the job screen above the tool panels: a plan-view (top-down, 2.5D shading) technical illustration of the Gidipea Reference Vehicle in the product palette (charcoal / off-white, Go Mango focus ring only).
+- Picking a part (part picker, a test from the list, a diagram test, the fuse boxes, opening the scan tool = DLC) pans and zooms the "camera" there with one CSS transform (550 ms, instant with reduced motion; no per-frame JS, no layout thrash). Label names the spot; "Whole car" button (46 px) zooms out; new job resets to the whole car.
+- Every connector and fuse in the car data maps to a spot (explicit table, then owner / fuse box, then the car data's zone digit marked "approximate spot"; 2 of 116 non-HV parts are approximate). Locations are labelled **illustrative** (a teaching design choice, not a maker's component locator). No specs added; engine and car data unchanged.
+- Tests: `tests/test_tools.py` car part 34/34 at iPad, desktop, phone + reduced motion (every part has a location, camera moves for battery / list test / scan / fuse box, <= 600 ms, tap targets, no overflow). Full suite green: check-sync OK, engine 2857/2857, validate PASS (0 errors), review 75/75, game core 24 + 1, fuse 55, visual 52 + 50, overhaul 44 + 43, pprobe 43/43, tools 176/176 (all parts); 0 console errors.
+
 ## 2026-12-05 · Hark · FUS-01 · Interactive fuse boxes · deploy 6b13de97dd39a88c4e28d2e5 (2026-12-05 4:51 AM ET, live verified: files match)
 - New `public/sim-preview/fusebox.js` (header comment) and an overlay `#fbx` in sim-preview/index.html, opened from a new "Fuse boxes" button in the fixed-points row of the Multimeter and Power Probe boards (Escape / ✕ closes).
 - Under-hood PDC-U and interior PDC-I drawn from the car data, sorted by id: mini fuses coloured by rating (existing FUSECOL), relays as blocks, and a lid diagram (slot, rating, BATT / IGN-RUN supply, what it feeds) with the car data's note that ratings are design choices.

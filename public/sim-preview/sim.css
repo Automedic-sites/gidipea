@@ -911,3 +911,42 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .fb-insp-tx small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
 .fb-insp-btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 @media(max-width:480px){.fb-insp-card{flex-direction:column;align-items:flex-start}.fb-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));padding:8px;gap:6px}.fbx-modes button{font-size:12px}}
+
+/* ---------------------------------------------------------------- CAR-01 (2026-12-05): car stage (car-stage.js), plan view, camera = transform only */
+.car-stage{margin:10px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 rgba(22,24,27,.05)}
+.cs-view{position:relative;height:150px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#FFFDF9,#EFE9DE)}
+@media(min-width:700px){.cs-view{height:220px}}
+@media(min-width:1100px){.cs-view{height:250px}}
+.cs-cam{position:absolute;left:0;top:0;width:100%;transform-origin:0 0;transition:transform .55s cubic-bezier(.22,.8,.2,1);will-change:transform}
+.cs-cam.instant{transition:none}
+.cs-svg{display:block;width:100%;height:auto}
+.cs-shell{stroke:#16181B;stroke-width:3}
+.cs-bay{stroke:#8B8F96;stroke-width:1.5;stroke-dasharray:6 5}
+.cs-tyre{fill:#24272C}.cs-hub{fill:#5A5E65}
+.cs-part{fill:#D9D2C4;stroke:#16181B;stroke-width:2}
+.cs-fan{fill:#E9E3D8;stroke:#16181B;stroke-width:2}
+.cs-thin{fill:none;stroke:#5A5E65;stroke-width:2}.cs-thin-f{fill:#B9AE9A;stroke:#16181B;stroke-width:1.5}
+.cs-lamp{fill:#F6F3EE;stroke:#16181B;stroke-width:2}
+.cs-engine{fill:#C9CDD3;stroke:#16181B;stroke-width:3}.cs-head{fill:#AEB3BA;stroke:#16181B;stroke-width:2}
+.cs-coil{fill:#2A2D32;stroke:#16181B;stroke-width:1.5}.cs-inj{fill:#2563C9;stroke:#16181B;stroke-width:1}
+.cs-motor{fill:#8B8F96;stroke:#16181B;stroke-width:2}
+.cs-bat{fill:#2A2D32;stroke:#16181B;stroke-width:2}.cs-t{fill:#F6F3EE;font:800 18px var(--mono)}
+.cs-fuse{fill:#3A3D43;stroke:#16181B;stroke-width:2}
+.cs-duct{fill:none;stroke:#8B8F96;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.cs-mod{fill:#5A5E65;stroke:#16181B;stroke-width:1.5}
+.cs-exh{fill:none;stroke:#8B8F96;stroke-width:8;stroke-linecap:round}
+.cs-glass{stroke:#16181B;stroke-width:2;opacity:.85}
+.cs-dash{fill:#3A3D43;stroke:#16181B;stroke-width:2}.cs-wheel{fill:none;stroke:#16181B;stroke-width:6}
+.cs-seat{fill:#D3C9B8;stroke:#16181B;stroke-width:2}.cs-console{fill:#B9AE9A;stroke:#16181B;stroke-width:2}
+.cs-door{stroke:#16181B;stroke-width:4;stroke-linecap:round}
+.cs-tank{fill:#E2DBCD;stroke:#16181B;stroke-width:2;stroke-dasharray:8 5}
+.cs-tail{fill:#C2412D;stroke:#16181B;stroke-width:2}
+.cs-labels text{font:800 13px var(--mono);letter-spacing:.14em;fill:#8B8F96}
+.cs-mark{position:absolute;width:0;height:0}
+.cs-mark.hidden{display:none}
+.cs-mark i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--mango);box-shadow:0 0 0 4px rgba(232,89,32,.25);transform:scale(calc(1 / var(--z,1)));transform-origin:center}
+.cs-mark.ping i{animation:csping .9s ease-out 2}
+@keyframes csping{0%{box-shadow:0 0 0 0 rgba(232,89,32,.6)}100%{box-shadow:0 0 0 18px rgba(232,89,32,0)}}
+.cs-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;border-top:1px solid var(--line)}
+.cs-lbl{font:700 12px var(--mono);color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-btn{min-height:46px;min-width:46px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:700 13px var(--sans);color:var(--ink);cursor:pointer;flex:none}
