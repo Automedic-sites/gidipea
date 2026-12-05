@@ -1,5 +1,5 @@
 /* Gidipea Shop Bay: diagnostic game (founder preview). Palette: charcoal #16181B, paper #F6F3EE, Go Mango #E85920. Gold only on the scan tool. */
-:root{--ink:#16181B;--ink2:#24272C;--paper:#F6F3EE;--card:#FFFDF9;--mango:#E85920;--mango2:#FF7A3D;--line:#D3C9B8;--mute:#50555C;--ok:#15803D;--bad:#DC2626;--shop:#D9480F;--shop-d:#9A330A;--ok2:#22C55E;--c-meter:#0891B2;--c-scan:#16A34A;--c-diagram:#7C3AED;--c-pprobe:#EAB308;--c-repair:#E8461E;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;--r:14px;--tray-h:96px;--lane:46px}
+:root{--ink:#16181B;--ink2:#24272C;--paper:#F6F3EE;--card:#FFFDF9;--mango:#E85920;--mango2:#FF7A3D;--line:#D3C9B8;--mute:#50555C;--ok:#15803D;--bad:#DC2626;--shop:#D9480F;--shop-d:#9A330A;--ok2:#22C55E;--c-meter:#0891B2;--c-scan:#16A34A;--c-diagram:#7C3AED;--c-pprobe:#F6F3EE;--c-repair:#E8461E;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;--r:14px;--tray-h:96px;--lane:46px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:96px;scroll-padding-bottom:110px}
 button,input,select{scroll-margin-top:96px;scroll-margin-bottom:110px}
@@ -419,7 +419,7 @@ body.qv-open .hud-qv{background:var(--mango);border-color:var(--mango)}
 .face .cav .num.dim{fill:#5C6067}
 .face .cav .cl{font:700 13px var(--mono);fill:#F6F3EE;text-anchor:middle}
 .face .cav:hover .slot,.face .cav:focus .slot{stroke:var(--mango2);stroke-width:3}
-.face .cav.r .slot{stroke:#FF5A4F;stroke-width:4}.face .cav.b .slot{stroke:#F6F3EE;stroke-width:4}.face .cav.t .slot{stroke:#FFC531;stroke-width:4}
+.face .cav.r .slot{stroke:#FF5A4F;stroke-width:4}.face .cav.b .slot{stroke:#F6F3EE;stroke-width:4}.face .cav.t .slot{stroke:#E85920;stroke-width:4}
 .face .cav.off{cursor:default}.face .cav.off .slot{fill:#202226;stroke:#33363C}
 .face .mkt{font:900 15px var(--sans);fill:#fff;text-anchor:middle}.face .mkt.dk{fill:#16181B}
 .face .mk{animation:mkin .25s cubic-bezier(.2,1.6,.4,1)}
@@ -437,12 +437,12 @@ body.qv-open .hud-qv{background:var(--mango);border-color:var(--mango)}
 .pin-row .pn{font:800 13px var(--mono);background:var(--ink);color:var(--paper);border-radius:8px;min-width:34px;text-align:center;padding:4px 6px}
 .pin-row .pw{flex:1;min-width:0;font-size:14px}.pin-row .pw b{font-family:var(--mono)}
 .pin-row .pw small{display:block;font-size:12px;color:var(--mute)}
-.lt{font:800 10px var(--mono);border-radius:6px;padding:3px 6px;color:#fff}.lt.r{background:#D3302A}.lt.b{background:#16181B}.lt.t{background:#E0A800;color:#16181B}
+.lt{font:800 10px var(--mono);border-radius:6px;padding:3px 6px;color:#fff}.lt.r{background:#D3302A}.lt.b{background:#16181B}.lt.t{background:#E85920;color:#fff}
 
 /* Power Probe */
 .pp-tool{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 4px}
-.pp-body{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#F2C418,#D9A800);color:#16181B;font:900 12px var(--mono);letter-spacing:.14em;border-radius:999px;padding:10px 18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
-.pp-body i{width:12px;height:12px;border-radius:50%;background:#16181B;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.pp-body{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#3A3D43,#16181B);color:#F6F3EE;border:2px solid #5A616B;font:900 12px var(--mono);letter-spacing:.14em;border-radius:999px;padding:10px 18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.pp-body i{width:12px;height:12px;border-radius:50%;background:#E85920;box-shadow:0 0 0 3px rgba(232,89,32,.3)}
 .pp-clip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 18px var(--sans);color:#fff}.pp-clip.r{background:#D3302A}.pp-clip.b{background:#16181B}
 .pp-rocker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .pp-btn{min-height:72px;border-radius:16px;border:0;font:900 20px var(--sans);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
@@ -671,7 +671,7 @@ body.qv-open .t-corner{display:none}
 .tool{--tc:#888;--glow:rgba(255,255,255,.3);position:relative;min-height:76px;max-width:230px;border-radius:18px;background:linear-gradient(180deg,#3B4048,#2A2E34);border:2px solid #14161A;border-bottom:4px solid var(--tc);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 8px rgba(0,0,0,.35);gap:5px;font:800 14px var(--sans);transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,background .2s}
 .tool[data-tool="meter"]{--tc:var(--c-meter);--glow:rgba(14,165,198,.6)}
 .tool[data-tool="scan"]{--tc:var(--c-scan);--glow:rgba(34,197,94,.55)}
-.tool[data-tool="pprobe"]{--tc:var(--c-pprobe);--glow:rgba(250,204,21,.55)}
+.tool[data-tool="pprobe"]{--tc:var(--c-pprobe);--glow:rgba(246,243,238,.45)}
 .tool[data-tool="diagram"]{--tc:var(--c-diagram);--glow:rgba(139,92,246,.6)}
 .tool[data-tool="repair"]{--tc:var(--c-repair);--glow:rgba(239,90,50,.6)}
 .tic{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--tc);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -978,3 +978,10 @@ body.ro-on .panel-host{padding-bottom:190px}
 .ro.docked .ro-where{display:block}
 .cs-read{flex:none;font:800 14px var(--mono);color:#F6F3EE;background:#16181B;border-radius:8px;padding:6px 10px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cs-read.hidden{display:none}.cs-read.out,.cs-read.pos{background:#DC2626}.cs-read.in,.cs-read.gnd{background:#15803D}
+
+/* ---------------------------------------------------------------- PP-02 (2026-12-05): Power Probe in the product palette (gold / yellow is the scan tool's only).
+   Tray tile = off-white with a charcoal icon, panel accent = ink, body = charcoal with a Go Mango tip; the tip marker on the boards is Go Mango. */
+#panel-host[data-tool="pprobe"]{--tc:#16181B}
+.tool[data-tool="pprobe"] .tic{background:#F6F3EE;color:#16181B;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 2px #E85920}
+.pp-body::before{content:"";position:absolute;left:-16px;top:50%;width:0;height:0;margin-top:-6px;border:6px solid transparent;border-right:16px solid #B9BEC5;border-left:0}
+.pp-body::after{content:"";position:absolute;right:-8px;top:50%;width:10px;height:6px;margin-top:-3px;border-radius:2px;background:#5A616B}

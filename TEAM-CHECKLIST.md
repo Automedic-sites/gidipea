@@ -57,6 +57,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: sim.js (Power Probe section), sim.css (`--c-pprobe`, `.pp-*`).
   - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
   - Depends on: PP-01
+  - Notes: 2026-12-05 Hark. Palette part DONE and deployed (no yellow on the probe: off-white tray tile + Go Mango ring, charcoal body, Go Mango tip LED / tip marker; tests/test_tools.py pp 15/15; deploy: see CHANGELOG). STILL OPEN: fuller illustrated probe body, tip-touch animation, dedicated breaker-reset button. Status stays in progress for those.
 
 - [x] **FUS-01 · Interactive fuse boxes** · Status: done · Owner: Hark · P0
   - What: an under-hood box (PDC-U) and interior panel (PDC-I) drawn from the car data (`fuses[].box`, `relays[].box`, ratings, descriptions) with a lid diagram (legend), labelled fuses coloured by rating, top test points on each fuse (test with the meter or a test light), and pull / inspect a fuse with an animation where a blown link is visible. Ties into existing fuse faults (template T-FUSE-OPEN and T-FEED-SHORT-GND).

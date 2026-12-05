@@ -372,9 +372,38 @@ def run_read(b):
         check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w, pg.evaluate('document.documentElement.scrollWidth'))
         ctx.close()
 
-PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse, 'car': run_car, 'read': run_read}
+# ---------------------------------------------------------------- PP-02
+def is_yellow(c):
+    import re, colorsys
+    m = re.findall(r'[\d.]+', c or '')
+    if len(m) < 3: return False
+    r, g, b = [float(x) / 255 for x in m[:3]]
+    if len(m) >= 4 and float(m[3]) == 0: return False
+    h, l, sat = colorsys.rgb_to_hls(r, g, b)
+    return 38 / 360 <= h <= 62 / 360 and sat > 0.5 and 0.3 < l < 0.85
+
+def run_pp(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'pp02 ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-INJ-WINDING-OPEN:INJ2')
+        tap(pg, '#t-pprobe', touch); pg.evaluate("window.__sim.showPart('BAT')"); tap(pg, '#pp .fx.pos', touch); pg.wait_for_timeout(200)
+        cols = pg.evaluate("""() => { const g = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
+            const mk = document.querySelector('#pp g.mk circle'); return { body: g('.pp-body', 'backgroundImage') + ' ' + g('.pp-body', 'backgroundColor'), tile: g('.tool[data-tool="pprobe"] .tic', 'backgroundColor'),
+              under: g('.tool[data-tool="pprobe"]', 'borderBottomColor'), panel: getComputedStyle(document.getElementById('panel-host')).getPropertyValue('--tc'), tip: mk ? mk.getAttribute('fill') : null }; }""")
+        import re
+        allc = re.findall(r'rgba?\([^)]*\)', cols['body']) + [cols['tile'], cols['under']]
+        check(f'{L} no yellow / gold on the Power Probe (body, tray tile, accent)', not any(is_yellow(c) for c in allc), cols)
+        check(f'{L} tip marker is Go Mango, not gold', (cols['tip'] or '').upper() in ('#E85920', ''), cols['tip'])
+        check(f'{L} behaviour unchanged: tip reads battery volts', 11 < float(txt(pg, '#pp-volts').split()[0]) < 14, txt(pg, '#pp-volts'))
+        check(f'{L} tap targets', not small_targets(pg, '#p-pprobe'), small_targets(pg, '#p-pprobe')[:6])
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        shot(pg, '#p-pprobe', f'pp02-power-probe-{lab}.png')
+        ctx.close()
+
+PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse, 'car': run_car, 'read': run_read, 'pp': run_pp}
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
-ALL = ['dmm', 'scan', 'fuse', 'car', 'read']  # parts that are shipped; add each new tool's part when its task is committed
+ALL = ['dmm', 'scan', 'fuse', 'car', 'read', 'pp']  # parts that are shipped; add each new tool's part when its task is committed
 names = ALL if ARG == 'all' else ARG.split(',')
 with sync_playwright() as p:
     b = p.chromium.launch()

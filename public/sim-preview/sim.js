@@ -338,7 +338,7 @@
       s += '<text class="cl" x="' + cx + '" y="' + (cy + 50) + '">' + esc(lab) + '</text>';
       if (mk.red === p.pt) s += '<g class="mk"><circle cx="' + (cx + 25) + '" cy="' + (cy - 25) + '" r="14" fill="#D3302A" stroke="#fff" stroke-width="2.5"/><text x="' + (cx + 25) + '" y="' + (cy - 20) + '" class="mkt">R</text></g>';
       if (mk.black === p.pt) s += '<g class="mk"><circle cx="' + (cx - 25) + '" cy="' + (cy - 25) + '" r="14" fill="#16181B" stroke="#fff" stroke-width="2.5"/><text x="' + (cx - 25) + '" y="' + (cy - 20) + '" class="mkt">B</text></g>';
-      if (mk.tip === p.pt) s += '<g class="mk"><circle cx="' + (cx + 25) + '" cy="' + (cy - 25) + '" r="14" fill="#FFC531" stroke="#16181B" stroke-width="2.5"/><text x="' + (cx + 25) + '" y="' + (cy - 20) + '" class="mkt dk">P</text></g>';
+      if (mk.tip === p.pt) s += '<g class="mk"><circle cx="' + (cx + 25) + '" cy="' + (cy - 25) + '" r="14" fill="#E85920" stroke="#16181B" stroke-width="2.5"/><text x="' + (cx + 25) + '" y="' + (cy - 20) + '" class="mkt dk">P</text></g>';
       s += '</g>';
     });
     return s + '</svg>';
