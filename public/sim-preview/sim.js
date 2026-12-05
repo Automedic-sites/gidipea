@@ -358,7 +358,7 @@
       '<div class="pb-fixed" data-role="fixed">' + FIXED_PTS.map(function (f) { return '<button type="button" class="fx ' + f[2] + '" data-pt="' + f[0] + '"><i></i>' + f[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="chip plug" data-act="plug">Connector: plugged in</button>' +
       (pp ? '<div class="pp-rocker"><button type="button" class="pp-btn pwr" data-pp="power">+ Power<small>12 V to the tip</small></button><button type="button" class="pp-btn gnd" data-pp="ground">− Ground<small>ground to the tip</small></button></div>' +
-        '<div class="pp-out" id="pp-out"><div class="pp-lcd"><span id="pp-amps">0.0 A</span><small id="pp-state">READY</small></div><div class="pp-res" id="pp-res">Nothing applied yet.</div></div>' : '') +
+        '<div class="pp-out" id="pp-out"><div class="pp-volt" id="pp-volt"><div class="pp-leds"><span class="pp-led red" id="pp-led-r"><i></i>RED +</span><span class="pp-led green" id="pp-led-g"><i></i>GRN −</span></div><div class="pp-vread"><span id="pp-volts">----</span><small id="pp-vstate">TIP NOT ON A POINT</small></div></div><div class="pp-vnote" id="pp-vnote">Touch the tip to a point: the display reads its voltage to battery negative.</div><div class="pp-lcd"><span id="pp-amps">0.0 A</span><small id="pp-state">READY</small></div><div class="pp-res" id="pp-res">Nothing applied yet.</div></div>' : '') +
       '<details class="pb-pins-wrap"><summary>Pin list (tap a row to place ' + (pp ? 'the tip' : 'a lead') + ')</summary><div class="pb-pins" data-role="pins"></div></details>';
   }
   function boards() { return [{ el: $('pb'), pp: false }, { el: $('pp'), pp: true }]; }
@@ -379,6 +379,7 @@
       var plug = el.querySelector('[data-act="plug"]'), pluggable = P.kind !== 'fuse' && P.kind !== 'battery';
       plug.classList.toggle('hidden', !pluggable); plug.classList.toggle('on', !!st.unplugged[P.id]);
       plug.textContent = st.unplugged[P.id] ? 'Connector: unplugged (probing the harness side)' : 'Connector: plugged in (back-probing)';
+      if (b.pp && !st.pp.tip) ppShow(null, null);
       if (!b.pp) {
         q(el, 'red-at').textContent = st.pb.red ? ptLabel(st.pb.red) : 'tap a point'; q(el, 'black-at').textContent = st.pb.black ? ptLabel(st.pb.black) : 'tap a point';
         el.querySelectorAll('.lead').forEach(function (x) { x.classList.toggle('on', x.dataset.lead === st.pb.next); });
@@ -408,7 +409,7 @@
   }
   function placePoint(pt, pp) {
     if (!S || !job) return;
-    if (pp) { st.pp.tip = pt; renderBoards(); $('pp-res').textContent = 'Tip on ' + ptLabel(pt) + '. Press + Power or − Ground.'; return; }
+    if (pp) { st.pp.tip = pt; renderBoards(); var pr = ppRead(true); $('pp-res').textContent = 'Tip on ' + ptLabel(pt) + (pr && typeof pr.value === 'number' && pr.available !== false ? ' reads ' + ppVolts(pr) : '') + '. Press + Power or − Ground.'; return; }
     var pb = st.pb;
     if (isGnd(pt) && !pb.armed) pb.next = 'black';
     else if (pb.red && pb.black && !pb.armed) pb.next = 'red';
@@ -442,6 +443,51 @@
   }
 
   // ---------------------------------------------------------------- Power Probe
+  // PP-01 (2026-12-05): the tip READS like a real Power Probe: the voltage of the point to battery negative (the probe's own
+  // ground clip), from the engine (S.resolveProbe + S.probe, same check and same log as a meter lead on that point).
+  // LED thresholds are GAME DESIGN, not a sourced spec: red when the tip sees >= 1 V, green when the engine says the node is
+  // wired to ground (or the tip is on chassis / battery −) and reads under 0.1 V, no LED otherwise (open / floating).
+  // Where the engine has no number (signal pins not sourced yet, safety rules) the display shows ---- and the engine's own note.
+  var PP_RED_V = 1.0, PP_GND_V = 0.1;
+  function ppVolts(r) { return r.display || (h1(r.value) + ' V'); }
+  function ppRead(bill) {
+    var pt = st.pp.tip; if (!S || !job || !pt) return null;
+    var conn = partOfPoint(pt), opts = {}; if (conn && E.connectors[conn] && st.unplugged[conn]) opts.unplug = [conn];
+    var r;
+    if (pt === 'BAT/NEG') r = { value: 0, unit: 'V', basis: 'physics', display: '0.00 V', note: 'tip on battery negative: the same point as the probe\'s own ground clip' };
+    else {
+      var rs; try { rs = S.resolveProbe(pt, 'BAT/NEG', 'V'); } catch (err) { rs = { error: err.message }; }
+      if (rs && rs.multi) rs = rs.multi.filter(function (c) { return preCond(c.pre) === st.key; })[0] || rs.multi[0];
+      if (!rs || rs.error) r = { available: false, value: null, note: (rs && rs.error) || 'The probe cannot read that point.' };
+      else if (bill && !job.closed) {
+        // billed like a meter reading (KIND_COST), logged in the work notes; the key stays where the tech put it
+        var e = Object.assign({}, entryFor(rs.tp)); e.cond = null; e.leads = [pt, 'BAT/NEG']; e.title = 'Power Probe read: ' + e.title;
+        if (opts.unplug) e.unplug = opts.unplug; else e.unplug = null;
+        var res = measure(e, function (cond, o) { return S.probe(pt, 'BAT/NEG', 'V', cond, o); }); r = res ? res.r : null;
+      } else { try { r = S.probe(pt, 'BAT/NEG', 'V', st.key, opts); } catch (err) { r = { available: false, value: null, note: err.message }; } }
+    }
+    ppShow(pt, r); return r;
+  }
+  function ppShow(pt, r) {
+    var vEl = $('pp-volts'); if (!vEl) return;
+    var led = 'none', txt = '----', state = 'TIP NOT ON A POINT', nt = 'Touch the tip to a point: the display reads its voltage to battery negative.';
+    if (pt && r) {
+      var num = typeof r.value === 'number' && r.available !== false;
+      if (num) {
+        txt = ppVolts(r);
+        if (r.value >= PP_RED_V) { led = 'red'; state = 'POSITIVE · RED LED'; }
+        else if (Math.abs(r.value) < PP_GND_V && (isGnd(pt) || /wired to ground/.test(r.note || ''))) { led = 'green'; state = 'GROUND · GREEN LED'; }
+        else if (/no path to supply/.test(r.note || '')) state = 'OPEN · NO LED';
+        else state = 'LOW · NO LED';
+      } else state = r.available === false ? 'NO READING' : r.basis === 'TBD-unsourced' ? 'NOT SOURCED YET' : 'NOT PROBED';
+      nt = ptLabel(pt) + ' · key ' + KEY[st.key] + (r.text ? ' · ' + r.text : '') + (r.note ? ' · ' + cap(r.note) : '') + (r.basis && num ? ' (' + r.basis + ')' : '');
+    }
+    vEl.textContent = txt; $('pp-vstate').textContent = state; $('pp-vnote').textContent = nt;
+    $('pp-led-r').classList.toggle('on', led === 'red'); $('pp-led-g').classList.toggle('on', led === 'green');
+    $('pp-led-r').setAttribute('aria-label', 'red LED ' + (led === 'red' ? 'on' : 'off')); $('pp-led-g').setAttribute('aria-label', 'green LED ' + (led === 'green' ? 'on' : 'off'));
+    var pv = $('pp-volt'); pv.dataset.led = led;
+    if (pt && r && !RM.matches) { pv.classList.remove('settle'); void pv.offsetWidth; pv.classList.add('settle'); }
+  }
   function ppApply(mode) {
     if (!S || !job || job.closed) return;
     var pt = st.pp.tip; if (!pt) { say('Touch the probe tip to a point on the part first.'); return; }
@@ -772,6 +818,7 @@
       var kt = document.querySelector('#mini-read .mk'); if (kt) { kt.textContent = 'key: ' + KEY[c]; restart($('mini-read'), 'key-flash'); }
       var qk = document.querySelector('#qv-read .mk'); if (qk) { qk.textContent = 'key: ' + KEY[c]; restart($('qv-read'), 'key-flash'); }
     }
+    if (job && st.pp.tip) ppRead(false); // PP-01: the probe display follows the key (display only, not billed)
   }
 
   // ---------------------------------------------------------------- tools
@@ -1088,6 +1135,7 @@
     if (!job || job.closed || !st.rTarget || !st.rAction) return;
     if (st.rAction === 'charge') { doCharge(); return; }
     var a = { action: st.rAction, target: st.rTarget }, lbl = actLabel(), r = S.repair(a); addHours(0.5);
+    if (st.pp.tip) ppRead(false); // PP-01: the probe display shows the repaired circuit
     note('Repair: ' + esc(lbl + ': ' + targetName(a.target)) + ' → <b class="' + (r.fixed ? 'in' : 'out') + '">' + (r.fixed ? 'fixed' : r.blew_again ? 'blew again' : r.wasted_part ? 'wasted part' : 'comeback') + '</b>', 0.5);
     if (r.fixed) { job.verify = r.verification; say('That did it! Let us hand the keys back.'); setTimeout(function () { finish(true); }, 500); }
     else comeback(r);
@@ -1308,7 +1356,7 @@
           var a = x.dataset.act;
           if (a === 'change') { var pk = q(b.el, 'pick'); pk.classList.toggle('hidden'); if (!pk.classList.contains('hidden')) { q(b.el, 'search').value = ''; renderPartPick(b.el); } }
           if (a === 'diagram') openQV();
-          if (a === 'plug' && st.part) { st.unplugged[st.part] = !st.unplugged[st.part]; renderBoards(); say(st.unplugged[st.part] ? 'Unplugged ' + st.part + '. You are probing the harness side now.' : 'Plugged ' + st.part + ' back in. You are back-probing.'); }
+          if (a === 'plug' && st.part) { st.unplugged[st.part] = !st.unplugged[st.part]; renderBoards(); if (st.pp.tip) ppRead(false); say(st.unplugged[st.part] ? 'Unplugged ' + st.part + '. You are probing the harness side now.' : 'Plugged ' + st.part + ' back in. You are back-probing.'); }
         }
       });
       b.el.addEventListener('keydown', function (e) { var x = e.target.closest('g[data-pt]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); placePoint(x.getAttribute('data-pt'), b.pp); } });

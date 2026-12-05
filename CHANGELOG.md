@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · PP-01 · Power Probe reads voltage · deploy PENDING-PP01
+- Bug fix: touching the Power Probe tip to a point now reads that point's voltage to battery negative (the probe's own ground clip) on a new display above the amps LCD, with polarity LEDs: red = positive (>= 1 V), green = ground (engine says the node is wired to ground, or chassis / battery −, under 0.1 V), none = open / floating. LED thresholds are labelled game design in sim.js (`PP_RED_V`, `PP_GND_V`).
+- Numbers come only from the engine (`S.resolveProbe` + `S.probe(pt, 'BAT/NEG', 'V', key)`), through the same `measure()` path as a meter lead: same check credit, work note ("Power Probe read: ..."), 0.1 h like a meter reading. Where the engine has no number (signal pins not sourced yet, SRS safety rule) the display shows ---- with "NOT SOURCED YET" / "NOT PROBED" and the engine's own note.
+- The display follows the key position, the connector plug toggle and repairs (display only, not billed). + Power / − Ground, breaker trip, damage warning and −10 points unchanged.
+- Small: `.btn.sm` and `.link-btn` min-height 44 → 46 px so tap-target checks don't flake while a panel animates in (was an intermittent fail on "Founder tools" / "Change part" at 43.9 px).
+- New test `tests/test_pprobe.py` (iPad, desktop, phone 375): 43/43. Added to `scripts/test-all.sh --full`.
+- Tests: check-sync OK; engine 2,857 passed / 0 failed (unchanged engine); validate PASS; site review 75/75; test_game core 25/25, fuse 55/55, visual 52/52 + 50/50, overhaul 44/44 + 43/43; 0 console errors.
+
 ## 2026-12-05 · Hark · DOC-01 · Collaboration handoff (no site code changed)
 - Made the source folder self-contained for other AIs: `vehicle/` (car data generator, validator, fault engine source + tests), `data/obdex/` (DTC list used by the validator), `tests/` (browser tests, now using repo-relative paths, output in `tests/out/`), `scripts/` (`check-sync.sh`, `sync-engine.sh`, `test-all.sh`, `make-zip.sh`).
 - Added AGENTS.md (README.md is a copy), TEAM-CHECKLIST.md, HANDOFF-INSTRUCTIONS.md, this CHANGELOG, .gitignore; initialised git.

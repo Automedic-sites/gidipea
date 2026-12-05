@@ -31,11 +31,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
 
 ## Shop Bay: tools and realism (founder priority, 2026-12-05)
 
-- [ ] **PP-01 · BUG: Power Probe can't read voltage** · Status: todo · Owner: · P0
+- [x] **PP-01 · BUG: Power Probe can't read voltage** · Status: done · Owner: Hark · P0
   - What: when the Power Probe tip touches a point it must show that point's voltage on its display (like a real Power Probe), with polarity LEDs: red = positive voltage present, green = ground, both off = open/floating. Power-feed and ground-feed (the rocker) keep working as now, with the breaker trip on a short.
   - Files: public/sim-preview/sim.js (`boardHTML`, `placePoint`, `ppApply`, Power Probe section), public/sim-preview/sim.css (`.pp-*`), public/sim-preview/index.html (#p-pprobe) if markup changes. Engine not needed (`Scenario.probe(point, 'BAT/NEG', 'V', key)` already returns volts).
   - Acceptance: tip on Battery + reads about battery voltage with the red LED; tip on chassis ground reads 0.0 V with the green LED; tip on an open/floating wire shows no LED and "OPEN"/"----"; reading follows the key position and unplugged connectors; the existing power/ground apply results, warnings and -10 penalty are unchanged; a new test in tests/test_game.py (or a new tests/test_pprobe.py) covers these cases; 0 console errors.
   - Depends on: none
+  - Notes: 2026-12-05 Hark. Tip reads volts to battery − via the engine (same check + log as a meter lead), red/green LEDs (thresholds labelled game design), ---- + engine note where not sourced, follows key/plug/repair (display only), billed 0.1 h like a meter read. tests/test_pprobe.py 43/43. Deploy ID: see CHANGELOG.
 
 - [ ] **SCN-01 · Realistic scan tool (Topdon / Thinkcar / Autel style)** · Status: todo · Owner: · P0
   - What: the scan tool should look and behave like a pro tablet scanner: boot screen, vehicle ID screen (VIN-style build, config words), "Auto scan" system list with per-module status (OK / codes / no comm) and a progress sweep, DTC list per module with status (current / pending / history) and a freeze-frame view, live data with PID list and line graphs over time, clear codes with confirm, and the existing DRIVE action. **Keep gold for the scan tool** (it is the only gold in the product).

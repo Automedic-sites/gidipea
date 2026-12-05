@@ -13,6 +13,7 @@ run python3 vehicle/validate.py
 run python3 tests/test_review.py
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done
+  run python3 tests/test_pprobe.py
 fi
 echo; [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail
