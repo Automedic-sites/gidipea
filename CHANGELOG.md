@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · GAM-03 · "One more job" nudge · deploy: pending
+## 2026-12-05 · Hark · GAM-03 · "One more job" nudge · NOT DEPLOYED: Netlify blocked the upload (team credits used up for this billing cycle; "new deploys are blocked until credits are added"). Committed and tested; deploy zip ready at work/gidipea-deploy-gam03.zip. Live stays 6b13eb216179bde2d5fd3027 (PP-02)
 - `public/gdp-player.js`: `nudge()` names the single nearest goal from the same state the rest of the file uses (always true): a daily Shop Bay work order one fix away → a weekly Shop Bay challenge one fix away (goal − progress = 1) → a badge one fix away (First fix, Five cars, Twenty-five cars, Hot hands) → the fix streak → XP to the next level. One line.
 - Shop Bay: a "NEXT GOAL" line directly above the Next customer button on the bay screen (`#bay-nudge`) and on the results card (`#w-nudge`), refreshed in `renderHud()` and before the results card opens. No new button (it sits next to the existing Next customer button). Go Mango edge, off-white tint.
 - Tests: new `tests/test_nudge.js` 7/7 (each priority branch, numbers match state, one short line); `tests/test_game.py` core +2 checks (bay nudge next to b-next, results nudge equals `nudge()` and sits next to w-next) 27/27. Full browser suite: review 80/80, game core 27, fuse 55, visual 102, overhaul 87, pprobe 43/43, tools 287/287; weekly 13/13, badges 17/17; engine unchanged; 0 console errors.

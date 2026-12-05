@@ -107,7 +107,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: public/gdp-player.js (`nudge()`), sim.js (`renderHud`, `finish`), sim.css, index.html (#scr-bay, #win-card).
   - Acceptance: always truthful (computed from state), never more than one line + one button, tap target >= 44 px, sits next to the Next customer button.
   - Depends on: nicer after GAM-01 and GAM-02
-  - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. NOT DEPLOYED: Netlify production deploys paused (team out of credits for the billing cycle). Re-upload the public/ zip once credits are added or the cycle resets.
 
 ## Shop Bay content and engine
 
@@ -116,6 +116,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: vehicle/gen_car.py (test points for BRK), vehicle/engine/fault-templates.json and gdp-fault-engine.js (template + monitor + codes), vehicle/gen_svg.py (BRK sheet, see SVG-03), then scripts/sync-engine.sh; public/gdp-player.js (PRACTICE entries for GDP-DRV-*); sim.js (system names).
   - Acceptance: only sourced specs (WSS-1 and cited sources) or values labelled design; DTCs only from data/obdex (no maker-specific codes invented); `node vehicle/engine/test.js` and `python3 vehicle/validate.py` pass; check-sync OK; the DRV quests show 3 steps and can be completed.
   - Depends on: ENG-01 (engine lock), SVG-03
+  - Notes: 2026-12-05 Hark (scoping only, not started). DTCs available in data/obdex: C0031 LF WSS, C0032 LF WSS supply, C0034 RF WSS, C0035 RF supply, and the rest of C0030-C003B (tone wheels / rear sensors). Car data: WSS-LF/RF/LR/RR on BRK, expected value WSS-1 [S37][S38][S41] = active 2-wire 7 mA low / 14 mA high (error < 3.9 mA), passive example >= 0.8 V AC at ~5 mph; gen_car.py says sensor type (active vs passive) is not chosen yet, so choose active first (it has the sourced current thresholds) and label that a design choice. Engine has no current (A) readings yet (ENG-02), so a first job should be judged with what the engine can do (open / short / supply volts), no invented mA readings. Needs the BRK sheet (SVG-03) for the Prove-it step.
 
 - [ ] **JOB-02 · EV / hybrid Shop Bay jobs** · Status: todo · Owner: · P2
   - What: jobs for GDP-EVH-101..104 (for example a loss-of-isolation fault judged against the sourced HV-5 threshold, or a 12 V-side contactor/interlock feed fault). HV configs are currently future stubs. Safety first: the game must enforce the de-energize / prove-dead procedure before any HV measurement, and keep every HV safety note.
