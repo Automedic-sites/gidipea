@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-03 · Phone HUD: one-line shop clock, no streak / level collision · not deployed
+- Ferrari critique #7: at 375 px the `.hud-lvl` block collapsed to about 5 px (min-width 0) while its 36 px level badge overflowed, so the streak flame sat on the badge, and the clock printed "0.0" over "h".
+- `public/sim-preview/sim.css` (FRC-03 block): at <= 560 px the level block, streak and clock no longer shrink, the clock value does not wrap, and the HUD gap is 6 px. At <= 400 px the logo is 28 px tall; at <= 360 px the clock icon hides. Nothing is removed at 375 px.
+- Tests: `tests/test_frc.py` part `hud` 12/12 (no overlap, one-line clock, HUD fits, no overflow at 820 / 1280 / 375).
+
 ## 2026-12-05 · Hark · FRC-02 · Readout window is a slim strip that no longer covers the tools · not deployed
 - Ferrari critique #2: the floating readout (UI-READ) was about 300x190 px. On the iPad it sat over the BLACK lead card and the Volts / Ohms switch; on a phone it took about a quarter of the screen over the meter board.
 - `public/sim-preview/sim.css` (FRC-02 block at the end): the floating window (not docked) is now a one-row strip, about 65-70 px tall: tool name and where line on top, mode label with 30 px digits and unit (28 px on a phone; 24 px for long values), the state pill, and the 46 px Hide button. It is 460 px wide at the bottom right on iPad and desktop, full width on a phone. Same parts and the same mirror rules as UI-READ, so nothing is removed. The mode label is hidden on a phone only, where the LCD beside it already shows the mode. Docked inside the fuse box it keeps its full layout. Job screen bottom padding is now 110 px (was 190).

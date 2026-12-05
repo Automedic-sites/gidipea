@@ -104,10 +104,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. Floating readout = one-row strip (~65-70 px) in sim.css; docked fuse-box layout unchanged. test_frc strip 15/15, tools read 96/96. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-03 · Phone HUD: clock wraps, streak collides with level badge** · Status: todo · Owner:  · P1
+- [x] **FRC-03 · Phone HUD: clock wraps, streak collides with level badge** · Status: done · Owner: Hark · P1
   - What: keep "0.0 h" on one line, give the streak its own gap at 375 px.
   - Files: public/sim-preview/sim.css (HUD)
   - Acceptance: at 375 the clock value is one line; streak box does not overlap #lvl-num; no overflow
+  - Notes: 2026-12-05 Hark. sim.css FRC-03 block: level block / streak / clock flex:none + nowrap on phones. test_frc hud 12/12. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-04 · Results title tells the truth** · Status: todo · Owner:  · P1

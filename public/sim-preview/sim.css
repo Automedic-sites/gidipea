@@ -1007,3 +1007,15 @@ body.ro-on .panel-host{padding-bottom:190px}
 .ro:not(.docked) .ro-box.long .ro-val b{font-size:24px}
 @media(max-width:480px){.ro:not(.docked){left:8px;right:8px;width:auto;padding:5px 6px 5px 10px;column-gap:8px}.ro:not(.docked) .ro-val b{font-size:28px}.ro:not(.docked) .ro-box.long .ro-val b{font-size:24px}.ro:not(.docked) .ro-lbl{display:none}.ro:not(.docked) .ro-x{padding:0 8px}}
 body.ro-on .panel-host{padding-bottom:110px}
+
+/* ---------------------------------------------------------------- FRC-03 (2026-12-05, Ferrari critique): phone HUD. The level block no longer collapses
+   under the streak, and the shop clock reads "0.0 h" on one line. */
+@media(max-width:560px){
+  .hud{gap:6px;padding-left:8px;padding-right:8px}
+  .hud-lvl{flex:none}
+  .hud-streak{flex:none;padding:0 2px}
+  .hud-clock{flex:none;white-space:nowrap;padding:5px 8px}
+  .hud-clock b{font-size:17px;white-space:nowrap}
+}
+@media(max-width:400px){.logo{height:28px;width:auto}}
+@media(max-width:360px){.hud-clock .clk{display:none}}

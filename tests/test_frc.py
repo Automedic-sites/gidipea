@@ -98,8 +98,22 @@ def run_strip(b):
         check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
         ctx.close()
 
-PARTS = {'score': run_score, 'strip': run_strip}
-ALL = ['score', 'strip']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-03 phone HUD: one-line clock, no streak / level collision
+def run_hud(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'hud ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10')
+        g = pg.evaluate("""() => { const R = i => document.getElementById(i).getBoundingClientRect(), n = R('lvl-num'), s = R('hud-streak'), c = R('clk-h'), k = R('clock'), q = R('b-qv'), hp = R('b-help');
+            return { overlap: s.left < n.right - 0.5, clkH: c.height, clkFs: parseFloat(getComputedStyle(document.getElementById('clk-h')).fontSize), clkOver: k.right > q.left + 0.5, helpR: hp.right }; }""")
+        check(f'{L} streak does not overlap the level badge', not g['overlap'], g)
+        check(f'{L} clock "0.0 h" on one line', g['clkH'] < g['clkFs'] * 1.6, g)
+        check(f'{L} HUD fits the width', not g['clkOver'] and g['helpR'] <= w, g)
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud}
+ALL = ['score', 'strip', 'hud']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')
