@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · GAM-01 · Weekly challenges · deploy: pending
+- `public/gdp-player.js`: new WEEKLY list (9 challenges in three groups: learn, Shop Bay, wild; 100-150 XP each), `weekKey()` (local Monday; Sunday belongs to the week before; resets Monday 00:00 local), `weeklyTally(wk)` computed only from logged events (study / quiz / job events, lesson days, daily sweeps), `weekly()` picks one per group seeded by the week key (same set for everyone that week), claims stored once per week under `claimedW[week]` inside the existing gdp-player store, +100 XP weekly sweep bonus, toasts via the existing toast. XP lands in the one shared rank (bonus). `weeklyHTML()` card with progress bars (role=progressbar) and "n / goal".
+- `public/index.html`: "This week's challenges" card on Your garage, right under Today's work orders (`#garage-weekly`). Nothing removed.
+- Tests: new `tests/test_weekly.js` (fake dates + fake localStorage) 13/13: week key, same picks all week, rotation, tally only inside the week, claim once, sweep, XP into the shared bonus, toast, Monday rollover. `tests/test_review.py` +1 check (garage weekly card) 76/76; game core-ipad 24/24, overhaul-ipad 44/44; check-sync OK; engine unchanged. `scripts/test-all.sh` now runs test_weekly.js.
+
 ## 2026-12-05 · Hark · CAR-01 · Visible car with zoom-to-test-point · deploy 6b13e0af0ac0862c08c22467 (2026-12-05 5:00 AM ET, live verified: JS/CSS md5 match; HTML equal apart from Netlify's injected comment + HUD script)
 - New `public/sim-preview/car-stage.js` (header comment; loaded before sim.js) and a `#car-stage` region on the job screen above the tool panels: a plan-view (top-down, 2.5D shading) technical illustration of the Gidipea Reference Vehicle in the product palette (charcoal / off-white, Go Mango focus ring only).
 - Picking a part (part picker, a test from the list, a diagram test, the fuse boxes, opening the scan tool = DLC) pans and zooms the "camera" there with one CSS transform (550 ms, instant with reduced motion; no per-frame JS, no layout thrash). Label names the spot; "Whole car" button (46 px) zooms out; new job resets to the whole car.

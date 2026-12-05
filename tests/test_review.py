@@ -148,6 +148,7 @@ with sync_playwright() as pw:
     # back on the site
     p.goto(B+'#profile'); p.wait_for_timeout(800)
     ck('garage: rank path + quest board', p.locator('#garage-x .gp-ranks li').count()==7 and p.locator('#garage-x .x-plist li').count()==20)
+    ck('garage: weekly challenges card (GAM-01)', p.locator('#garage-weekly .gp-ch').count()==3 and p.locator('#garage-weekly [role=progressbar]').count()==3 and 'resets monday' in p.inner_text('#garage-weekly').lower())
     p.screenshot(path=OUT+'7-garage-ipad.png', full_page=True)
     p.goto(B+'#learn'); p.wait_for_timeout(700)
     ck('roadmap quest marks', p.locator('.x-mod__q').count()>=1)

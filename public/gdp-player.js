@@ -48,11 +48,27 @@
     { id: 'w-two-lessons', g: 'wild', xp: 40, t: 'Two-lesson night', s: 'Study two different lessons today.', ok: function (x) { return x.studyIds >= 2; } }
   ];
   var SWEEP = 50;
+  /* GAM-01 (2026-12-05): weekly challenges. Same 3 for everyone in a week (seeded by the week's Monday), reset Monday 00:00 local
+     time, computed only from logged events (no new store besides the claim list), XP into the one shared rank. */
+  var WEEKLY = [
+    { id: 'wk-3lessons', g: 'learn', xp: 100, t: 'Three lessons', s: 'Study 3 different lessons this week.', goal: 3, val: function (x) { return x.studyIds; } },
+    { id: 'wk-3quiz', g: 'learn', xp: 100, t: 'Quiz run', s: 'Pass 3 quizzes this week (80% or better).', goal: 3, val: function (x) { return x.pass; } },
+    { id: 'wk-5cars', g: 'bay', xp: 120, t: 'Five-car week', s: 'Fix 5 Shop Bay jobs this week.', goal: 5, val: function (x) { return x.fix; } },
+    { id: 'wk-clean3', g: 'bay', xp: 100, t: 'Clean sheet', s: 'Fix 3 jobs with no comeback this week.', goal: 3, val: function (x) { return x.clean; } },
+    { id: 'wk-3star', g: 'bay', xp: 100, t: 'Three-star tech', s: 'Earn 3 stars on one fix this week.', goal: 1, val: function (x) { return x.star3; } },
+    { id: 'wk-show4', g: 'wild', xp: 120, t: 'Show up', s: 'Be active on 4 different days this week.', goal: 4, val: function (x) { return x.days; } },
+    { id: 'wk-master', g: 'wild', xp: 150, t: 'Master class', s: 'Fix a Master level job this week.', goal: 1, val: function (x) { return x.master; } },
+    { id: 'wk-systems', g: 'wild', xp: 120, t: 'Every system', s: 'Fix jobs in 3 different systems this week.', goal: 3, val: function (x) { return x.systems; } },
+    { id: 'wk-grinder', g: 'wild', xp: 120, t: 'Daily grinder', s: 'Finish all 3 daily work orders on 2 days this week.', goal: 2, val: function (x) { return x.sweeps; } }
+  ];
+  var WEEK_SWEEP = 100;
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function json(k, d) { try { var r = ls(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function day(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function weekKey(d) { d = d ? new Date(d.getTime()) : new Date(); var k = (d.getDay() + 6) % 7; d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - k); return day(d); }
+  function weekDays(wk) { var p = wk.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2], 12), out = []; for (var i = 0; i < 7; i++) { out.push(day(d)); d.setDate(d.getDate() + 1); } return out; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function xpFor(n) { return 100 * (n - 1) * n; }
   function levelOf(xp) { var n = 1; while (xp >= xpFor(n + 1)) n++; return n; }
@@ -102,11 +118,36 @@
       var x = GP.tally(d), cl = store().claimed[d] || [];
       return pick.map(function (c) { return { id: c.id, g: c.g, xp: c.xp, t: c.t, s: c.s, done: c.ok(x), claimed: cl.indexOf(c.id) >= 0 }; });
     },
+    weekKey: weekKey,
+    weeklyTally: function (wk) {
+      var dd = weekDays(wk), x = { study: 0, studyIds: 0, pass: 0, fix: 0, clean: 0, star3: 0, master: 0, days: 0, systems: 0, sweeps: 0 }, ids = {}, days = {}, sys = {}, s = store();
+      store().ev.forEach(function (e) {
+        if (dd.indexOf(e.d) < 0) return; days[e.d] = 1;
+        if (e.k === 'study') { x.study++; ids[e.id] = 1; }
+        if (e.k === 'quiz' && e.n && e.s / e.n >= 0.8) x.pass++;
+        if (e.k === 'job' && e.won) { x.fix++; if (!e.cb) x.clean++; if (e.stars >= 3) x.star3++; if (e.lvl === 'master') x.master++; if (e.sys) sys[e.sys] = 1; }
+      });
+      (lessons().days || []).forEach(function (d) { if (dd.indexOf(d) >= 0) days[d] = 1; });
+      dd.forEach(function (d) { if ((s.claimed[d] || []).indexOf('sweep') >= 0) x.sweeps++; });
+      x.studyIds = Object.keys(ids).length; x.days = Object.keys(days).length; x.systems = Object.keys(sys).length; return x;
+    },
+    weekly: function (d) {
+      var wk = weekKey(d), seed = 0; for (var i = 0; i < wk.length; i++) seed = (seed * 37 + wk.charCodeAt(i)) >>> 0;
+      var g = function (k) { return WEEKLY.filter(function (c) { return c.g === k; }); };
+      var a = g('learn'), b = g('bay'), w = g('wild');
+      var pick = [a[seed % a.length], b[(seed >>> 4) % b.length], w[(seed >>> 8) % w.length]];
+      var x = GP.weeklyTally(wk), cl = (store().claimedW || {})[wk] || [];
+      return pick.map(function (c) { var v = Math.min(c.goal, c.val(x)); return { id: c.id, g: c.g, xp: c.xp, t: c.t, s: c.s, goal: c.goal, n: v, done: v >= c.goal, claimed: cl.indexOf(c.id) >= 0, week: wk }; });
+    },
     /* award XP for newly finished challenges (and the 3-of-3 sweep). Returns what was just earned, for a toast. */
     check: function () {
       var d = day(), cs = GP.challenges(d), s = store(), cl = s.claimed[d] = s.claimed[d] || [], got = [];
       cs.forEach(function (c) { if (c.done && cl.indexOf(c.id) < 0) { cl.push(c.id); s.bonus += c.xp; got.push({ t: c.t, xp: c.xp }); } });
       if (cs.every(function (c) { return c.done; }) && cl.indexOf('sweep') < 0) { cl.push('sweep'); s.bonus += SWEEP; got.push({ t: 'Daily sweep: all three done', xp: SWEEP }); }
+      // GAM-01 weekly: claimed once per week, plus a weekly sweep bonus
+      var wk = weekKey(), ws = GP.weekly(), cw = (s.claimedW = s.claimedW || {})[wk] = s.claimedW[wk] || [];
+      ws.forEach(function (c) { if (c.done && cw.indexOf(c.id) < 0) { cw.push(c.id); s.bonus += c.xp; got.push({ t: 'Weekly: ' + c.t, xp: c.xp }); } });
+      if (ws.every(function (c) { return c.done; }) && cw.indexOf('sweep') < 0) { cw.push('sweep'); s.bonus += WEEK_SWEEP; got.push({ t: 'Weekly sweep: all three done', xp: WEEK_SWEEP }); }
       if (got.length) { save(s); got.forEach(function (g) { GP.toast('Challenge complete \u00b7 ' + g.t, '+' + g.xp + ' XP'); }); }
       return got;
     },
@@ -147,6 +188,8 @@
         '.gp-ch>div{padding-right:34px;min-width:0}',
         '.gp-ch b{display:block;font-size:15px;line-height:1.25}.gp-ch span{display:block;font-size:13px;opacity:.75;line-height:1.35;margin-top:2px}',
         '.gp-ch em{position:absolute;top:10px;right:12px;font:700 12px "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:#E85920}',
+        '.gp-prog{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.25);margin-top:8px;overflow:hidden}.gp-prog>span{display:block;height:100%;background:#E85920;border-radius:6px;opacity:1}.gp-ch.is-done .gp-prog>span{background:#2F7D4F}',
+        '.gp-progn{font:700 12px "JetBrains Mono",ui-monospace,monospace;margin-top:3px}',
         '.gp-ch.is-done{border-color:#2F7D4F;background:rgba(47,125,79,.10)}.gp-ch.is-done i{background:#2F7D4F;border-color:#2F7D4F;color:#fff;opacity:1}.gp-ch.is-done em{color:#2F7D4F}',
         '.gp-ch[data-g="bay"]:not(.is-done) i{color:#E85920}',
         '.gp-hud{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;min-height:44px;padding:4px 10px 4px 4px;border-radius:999px;border:1.5px solid rgba(127,127,127,.35)}',
@@ -187,6 +230,14 @@
       var mid = new Date(); mid.setHours(24, 0, 0, 0); var left = Math.max(0, mid - Date.now()), h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000);
       return '<div class="gp-daily"><div class="gp-daily__h"><b>' + esc(opts.title || 'Today\u2019s work orders') + ' \u00b7 ' + n + ' / 3</b><small>New set in ' + h + ' h ' + pad(m) + ' m \u00b7 all 3 = +' + SWEEP + ' XP</small></div><div class="gp-chs">' +
         cs.map(function (c) { return '<div class="gp-ch' + (c.done ? ' is-done' : '') + '" data-g="' + c.g + '"><i aria-hidden="true">' + (c.done ? '\u2713' : c.g === 'learn' ? 'LRN' : c.g === 'bay' ? 'BAY' : 'XTR') + '</i><div><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></div><em>+' + c.xp + '</em></div>'; }).join('') + '</div></div>';
+    },
+    weeklyHTML: function (opts) {
+      GP.css(); opts = opts || {};
+      var cs = GP.weekly(), n = cs.filter(function (c) { return c.done; }).length;
+      var nx = new Date(), k = (nx.getDay() + 6) % 7; nx.setHours(0, 0, 0, 0); nx.setDate(nx.getDate() - k + 7); var left = Math.max(0, nx - Date.now()), dd = Math.floor(left / 86400000), hh = Math.floor(left % 86400000 / 3600000);
+      return '<div class="gp-daily gp-weekly"><div class="gp-daily__h"><b>' + esc(opts.title || 'This week\u2019s challenges') + ' \u00b7 ' + n + ' / 3</b><small>Resets Monday \u00b7 in ' + dd + ' d ' + hh + ' h \u00b7 all 3 = +' + WEEK_SWEEP + ' XP</small></div><div class="gp-chs">' +
+        cs.map(function (c) { var pct = Math.round(100 * c.n / c.goal); return '<div class="gp-ch' + (c.done ? ' is-done' : '') + '" data-g="' + c.g + '"><i aria-hidden="true">' + (c.done ? '\u2713' : c.g === 'learn' ? 'LRN' : c.g === 'bay' ? 'BAY' : 'XTR') + '</i><div><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span>' +
+          '<span class="gp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.goal + '" aria-valuenow="' + c.n + '" aria-label="' + esc(c.t) + ' progress"><span style="width:' + pct + '%"></span></span><span class="gp-progn">' + c.n + ' / ' + c.goal + '</span></div><em>+' + c.xp + '</em></div>'; }).join('') + '</div></div>';
     },
     questHTML: function (id) {
       GP.css(); var q = GP.quest(id);
