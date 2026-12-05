@@ -132,10 +132,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. connWord() in sim.js. test_frc label 2/2. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-07 · Tool tray in the product palette** · Status: todo · Owner:  · P1
+- [x] **FRC-07 · Tool tray in the product palette** · Status: done · Owner: Hark · P1
   - What: off-white tiles, charcoal icons, Go Mango ring on the selected tool; the scan tile keeps the scanner gold. Replace the "5 distinct colours" test with a palette test.
   - Files: public/sim-preview/sim.css (.tool, .tic), tests/test_game.py overhaul
   - Acceptance: no teal/green/purple/red tiles; selected tool obvious; tap targets kept
+  - Notes: 2026-12-05 Hark. Off-white tiles + charcoal icons, Go Mango selected ring, gold scan tile; panel accents ink/gold. test_game overhaul tray checks rewritten to the palette (43/43 iPad). Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-08 · Torque corner bubble covers panel text** · Status: todo · Owner:  · P2

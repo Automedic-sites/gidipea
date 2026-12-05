@@ -540,17 +540,15 @@ def run_overhaul(b, label, touch):
         pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=SHOTS + '20-job-ipad.png')
     # contrast: body text dark, hints not pale, tool labels bright
     check(f'{L} secondary text darker than before (#6B6F76)', lum(pg.evaluate("getComputedStyle(document.querySelector('.tk-car small')).color")) < lum('rgb(107, 111, 118)') - 0.05)
-    # tool tray: 5 distinct colours, selected = glow + scale
-    cols = pg.evaluate("[...document.querySelectorAll('#tray .tool .tic')].map(t => getComputedStyle(t).backgroundColor)")
-    check(f'{L} tray: 5 distinct tool colours', len(set(cols)) == 5, cols)
-    exp = {'meter': (8, 145, 178), 'scan': (22, 163, 74), 'diagram': (124, 58, 237), 'repair': (232, 70, 30), 'pprobe': (246, 243, 238)}  # PP-02 (2026-12-05): probe tile is off-white (gold / yellow is the scan tool's only)
-    got = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t => [t.dataset.tool, getComputedStyle(t.querySelector('.tic')).backgroundColor]))")
-    check(f'{L} tray: meter teal, scan green, diagrams purple, repair orange-red, probe off-white (PP-02)', all(got[k] == 'rgb(%d, %d, %d)' % v for k, v in exp.items()), got)
+    # tool tray (FRC-07, 2026-12-05): product palette. Off-white tiles with charcoal icons, the scan tile carries the scanner's gold,
+    # the selected tool gets a Go Mango ring + glow and scales; panels take ink (gold for the scanner). Replaces the old 5-colour check.
+    got = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t => [t.dataset.tool, getComputedStyle(t.querySelector('.tic')).backgroundColor + ' ' + getComputedStyle(t.querySelector('.tic')).backgroundImage]))")
+    check(f'{L} tray: off-white tiles, gold only on the scan tile (FRC-07)', all(got[k].startswith('rgb(246, 243, 238)') for k in ['meter', 'pprobe', 'diagram', 'repair']) and 'gradient' in got['scan'], got)
     open_tool(pg, 'meter', touch); pg.wait_for_timeout(350)
     tf = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).transform"); sh = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).boxShadow")
-    check(f'{L} selected tool glows and scales', tf.startswith('matrix(1.05') and 'rgba(14, 165, 198' in sh, (tf, sh))
+    check(f'{L} selected tool glows Go Mango and scales', tf.startswith('matrix(1.05') and 'rgba(232, 89, 32' in sh, (tf, sh))
     check(f'{L} selected tool aria-pressed', pg.get_attribute('#t-meter', 'aria-pressed') == 'true' and pg.get_attribute('#t-scan', 'aria-pressed') == 'false')
-    check(f'{L} panel takes the tool colour', pg.evaluate("getComputedStyle(document.getElementById('p-meter')).borderTopColor") == 'rgb(8, 145, 178)')
+    check(f'{L} panel takes the ink accent (FRC-07)', pg.evaluate("getComputedStyle(document.getElementById('p-meter')).borderTopColor") == 'rgb(22, 24, 27)')
     check(f'{L} rest of UI dims while a tool is open', pg.evaluate("getComputedStyle(document.getElementById('ticket')).filter") != 'none')
     # key selector: click updates switch, LCD annunciator, flash
     tap(pg, '#keyseg button[data-c="KOER"]', touch)

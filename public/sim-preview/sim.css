@@ -1031,3 +1031,14 @@ body.ro-on .panel-host{padding-bottom:110px}
 .tk-verify.hidden{display:none}
 .tk-seen{margin:0 0 8px;padding:8px 12px;border-left:4px solid #15803D;border-radius:8px;background:#EEF6F0;font:600 14px/1.4 var(--sans);color:#16181B}
 .tk-seen.hidden{display:none}
+
+/* ---------------------------------------------------------------- FRC-07 (2026-12-05, Ferrari critique): the tool tray in the product palette.
+   Off-white tiles with charcoal line icons; the selected tool gets a Go Mango ring + underline; the scan tool tile carries the scanner's gold
+   (gold stays the scan tool's only). Panel accents follow: ink for meter / diagrams / repair / probe, gold for the scanner. */
+#tray .tool[data-tool]{--tc:#E85920;--glow:rgba(232,89,32,.45);border-bottom-color:#4A4F57}
+#tray .tool .tic{background:#F6F3EE;color:#16181B;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6)}
+#tray .tool[data-tool="scan"] .tic{background:linear-gradient(135deg,#F0DA98,#C9A45C 55%,#E3C77A);color:#16181B}
+#tray .tool.on{border-color:#E85920;border-bottom-color:#E85920}
+#tray .tool.on .tic{box-shadow:0 0 0 3px #E85920,0 0 14px var(--glow)}
+#panel-host[data-tool="meter"],#panel-host[data-tool="diagram"],#panel-host[data-tool="repair"]{--tc:#16181B}
+#panel-host[data-tool="scan"]{--tc:#C9A45C}

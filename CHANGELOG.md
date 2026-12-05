@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-07 · Tool tray in the product palette · not deployed
+- Ferrari critique #8: the tray tiles were teal (meter), green (scan), purple (diagrams) and red-orange (repair), with matching coloured underlines and panel accents. That breaks the charcoal / off-white / Go Mango discipline.
+- `public/sim-preview/sim.css` FRC-07 block: off-white tiles with charcoal line icons on the charcoal tray. The selected tool gets a Go Mango ring, glow and underline (scale and lift unchanged). The scan tool tile carries the scanner's gold gradient, the same gold as the scan tool's own keys, and gold stays the scanner's only. Panel top accents: ink for meter / diagrams / repair / probe, gold for the scan tool. The `--c-*` root variables are untouched (`.cat.on` still uses `--c-repair`). Reduced motion is unchanged.
+- Tests: `tests/test_game.py` overhaul: the "5 distinct tool colours" and teal / green / purple / red checks are replaced by a palette check (off-white tiles, gold only on the scan tile), selected = Go Mango glow + scale, and panel = ink accent. Same intent: each tool reads clearly and the selected one is obvious. overhaul-ipad 43/43; `tests/test_tools.py pp` 15/15 (no yellow on the probe tile).
+
 ## 2026-12-05 · Hark · FRC-06 · No more "Data link connector connector" · not deployed
 - Ferrari critique #9: opening the scan tool zoomed the car stage to "Data link connector connector · illustrative location". The part title in `partInfo()` added " connector" to names that already end with it.
 - `public/sim-preview/sim.js`: new `connWord()` adds the word only when it is missing. All other titles are unchanged.
