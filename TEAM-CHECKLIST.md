@@ -82,11 +82,22 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none
   - Notes: 2026-12-05 Hark. readout.js window mirrors all six reading types, docks sticky in the fuse box, value chip on the car stage; on-tool displays unchanged. tests/test_tools.py read 96/96. Deploy 6b13e9d58db3e482c6e67edf.
 
-- [ ] **UI-IPAD · iPad declutter pass (calm, compact, tool-first)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+- [ ] **UI-IPAD · Adaptive declutter pass: phone / tablet / desktop (calm, compact, tool-first)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
   - What: founder on iPad (820x1180 portrait, 1180x820 landscape): "everything is kind of big and cluttered, we need to minimize a lot of stuff." Tighter type, padding, card chrome and button heights (tap targets stay >= 44 px); one primary action visible; secondary info (hints, safety notes, spec citations, explanations, work notes, Torque commentary, XP/streak details) collapsed behind Details toggles instead of always-on blocks; one compact top bar; slimmer tool tray; car stage + active tool + reading fit one iPad screen during a test; landscape iPad = two columns (car/diagram left, tool right). Home / Learn / Garage: tighter hero, fewer stacked cards.
   - Files: public/sim-preview/sim.css (+ new public/sim-preview/ipad.css), small hooks in sim.js / index.html; public/index.html (CSS block).
   - Acceptance: REMOVE NOTHING (collapse only); no overflow at 375 / 820 / 1180x820 / 1280; tap targets >= 44 px; 0 console errors; scripts/test-all.sh --full passes; before/after shots in human-review/ipad/.
+  - Scope widened (founder, 2026-12-05): "iPad, iPhone, and computer, it should just be based on whatever device they're using." Phone <= 600 px single column + bottom tray; tablet 601-1199 portrait stacked / landscape two columns; desktop >= 1200 multi-column (car, tool, readout side by side). Breakpoints + pointer/hover queries, iOS safe-area insets, orientation. Screens at 375x812, 820x1180, 1180x820, 1440x900.
   - Depends on: none
+
+- [ ] **CAR-02 · BUG: tapping a part on the car jumps the page to the top** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: "When you click on a part of the car, it doesn't go to it and it jumps to the top of the page too much. We want to stay where we are at." Car parts become tappable on the car stage (zoom there, open the part on the meter / Power Probe next to it); no tap on a part, list test or tool moves the page more than needed to show it (never to the top).
+  - Files: public/sim-preview/car-stage.js, sim.js (setTool, jumpToProbe, meter list), new tests/test_adaptive.py.
+  - Acceptance: window.scrollY unchanged when tapping a car part at 375x812, 820x1180, 1180x820, 1440x900 (regression test); the part stays visible.
+
+- [ ] **DIA-01 · Wiring diagrams readable on every device + Apple Pencil** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05; the founder called it FRC-19, but FRC-19 in this list is the difficulty-colour task, left untouched)
+  - What: pinch-zoom + pan, double-tap zoom, Fit, heavier wires and test-point badges when zoomed out, tap a wire to highlight its whole circuit with its id / colour code / function (from the car data), full-screen mode. Apple Pencil via Pointer Events: precise pen taps on pins/test points, pen trace mode to mark wires (undo / clear), pen hover previews labels; touch pans, pen marks (no palm conflict).
+  - Files: new public/sim-preview/diagram-tools.js, small hooks in sim.js (loadSheet / diagramTap), sim.css / adaptive.css, index.html (buttons).
+  - Acceptance: no invented wiring data; REMOVE NOTHING; tests for zoom, wire highlight and pen pointer events.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
