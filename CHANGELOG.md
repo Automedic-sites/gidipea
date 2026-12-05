@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · DMM-01 · Realistic multimeter · deploy PENDING-DMM01
+## 2026-12-05 · Hark · DMM-01 · Realistic multimeter · deploy 6b13d9c52b1c8f54bdac995b (2026-12-05 4:30 AM ET, live verified: files match)
 - New `public/sim-preview/dmm.js` (header comment, loaded before sim.js): rotary dial with OFF, V~, V⎓, Ω, •))) continuity, A. Tap a position or use the arrow keys (radiogroup, 46 px targets). Knob turns with a short spring; instant with reduced motion.
 - Meter body is charcoal with off-white legends (was mango); mango only on the pointer, brand and active ring. Jacks A / COM / VΩ•))).
 - V⎓ and Ω readings are unchanged (same engine numbers, spec pills, citations, notes). The LCD auto-ranges ohms to kΩ / MΩ by magnitude, keeping the engine's digits. A 300 ms settling roll plays over the final value (aria-hidden; the real value is set at once).
