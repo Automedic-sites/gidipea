@@ -102,6 +102,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: no invented wiring data; REMOVE NOTHING; tests for zoom, wire highlight and pen pointer events.
   - Notes: 2026-12-05 Hark. diagram-tools.js: pinch / pan / double-tap / ctrl-wheel zoom (to 3x), legibility when zoomed out, wire highlight with car-data colour + function, full screen, Apple Pencil marks (undo / clear), pen hover labels, precise pen pin hits; touch never draws. Tests in tests/test_adaptive.py.
 
+- [ ] **VIS-01 · Visual overhaul: HD car, shaded tools, richer palette** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder: "Update the actual car and the gaming mechanism so the car looks snug, make it more HD, add more shades, you can change colors around, really do a visual overhaul on everything." Redraw the car stage SVG (multi-stop paint, reflections, panel gaps, wheel wells, tyres, contact shadow, glass tint, lamps) so it fills its stage on every device; layered shades / bevels / material feel on the tools, HUD, badges, Torque, tray, readout and diagrams; richer shaded palette (deeper charcoals, warm off-whites, steel greys, Go Mango tints/shades; gold stays the scanner's).
+  - Files: public/sim-preview/car-stage.js, new public/sim-preview/visual.css (loaded last), index.html (link), small hooks only.
+  - Acceptance: REMOVE NOTHING; hotspot ids / test points / CAR-02 tap+zoom unchanged; WCAG AA contrast; reduced motion; tap targets >= 44/46 px; 0 console errors; scripts/test-all.sh --full passes; before/after shots in human-review/visual/.
+  - Depends on: CAR-01, CAR-02, UI-IPAD
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
