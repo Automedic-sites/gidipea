@@ -401,6 +401,8 @@
     var rows = partList().filter(function (P) { return !qy || (P.title + ' ' + P.sub + ' ' + P.id).toLowerCase().indexOf(qy) >= 0; }).slice(0, 60);
     q(el, 'plist').innerHTML = rows.length ? rows.map(function (P) { return '<button type="button" class="ck" data-part="' + esc(P.id) + '"><span class="ic">' + ({ fuse: 'F', relay: 'K', module: 'ECU', battery: '+−', inline: 'C' }[P.kind] || P.pins.length) + '</span><span class="tx"><b>' + esc(P.title) + '</b><small>' + esc(P.sub) + '</small></span></button>'; }).join('') : '<div class="empty-list">No part matches.</div>';
   }
+  // VIS-02 (2026-12-05): the car stage draws this job's build and the symptoms the engine reports (car-visuals.js)
+  function carLook() { if (window.GDPCarStage && window.GDPCarStage.setLook && window.GDPCarVisuals && S) { try { window.GDPCarStage.setLook(window.GDPCarVisuals.look(S)); } catch (e) { /* drawing only: never block the job */ } } }
   // CAR-01 (2026-12-05): the car stage camera follows the part being worked on (car-stage.js; locations are illustrative)
   function carFocus(id) {
     if (!window.GDPCarStage || !S || !id) return;
@@ -779,7 +781,7 @@
     // FRC-22 (design choice, with FRC-01): book time always includes the opening scan (0.2 h), so a tech who scans first is not pushed over book by it
     var scanInPath = rv.solution_path.some(function (p) { return p.tp === 'SCAN'; });
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + (scanInPath ? 0 : 0.2) + 0.5) * 10) / 10;
-    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) { window.GDPCarStage.overview(); window.GDPCarStage.setParts(partList().map(function (P) { return P.id; }), pickFromCar); } if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) { window.GDPCarStage.overview(); window.GDPCarStage.setParts(partList().map(function (P) { return P.id; }), pickFromCar); carLook(); } if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -1382,6 +1384,7 @@
     if (!job || job.closed || !st.rTarget || !st.rAction) return;
     if (st.rAction === 'charge') { doCharge(); return; }
     var a = { action: st.rAction, target: st.rTarget }, lbl = actLabel(), r = S.repair(a); addHours(0.5);
+    carLook(); // VIS-02: the car shows the repaired state (lamps back on, dash clear) once the engine says the fault is gone
     if (st.pp.tip) ppRead(false); // PP-01: the probe display shows the repaired circuit
     note('Repair: ' + esc(lbl + ': ' + targetName(a.target)) + ' → <b class="' + (r.fixed ? 'in' : 'out') + '">' + (r.fixed ? 'fixed' : r.blew_again ? 'blew again' : r.wasted_part ? 'wasted part' : 'comeback') + '</b>', 0.5);
     if (r.fixed) { job.verify = r.verification; say('That did it! Let us hand the keys back.'); setTimeout(function () { finish(true); }, 500); }
@@ -1710,5 +1713,5 @@
   }
 
   // test hook (founder preview only)
-  window.__sim = { get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
+  window.__sim = { carLook: function () { carLook(); }, get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
 })();

@@ -1,0 +1,171 @@
+/* Gidipea Shop Bay: visual overhaul layer (VIS-01 + VIS-02, 2026-12-05). Loaded LAST (after sim.css and adaptive.css).
+   What: a richer, shaded take on the industrial-modernism palette: deeper charcoals, warm off-whites, steel greys, Go Mango
+   with tints and shades; layered soft shadows, bevels and material finishes (brushed metal, rubber, LCD glow) on the HUD,
+   tools, tray, readout, Torque and cards; and the styles for the redrawn car stage (car-stage.js) with its lamps, dash and
+   build plate. Only looks change here: no element is hidden that was visible before, sizes keep the >= 44 / 46 px targets,
+   and every animation stops under prefers-reduced-motion. Gold stays on the scan tool only.
+   Who uses it: public/sim-preview/index.html (<link> after adaptive.css). */
+:root{
+  --ink-deep:#0D0F12;--ink-1:#16181B;--ink-2:#1E2125;--ink-3:#2A2E34;--ink-4:#3A3F46;
+  --steel-1:#5A616B;--steel-2:#8A9099;--steel-3:#B8BEC6;--steel-4:#DDE1E5;
+  --paper-0:#FBF8F3;--paper-1:#F6F3EE;--paper-2:#EEE8DD;--paper-3:#E2D9CA;
+  --mango-50:#FDF0E8;--mango-100:#FBD9C6;--mango-300:#F58A5C;--mango-500:#E85920;--mango-600:#D24E17;--mango-700:#B0400F;--mango-800:#8A310A;--mango-900:#5E1C06;
+  --sh-1:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(40,30,15,.12),0 6px 16px -8px rgba(40,30,15,.28);
+  --sh-2:0 1px 0 rgba(255,255,255,.8) inset,0 2px 4px rgba(40,30,15,.10),0 16px 34px -16px rgba(40,30,15,.42);
+  --sh-dark:0 1px 0 rgba(255,255,255,.07) inset,0 -2px 0 rgba(0,0,0,.35) inset,0 10px 24px -12px rgba(0,0,0,.65);
+}
+body{background:radial-gradient(1200px 600px at 50% -10%,#FFFCF7 0,rgba(255,252,247,0) 70%),linear-gradient(180deg,var(--paper-1),#F1ECE3 60%,#EDE7DC)}
+
+/* ---------- HUD: deep charcoal with a mango hairline ---------- */
+.hud{background:linear-gradient(180deg,#22252A 0,#16181B 55%,#111316 100%);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 -1px 0 rgba(232,89,32,.55) inset,0 8px 22px -10px rgba(0,0,0,.7)}
+.lvl-num{background:radial-gradient(circle at 35% 28%,#FFA77A 0,#F26A2A 34%,#D24E17 64%,#8A310A 100%);box-shadow:0 0 0 2px #2A1206,0 0 0 3.5px rgba(255,154,102,.75),inset 0 -3px 4px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.xpbar{background:linear-gradient(180deg,#0E0F11,#2A2E34);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06)}
+.xpbar i{background:linear-gradient(180deg,#FFB98F,#F26A2A 55%,#C9481A);box-shadow:0 0 8px rgba(242,106,42,.55)}
+.hud-clock{background:linear-gradient(180deg,#2E3238,#1C1F23);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4)}
+.hud-clock b{text-shadow:0 0 8px rgba(246,243,238,.25)}
+.hud-help,.hud-qv{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.35)}
+
+/* ---------- cards, ticket, panels: warm paper with layered soft shadows ---------- */
+.panel{background:linear-gradient(180deg,var(--paper-0),#FFFDF9 40%,#FAF6EF);box-shadow:var(--sh-2)}
+.ticket{box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,30,15,.08),0 18px 34px -16px rgba(40,30,15,.42)}
+.bay-card,.win-card,.cb-card,.tut-card,.lu-card{box-shadow:var(--sh-2)}
+.lvl-card{background:linear-gradient(180deg,#FFFFFF,#FBF7F0);box-shadow:var(--sh-1)}
+.lvl-card.on{box-shadow:0 0 0 3px rgba(232,89,32,.28),var(--sh-1)}
+.chip{background:linear-gradient(180deg,#FFFFFF,#F8F4EC);box-shadow:0 1px 0 #fff inset,0 1px 2px rgba(40,30,15,.10)}
+.chip.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(22,24,27,.35)}
+.ck{background:linear-gradient(180deg,#FFFFFF,#FBF8F2);box-shadow:0 1px 0 #fff inset,0 1px 2px rgba(40,30,15,.08)}
+.ck.sel{box-shadow:0 0 0 3px rgba(232,89,32,.22),0 1px 2px rgba(40,30,15,.08)}
+.cat{background:linear-gradient(180deg,#FFFFFF,#F8F3EA)}
+.bubble{box-shadow:0 1px 0 #fff inset,0 2px 0 var(--ink-1),0 10px 20px -12px rgba(22,24,27,.45)}
+
+/* ---------- buttons: bevelled, with depth ---------- */
+.btn{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 0 rgba(22,24,27,.85),0 6px 14px -8px rgba(22,24,27,.45)}
+.btn.go{background:linear-gradient(180deg,#FF8A52 0,#F26A2A 22%,#E85920 55%,#C9481A 100%);border-color:#8A310A;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.18),0 4px 0 #8A310A,0 12px 22px -10px rgba(232,89,32,.7)}
+.btn.go:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #8A310A,0 4px 10px -6px rgba(232,89,32,.6)}
+.btn.dark{background:linear-gradient(180deg,#2E3238,#16181B);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 #000,0 10px 18px -10px rgba(0,0,0,.6)}
+.btn.ghost{box-shadow:none}
+.btn:disabled{box-shadow:none}
+
+/* ---------- key bar: brushed dark metal ---------- */
+.keybar{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#30343A,#1B1E22 60%,#14161A)}
+.keyseg button{background:linear-gradient(180deg,#434850,#2F333A 55%,#262A30)}
+.keyseg button.on{background:linear-gradient(180deg,#FF8A52,#E85920 45%,#B0400F)}
+.ign{filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+
+/* ---------- multimeter: rubber holster, LCD glow, brushed knob ---------- */
+.dmm{background:radial-gradient(120% 80% at 50% 0,#4A4E55 0,#2B2E33 45%,#1B1D21 100%);box-shadow:inset 0 0 0 2px #50555C,inset 0 2px 0 rgba(255,255,255,.08),inset 0 -8px 12px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.25),0 18px 36px -14px rgba(0,0,0,.55)}
+.dmm-face{background:linear-gradient(180deg,#22252A,#16181B 70%,#121417);box-shadow:inset 0 0 0 1px #3A3F46,inset 0 10px 24px -14px rgba(0,0,0,.9)}
+.lcd{background:radial-gradient(130% 120% at 30% 0,#DCE4C3 0,#C6CFAE 45%,#AEB894 100%);box-shadow:inset 0 3px 10px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.35),0 0 0 3px #0B0C0E,0 0 0 4px #3A3F46}
+.lcd-digits{text-shadow:1px 1px 0 rgba(20,23,15,.12)}
+.knob{background:conic-gradient(from 0deg,#3A3E45,#6B7078,#2A2D32,#5A5E65,#2A2D32,#6B7078,#3A3E45);box-shadow:0 6px 10px rgba(0,0,0,.6),inset 0 0 0 6px rgba(22,24,27,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.knob i{background:linear-gradient(180deg,#FFB08A,#E85920);box-shadow:0 0 6px rgba(232,89,32,.7)}
+.jack::before{box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+
+/* ---------- Power Probe: graphite body (no yellow) with an LCD glow ---------- */
+.pp-body{background:linear-gradient(180deg,#4A4F57 0,#2A2E34 40%,#16181B 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35),0 8px 16px -8px rgba(0,0,0,.6)}
+.pp-lcd{background:radial-gradient(130% 120% at 30% 0,#DCE4C3 0,#C6CFAE 45%,#AEB894 100%);box-shadow:inset 0 3px 8px rgba(0,0,0,.4),0 0 0 2px #0B0C0E}
+.pp-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #0B0C0E,0 8px 14px -8px rgba(0,0,0,.6)}
+
+/* ---------- scan tool: keeps its gold; deeper bevel and screen glass ---------- */
+.scantool{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.25),0 22px 40px -18px rgba(0,0,0,.6)}
+.st-screen{box-shadow:inset 0 0 0 2px #000,inset 0 0 22px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.05)}
+
+/* ---------- tool tray: brushed steel rail, bevelled tiles ---------- */
+.tray{background:linear-gradient(180deg,#6B727C 0,#454B53 4px,#2E3238 9px,#1E2125 60%,#15171A 100%)}
+.tray::before{opacity:.9}
+.tool{background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),linear-gradient(180deg,#454A52,#2E3238 55%,#25292E);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35),0 6px 12px -6px rgba(0,0,0,.6)}
+.tic{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(22,24,27,.10));box-shadow:inset 0 -2px 0 rgba(22,24,27,.18),inset 0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(0,0,0,.35)}
+
+/* ---------- readout window: deep glass with an LCD glow ---------- */
+.ro{background:linear-gradient(180deg,#1E2125,#121417);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 36px -12px rgba(0,0,0,.7)}
+.ro-box{background:radial-gradient(120% 140% at 50% 0,#15181C,#08090A 70%);box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+.ro-val b{text-shadow:0 0 10px rgba(246,243,238,.28)}
+
+/* ---------- Torque + celebrations ---------- */
+.t-pose img,.t-corner img,.bay-torque,.win-torque,.lu-torque,.es-torque{filter:drop-shadow(0 8px 10px rgba(22,24,27,.28)) drop-shadow(0 2px 2px rgba(22,24,27,.25))}
+.stars i.on{filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+
+/* ---------- wiring diagrams: paper sheet on a soft shadow ---------- */
+.sheet-wrap{box-shadow:inset 0 0 0 1px #E2D9CA,0 10px 24px -16px rgba(40,30,15,.45);border-radius:12px;background:#FFFDF9}
+
+/* =================== car stage (car-stage.js, VIS-01/02) =================== */
+.car-stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#FBF8F3,#F1EBE1);border:1px solid #DCD2C1;box-shadow:var(--sh-2)}
+.cs-view{background:
+  radial-gradient(60% 80% at 50% 50%,rgba(255,253,249,.95),rgba(255,253,249,0) 75%),
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(176,164,145,.18) 39px 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(176,164,145,.18) 39px 40px),
+  linear-gradient(180deg,#EFE9DF,#E6DFD3)}
+.cs-svg{shape-rendering:geometricPrecision}
+.cs-ol{stroke:#0E0F11;stroke-width:1.5}
+.cs-ol2{stroke:#0E0F11;stroke-width:2.5}
+.cs-rib{stroke:#16181B;stroke-opacity:.35;stroke-width:2;fill:none}
+.cs-stitch{stroke:#8C8273;stroke-width:1.2;stroke-dasharray:3 3;fill:none}
+.cs-gap{stroke:#2B0D03;stroke-opacity:.75;stroke-width:2;fill:none}
+.cs-handle{fill:#3A1205;opacity:.55}
+.cs-duct{fill:none;stroke:#5A616B;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.cs-exh{fill:none;stroke:#8A9099;stroke-width:7;stroke-linecap:round;stroke-dasharray:14 6;opacity:.75}
+.cs-under{fill:none;stroke:#8A9099;stroke-width:6;stroke-linecap:round;stroke-dasharray:12 6;opacity:.7}
+.cs-shaft{fill:none;stroke:#6B7078;stroke-width:5;stroke-linecap:round;opacity:.8}
+.cs-tank{fill:#3A3D44;fill-opacity:.35;stroke:#B8BEC6;stroke-width:2;stroke-dasharray:8 5}
+.cs-t{fill:#F6F3EE;font:800 13px var(--mono)}
+.cs-prnd{fill:#B8BEC6;font:700 5.5px var(--mono)}
+.cs-labels text{font:800 13px var(--mono);letter-spacing:.16em;fill:#F6F3EE;opacity:.5}
+/* lamps: lens dark (smoked) when out, bright with a glow when lit */
+.cs-lens{stroke:#0E0F11;stroke-width:1.5;transition:fill .3s}
+.cs-glow{opacity:0;transition:opacity .35s;pointer-events:none}
+.cs-lp.on .cs-glow{opacity:1}
+.cs-lp .cs-lens-w{fill:#4A4F57}.cs-lp.on .cs-lens-w{fill:#FFF9E6}
+.cs-lp .cs-lens-r{fill:#4A1A16}.cs-lp.on .cs-lens-r{fill:#FF4A3A}
+.cs-lp .cs-lens-a{fill:#4A3410}.cs-lp.on .cs-lens-a{fill:#FFB238}
+.cs-lp.off .cs-lens{stroke:#DC2626;stroke-width:2;stroke-dasharray:3 2}
+.cs-lp.on .cs-blink{animation:csBlink 1.1s steps(1,end) infinite}
+@keyframes csBlink{50%{opacity:.08}}
+/* battery corrosion, fans, rough idle */
+.cs-crust{display:none}.cs-crust.show{display:inline}
+.cs-fan-x{display:none}.cs-fan[data-state="dead"] .cs-fan-x{display:inline}
+.cs-fan[data-state="stuck-on"] .cs-blades{animation:csSpin .7s linear infinite}
+@keyframes csSpin{to{transform:rotate(360deg)}}
+.cs-eng.rough{animation:csShake .18s linear infinite}
+@keyframes csShake{25%{transform:translate(.8px,-.5px)}50%{transform:translate(-.6px,.6px)}75%{transform:translate(.5px,.4px)}}
+/* hotspots: white dot, charcoal ring, mango halo (reads on paint, bay and cabin) */
+.cs-hs circle{fill:#FFFDF9;stroke:#16181B;stroke-width:1.6;opacity:.95;paint-order:stroke;filter:drop-shadow(0 0 2px rgba(232,89,32,.9))}
+.car-stage[data-focus=""] .cs-hs circle{opacity:.85}
+.cs-mark i{border-color:#E85920;box-shadow:0 0 0 4px rgba(232,89,32,.28),0 0 14px rgba(232,89,32,.55)}
+/* dash warning lamps: a small cluster pill (top right of the stage; in the bar on phones) */
+.cs-dash{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:3px;align-items:center;padding:4px 6px;border-radius:10px;background:linear-gradient(180deg,#1E2125,#0D0F12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -6px rgba(0,0,0,.6);pointer-events:none}
+.cs-dash:empty{display:none}
+.cs-wl{display:grid;place-items:center;width:20px;height:20px;color:#3A3F46}
+.cs-wl svg{width:18px;height:18px}
+.cs-wl.lit.amber{color:#FFB238;filter:drop-shadow(0 0 4px rgba(255,178,56,.85))}
+.cs-wl.lit.red{color:#FF4A3A;filter:drop-shadow(0 0 4px rgba(255,74,58,.85))}
+.cs-dash[data-cluster="dim"]{opacity:.55}
+.cs-dash[data-cluster="dim"]::after{content:"DIM";font:800 9px var(--mono);color:#8A9099;margin-left:2px}
+.cs-dash[data-cluster="dark"] .cs-wl{visibility:hidden;width:4px}
+.cs-dash[data-cluster="dark"]::after{content:"CLUSTER DARK";font:800 9px var(--mono);letter-spacing:.08em;color:#8A9099}
+/* build plate (bottom left of the stage, where there is side room) */
+.cs-plate{position:absolute;left:8px;bottom:6px;z-index:2;display:flex;flex-direction:column;gap:0;padding:4px 8px;border-radius:8px;background:rgba(22,24,27,.82);color:#F6F3EE;pointer-events:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}
+.cs-plate:empty,.car-stage:not([data-room="side"]) .cs-plate{display:none}
+.cs-dash.inbar{position:static;flex:none;padding:3px 5px}
+.cs-plate b{font:800 10px var(--mono);letter-spacing:.05em;color:#FFB08A}
+.cs-plate small{font:600 9px var(--mono);color:#C9CDD3;white-space:nowrap}
+.cs-bar{background:linear-gradient(180deg,#FFFDF9,#F6F1E8);border-top:1px solid #DCD2C1}
+.cs-btn{background:linear-gradient(180deg,#FFFFFF,#F3EEE5);box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC5B4,0 6px 12px -8px rgba(40,30,15,.4)}
+.cs-read{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 10px rgba(22,24,27,.25)}
+/* stage heights: the car fills the frame (camera fits it snugly); a bit taller where there is room */
+.cs-view{height:clamp(132px,calc(100vw * .3),170px)}
+@media (min-width:601px) and (max-width:1199px) and (orientation:portrait){.cs-view{height:220px}}
+@media (min-width:601px) and (max-width:1199px) and (orientation:landscape){.cs-view{height:232px}}
+@media (min-width:1200px){.cs-view{height:clamp(240px,32vh,330px)}}
+@media (max-width:600px){
+  .cs-view{height:136px}
+  .cs-plate{display:none}
+  .cs-dash{padding:2px 4px;gap:1px}
+  .cs-wl{width:16px;height:16px}.cs-wl svg{width:14px;height:14px}
+  .cs-wl:not(.lit){display:none}
+  .cs-dash:not(:has(.lit)):not([data-cluster="dark"]):not([data-cluster="dim"]){display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cs-lp.on .cs-blink,.cs-fan[data-state="stuck-on"] .cs-blades,.cs-eng.rough{animation:none}
+  .cs-glow,.cs-lens{transition:none}
+}
