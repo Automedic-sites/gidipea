@@ -86,6 +86,130 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: all honour `prefers-reduced-motion`; 0 console errors; no test regressions.
   - Depends on: SCN-01, DMM-01, FUS-01, CAR-01 (do each tool's animation inside its own task where possible)
 
+## Ferrari critique follow-ups (FRC, 2026-12-05)
+
+From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each item is one task; claim it as usual.
+
+- [ ] **FRC-01 · Scoring: scanning first is never an extra check; scanner status bar logs no phantom check** · Status: in progress · Owner: Hark · P0
+  - What: the scan tool status bar reads DLC volts via S.probe(), which logs a check at job start; score() counts SCAN as wasted when the path lacks it. Drop the status-bar entry from the log; score the student order without SCAN (design choice, labelled).
+  - Files: public/sim-preview/sim.js (dlcVolts, finish)
+  - Acceptance: fresh job + SCAN + exact path = 0 extra checks; engine unchanged; test in tests/test_game.py core
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-02 · Readout window must not cover the tools in use** · Status: todo · Owner:  · P0
+  - What: floating readout becomes a slim one-row strip (label, digits >= 28 px, unit, pill, Hide 46 px), about 64 px tall; docked mode in the fuse box unchanged.
+  - Files: public/sim-preview/sim.css (.ro*), readout.js only if needed
+  - Acceptance: UI-READ checks still pass; strip height <= 80 px at 375/820/1280; no overflow
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-03 · Phone HUD: clock wraps, streak collides with level badge** · Status: todo · Owner:  · P1
+  - What: keep "0.0 h" on one line, give the streak its own gap at 375 px.
+  - Files: public/sim-preview/sim.css (HUD)
+  - Acceptance: at 375 the clock value is one line; streak box does not overlap #lvl-num; no overflow
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-04 · Results title tells the truth** · Status: todo · Owner:  · P1
+  - What: "Perfect fix!" only for a clean job (right first time, no extra checks, no hints, at or under book); else "Fixed!". Stars and score unchanged.
+  - Files: public/sim-preview/sim.js (finish)
+  - Acceptance: test in tests/test_game.py core
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-05 · Verify the complaint** · Status: todo · Owner:  · P0
+  - What: "Verify the complaint" button on the ticket: reports what the tech observes from the engine symptoms(), logs to work notes, credited on the results card; free, not in the scored log (design).
+  - Files: public/sim-preview/index.html (#ticket), sim.js, sim.css
+  - Acceptance: button >= 46 px; observation text comes only from symptoms(); results show "Verified the complaint first"; tests
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-06 · Car stage label "connector connector"** · Status: todo · Owner:  · P2
+  - What: do not append " connector" to part names that already end with it.
+  - Files: public/sim-preview/sim.js (part title)
+  - Acceptance: DLC label reads "Data link connector"; test
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-07 · Tool tray in the product palette** · Status: todo · Owner:  · P1
+  - What: off-white tiles, charcoal icons, Go Mango ring on the selected tool; the scan tile keeps the scanner gold. Replace the "5 distinct colours" test with a palette test.
+  - Files: public/sim-preview/sim.css (.tool, .tic), tests/test_game.py overhaul
+  - Acceptance: no teal/green/purple/red tiles; selected tool obvious; tap targets kept
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-08 · Torque corner bubble covers panel text** · Status: todo · Owner:  · P2
+  - What: reserve space at the bottom of the active panel so the corner pose never covers the explain text.
+  - Files: public/sim-preview/sim.css
+  - Acceptance: explain text of the scan panel not overlapped by #t-corner at 375/820/1280
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-09 · Verify the repair before the job closes** · Status: todo · Owner:  · P1
+  - What: after a correct repair: clear codes, re-check the complaint from symptoms(), DRIVE + SCAN shows no code returns; small bonus/deduction (design value, labelled).
+  - Files: public/sim-preview/sim.js (doRepair, finish), index.html, tests/test_game.py (loops press Verify)
+  - Acceptance: all readings from the engine; every game loop updated; 0 console errors
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-10 · Prove the load side is not shorted before a new fuse** · Status: todo · Owner:  · P1
+  - What: add FUSE:<id>/out to ground ohms (key off, fuse pulled) as the last step of T-FUSE-OPEN; sourced value or "not a dead short" labelled design. Engine task: claim ENG-01.
+  - Files: vehicle/engine/fault-templates.json, gdp-fault-engine.js, sync-engine.sh
+  - Acceptance: engine tests + validate pass; debrief text matches what was measured
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-11 · Require voltage drop on a slow-crank / cable job** · Status: todo · Owner:  · P2
+  - What: make an Apprentice starting job require B+ and ground-side voltage drop at Crank before condemning starter or battery; cite the 0.2 to 0.3 V cable figure source.
+  - Files: vehicle/engine/fault-templates.json, sim.js hints
+  - Acceptance: sourced figure cited; engine tests pass
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-12 · Power Probe rocker: press and hold** · Status: todo · Owner:  · P2
+  - What: power / ground apply while held (pointer and keyboard), 300 ms minimum; breaker and -10 penalty unchanged.
+  - Files: public/sim-preview/sim.js (ppApply), sim.css, tests/test_pprobe.py
+  - Acceptance: tests updated to press-and-hold; tap targets >= 46 px
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-13 · Fuse box: test light as the default tool** · Status: todo · Owner:  · P3
+  - What: default fuse box mode = Test light, with a Torque hint on why; meter one tap away.
+  - Files: public/sim-preview/fusebox.js, tests/test_tools.py fuse
+  - Acceptance: tests pass (selectors only)
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-14 · Car stage: "Whole car" shows the whole car** · Status: todo · Owner:  · P2
+  - What: home camera fits the plan view to the stage (letterbox) at every viewport.
+  - Files: public/sim-preview/car-stage.js, sim.css
+  - Acceptance: whole outline visible at 375/820/1280; zoom unchanged
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-15 · Wiring diagram opens zoomed to the part in play on phones** · Status: todo · Owner:  · P2
+  - What: at <= 480 px open the sheet zoomed to the current test point / component; Fit one tap away; pinch-zoom.
+  - Files: public/sim-preview/sim.js (diagram), sim.css
+  - Acceptance: legible labels at 375; tests pass
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-16 · Multimeter details: beep switch, range annunciator, MIN/MAX key** · Status: todo · Owner:  · P3
+  - What: beep as a labelled switch by the LCD; range annunciator only where the engine names it; MIN/MAX shown disabled with the reason (ENG-02).
+  - Files: public/sim-preview/dmm.js, sim.css
+  - Acceptance: no invented ranges; DMM tests pass
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-17 · "+5 XP" chip lands on the shop clock** · Status: todo · Owner:  · P3
+  - What: launch XP chips from the reading and fade them below the HUD.
+  - Files: public/sim-preview/sim.js (fx), sim.css
+  - Acceptance: clock never covered
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-18 · Celebration sequencing on the results card** · Status: todo · Owner:  · P2
+  - What: results card → level-up modal → toasts after it closes, about 400 ms apart; reduced motion keeps the order without animation.
+  - Files: public/sim-preview/sim.js, public/gdp-player.js (toast queue)
+  - Acceptance: no two overlays/toasts stacked at once
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-19 · Difficulty colours: no red Master card** · Status: todo · Owner:  · P3
+  - What: level cards and RO badge in charcoal weights; Go Mango only on the selected card.
+  - Files: public/sim-preview/sim.css (.lvl-card, .tk-lvl)
+  - Acceptance: red only for out of spec
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
+- [ ] **FRC-20 · Gold trophy in the level-up art (founder decision)** · Status: todo · Owner: founder · P3
+  - What: gold appears outside the scanner in the Torque level-up pose; founder decides whether to keep it or repaint it in steel / Go Mango.
+  - Files: public/sim-preview/img/torque-level-up*.webp
+  - Acceptance: founder decision recorded
+  - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
+
 ## Game layer (gdp-player.js)
 
 - [x] **GAM-01 · Weekly challenges** · Status: done · Owner: Hark · P1
