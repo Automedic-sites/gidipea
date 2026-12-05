@@ -87,11 +87,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none
   - Notes: 2026-12-05 Hark. WEEKLY (9 in learn / bay / wild), one per group seeded by the local-Monday week key, tally from events only, claimedW[week] + 100 XP sweep, card on Your garage under the daily work orders. Not yet on the Shop Bay start screen (optional; GAM-03 nudge covers it). tests/test_weekly.js 13/13. Deploy 6b13e22381fd7c446265dbb3.
 
-- [ ] **GAM-02 · Badges with unlock pop-up** · Status: todo · Owner: · P1
+- [x] **GAM-02 · Badges with unlock pop-up** · Status: done · Owner: Hark · P1
   - What: earned achievements (first lesson, first quiz pass, perfect quiz, first fix, 5 / 25 fixes, three-star fix, no-hint fix, first Tech / Master fix, 3- and 7-day streaks, 5-fix streak, first quest proved, track complete, daily sweep, weekly sweep, rank reached). Shown on Your garage (earned + locked with "how to earn"), with an accessible unlock pop-up (one summary pop-up when several unlock at once, for example for existing players).
   - Files: public/gdp-player.js (BADGES list, `badges()`, `badgeCheck()` called from `check()`, pop-up UI), public/index.html (garage block), sim.js (call after a job; don't cover the results card awkwardly).
   - Acceptance: badges derive from existing stores so they are retroactive; store only the earned date (`gdp-player.badges`); pop-up is a dialog with focus on its button and Escape to close; no gold (gold is the scan tool's); emblem art is technical/industrial.
   - Depends on: GAM-01 for the weekly-sweep badge (others independent)
+  - Notes: 2026-12-05 Hark. 18 badges derived from existing stores (retroactive), earned date only in gdp-player.badges, garage grid, one accessible summary pop-up (waits for level-up / results). tests/test_badges.js 17/17, review 80/80. Deploy: see CHANGELOG.
 
 - [ ] **GAM-03 · "One more job" nudge** · Status: todo · Owner: · P1
   - What: a short nudge on the Shop Bay start screen and on the results card that names the nearest goal: an unfinished daily/weekly challenge one fix away, XP to the next level/rank, a badge one fix away, or keeping the fix streak alive.

@@ -62,6 +62,37 @@
     { id: 'wk-grinder', g: 'wild', xp: 120, t: 'Daily grinder', s: 'Finish all 3 daily work orders on 2 days this week.', goal: 2, val: function (x) { return x.sweeps; } }
   ];
   var WEEK_SWEEP = 100;
+  /* GAM-02 (2026-12-05): badges. Each one is derived from stores that already exist (lessons, gdp-player events and claims,
+     the Shop Bay profile), so they are retroactive; only the earned date is stored (gdp-player.badges). No gold (scan tool only). */
+  function bestStreak(days) { var ks = Object.keys(days).sort(), best = 0, run = 0, prev = null; ks.forEach(function (k) { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2], 12); if (prev && Math.round((d - prev) / 86400000) === 1) run++; else run = 1; if (run > best) best = run; prev = d; }); return best; }
+  function wonJobs(c) { return c.ev.filter(function (e) { return e.k === 'job' && e.won; }); }
+  function lessonsPassed(c) { var n = 0; for (var id in c.L.lessons) { var l = c.L.lessons[id]; if (l.total && l.best / l.total >= 0.8) n++; } return n; }
+  function trackDone(c) {
+    var names = root.GDP_LESSON_NAMES || (root.GDP_LESSONS ? root.GDP_LESSONS : null); if (!names) return false;
+    var tr = {}; Object.keys(names).forEach(function (id) { var t = id.split('-').slice(0, 2).join('-'); (tr[t] = tr[t] || []).push(id); });
+    return Object.keys(tr).some(function (t) { return tr[t].every(function (id) { var l = c.L.lessons[id] || {}; return (l.slides || l.video) && l.total && l.best / l.total >= 0.8; }); });
+  }
+  var BADGES = [
+    { id: 'b-first-lesson', t: 'First lesson', s: 'Finish the slides or video of any lesson.', ic: 'book', ok: function (c) { for (var id in c.L.lessons) if (c.L.lessons[id].slides || c.L.lessons[id].video) return true; return c.ev.some(function (e) { return e.k === 'study'; }); } },
+    { id: 'b-first-pass', t: 'Checked out', s: 'Pass a lesson quiz (80% or better).', ic: 'check', ok: function (c) { return lessonsPassed(c) > 0 || c.ev.some(function (e) { return e.k === 'quiz' && e.n && e.s / e.n >= 0.8; }); } },
+    { id: 'b-perfect', t: 'Perfect quiz', s: 'Get every question right on a quiz.', ic: 'star', ok: function (c) { for (var id in c.L.lessons) { var l = c.L.lessons[id]; if (l.total && l.best === l.total) return true; } return c.ev.some(function (e) { return e.k === 'quiz' && e.n && e.s === e.n; }); } },
+    { id: 'b-first-fix', t: 'First fix', s: 'Fix your first customer car in the Shop Bay.', ic: 'wrench', ok: function (c) { return (+c.sim.fixed || 0) >= 1 || wonJobs(c).length >= 1; } },
+    { id: 'b-fix-5', t: 'Five cars', s: 'Fix 5 cars.', ic: 'car', ok: function (c) { return (+c.sim.fixed || 0) >= 5; } },
+    { id: 'b-fix-25', t: 'Twenty-five cars', s: 'Fix 25 cars.', ic: 'car', ok: function (c) { return (+c.sim.fixed || 0) >= 25; } },
+    { id: 'b-three-star', t: 'Three-star fix', s: 'Earn 3 stars on a job.', ic: 'star', ok: function (c) { return wonJobs(c).some(function (e) { return e.stars >= 3; }); } },
+    { id: 'b-no-hint', t: 'No whispers', s: 'Fix a job without asking Torque for a hint.', ic: 'ear', ok: function (c) { return wonJobs(c).some(function (e) { return !e.hints; }); } },
+    { id: 'b-tech', t: 'Tech ticket', s: 'Fix a Tech level job.', ic: 'gauge', ok: function (c) { return wonJobs(c).some(function (e) { return e.lvl === 'tech' || e.lvl === 'master'; }); } },
+    { id: 'b-master', t: 'Master ticket', s: 'Fix a Master level job.', ic: 'net', ok: function (c) { return wonJobs(c).some(function (e) { return e.lvl === 'master'; }); } },
+    { id: 'b-streak-3', t: 'Three-day streak', s: 'Be active 3 days in a row.', ic: 'flame', ok: function (c) { return c.best >= 3; } },
+    { id: 'b-streak-7', t: 'Seven-day streak', s: 'Be active 7 days in a row.', ic: 'flame', ok: function (c) { return c.best >= 7; } },
+    { id: 'b-fix-streak', t: 'Hot hands', s: 'Fix 5 jobs in a row without a give-up.', ic: 'bolt', ok: function (c) { return (+c.sim.best || 0) >= 5; } },
+    { id: 'b-quest', t: 'Proved it', s: 'Complete a lesson quest: study, pass, prove it in the Shop Bay.', ic: 'shield', ok: function (c) { return Object.keys(PRACTICE).some(function (id) { var l = c.L.lessons[id] || {}; return (l.slides || l.video) && l.total && l.best / l.total >= 0.8 && GP.proved(id); }); } },
+    { id: 'b-track', t: 'Track complete', s: 'Study and pass every lesson in one track.', ic: 'flag', ok: trackDone },
+    { id: 'b-daily-sweep', t: 'Daily sweep', s: 'Finish all 3 daily work orders in one day.', ic: 'list', ok: function (c) { return Object.keys(c.S.claimed).some(function (d) { return (c.S.claimed[d] || []).indexOf('sweep') >= 0; }); } },
+    { id: 'b-weekly-sweep', t: 'Weekly sweep', s: 'Finish all 3 weekly challenges in one week.', ic: 'cal', ok: function (c) { var w = c.S.claimedW || {}; return Object.keys(w).some(function (k) { return (w[k] || []).indexOf('sweep') >= 0; }); } },
+    { id: 'b-rank', t: 'Junior Tech', s: 'Reach the Junior Tech rank (level 4).', ic: 'chev', ok: function (c) { return c.level >= 4; } }
+  ];
+  var ICON = { book: 'M-7 -6h6v12h-6zM1 -6h6v12h-6z', check: 'M-7 0l5 5 9-10', star: 'M0 -8l2.4 5 5.6.6-4.2 3.8 1.2 5.6L0 4.2l-5 2.8 1.2-5.6-4.2-3.8 5.6-.6z', wrench: 'M-6 6l8-8M2 -2a4 4 0 1 0 4-4l-2 2 1 2 2 1 2-2', car: 'M-8 2h16v4h-16zM-6 2l2-5h8l2 5M-5 7v1M5 7v1', ear: 'M-3 6c4 2 7-2 5-5-1-2 2-3 2-6a5 5 0 0 0-10 0', gauge: 'M-8 4a8 8 0 0 1 16 0M0 4l4-6', net: 'M-6 -5h4v4h-4zM2 -5h4v4h-4zM-2 3h4v4h-4zM-4 -1l2 4M4 -1l-2 4', flame: 'M0 8c-5 0-6-5-3-9 0 3 2 3 2 3 0-4 2-7 4-9 0 4 4 6 4 10 0 3-3 5-7 5z', bolt: 'M2 -9l-8 10h6l-2 8 8-10h-6z', shield: 'M0 -8l7 3v4c0 5-3 8-7 9-4-1-7-4-7-9v-4zM-3 0l2 3 4-5', flag: 'M-5 8v-16M-5 -8h10l-2 4 2 4h-10', list: 'M-6 -5h12M-6 0h12M-6 5h12', cal: 'M-7 -6h14v13h-14zM-7 -2h14M-3 -8v4M3 -8v4', chev: 'M-6 2l6-5 6 5M-6 7l6-5 6 5' };
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function json(k, d) { try { var r = ls(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
@@ -139,6 +170,43 @@
       var x = GP.weeklyTally(wk), cl = (store().claimedW || {})[wk] || [];
       return pick.map(function (c) { var v = Math.min(c.goal, c.val(x)); return { id: c.id, g: c.g, xp: c.xp, t: c.t, s: c.s, goal: c.goal, n: v, done: v >= c.goal, claimed: cl.indexOf(c.id) >= 0, week: wk }; });
     },
+    BADGES: BADGES,
+    badges: function () {
+      var s = store(), L = lessons(), days = {}; (L.days || []).forEach(function (d) { days[d] = 1; }); s.ev.forEach(function (e) { days[e.d] = 1; });
+      var st = GP.state(), c = { S: s, L: L, ev: s.ev, sim: sim(), best: bestStreak(days), level: st.level }, got = s.badges || {};
+      return BADGES.map(function (b) { var ok = false; try { ok = !!b.ok(c); } catch (e) { ok = false; } return { id: b.id, t: b.t, s: b.s, ic: b.ic, earned: got[b.id] || null, now: ok }; });
+    },
+    /* stamp badges that became true; returns the newly earned ones (pop-up shows them) */
+    badgeCheck: function () {
+      var list = GP.badges().filter(function (b) { return b.now && !b.earned; }); if (!list.length) return [];
+      var s = store(); s.badges = s.badges || {}; list.forEach(function (b) { s.badges[b.id] = day(); }); save(s);
+      GP.badgePopup(list); return list;
+    },
+    emblem: function (b, big) {
+      var on = !!b.earned, sz = big ? 72 : 56;
+      return '<svg class="gp-emb' + (on ? ' is-on' : '') + '" viewBox="-20 -20 40 40" width="' + sz + '" height="' + sz + '" aria-hidden="true"><path d="M0 -18L15.6 -9V9L0 18L-15.6 9V-9Z" class="gp-hex"/><path d="' + (ICON[b.ic] || ICON.star) + '" class="gp-ico"/></svg>';
+    },
+    badgesHTML: function () {
+      GP.css(); var bs = GP.badges(), n = bs.filter(function (b) { return b.earned; }).length;
+      return '<div class="gp-badges"><div class="gp-daily__h"><b>Badges \u00b7 ' + n + ' / ' + bs.length + '</b><small>Earned from what you already did; locked ones say how to earn them.</small></div><ul class="gp-bgrid">' +
+        bs.map(function (b) { return '<li class="gp-b' + (b.earned ? ' is-on' : '') + '">' + GP.emblem(b) + '<b>' + esc(b.t) + '</b><span>' + (b.earned ? 'Earned ' + esc(b.earned) : esc(b.s)) + '</span></li>'; }).join('') + '</ul></div>';
+    },
+    /* accessible unlock pop-up: one dialog; several at once = one summary. Waits for the Shop Bay level-up / results animation. */
+    badgePopup: function (list) {
+      if (typeof document === 'undefined' || !document.body || !list || !list.length) return;
+      var lu = document.getElementById('ov-lvlup'), win = document.getElementById('ov-win');
+      if (lu && !lu.classList.contains('hidden')) { setTimeout(function () { GP.badgePopup(list); }, 900); return; }
+      if (win && !win.classList.contains('hidden') && !win.dataset.badgeWait) { win.dataset.badgeWait = '1'; setTimeout(function () { GP.badgePopup(list); }, 1600); return; }
+      GP.css(); var old = document.getElementById('gp-bdlg'); if (old) old.remove();
+      var one = list.length === 1, d = document.createElement('div'); d.id = 'gp-bdlg'; d.className = 'gp-bdlg';
+      d.innerHTML = '<div class="gp-bcard" role="dialog" aria-modal="true" aria-labelledby="gp-bt"><div class="gp-bems">' + list.slice(0, 6).map(function (b) { return GP.emblem({ ic: b.ic, earned: 1 }, true); }).join('') + '</div>' +
+        '<h2 id="gp-bt">' + (one ? 'Badge earned: ' + esc(list[0].t) : 'You\u2019ve earned ' + list.length + ' badges') + '</h2><p>' + (one ? esc(list[0].s) : list.map(function (b) { return esc(b.t); }).join(' \u00b7 ')) + '</p><button type="button" class="gp-bok" id="gp-bok">Nice</button></div>';
+      document.body.appendChild(d); if (win) delete win.dataset.badgeWait;
+      var prev = document.activeElement, close = function () { d.remove(); document.removeEventListener('keydown', esc1); if (prev && prev.focus) try { prev.focus(); } catch (e) { /* gone */ } };
+      var esc1 = function (e) { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', esc1); d.querySelector('#gp-bok').addEventListener('click', close); d.addEventListener('click', function (e) { if (e.target === d) close(); });
+      d.querySelector('#gp-bok').focus();
+    },
     /* award XP for newly finished challenges (and the 3-of-3 sweep). Returns what was just earned, for a toast. */
     check: function () {
       var d = day(), cs = GP.challenges(d), s = store(), cl = s.claimed[d] = s.claimed[d] || [], got = [];
@@ -149,6 +217,7 @@
       ws.forEach(function (c) { if (c.done && cw.indexOf(c.id) < 0) { cw.push(c.id); s.bonus += c.xp; got.push({ t: 'Weekly: ' + c.t, xp: c.xp }); } });
       if (ws.every(function (c) { return c.done; }) && cw.indexOf('sweep') < 0) { cw.push('sweep'); s.bonus += WEEK_SWEEP; got.push({ t: 'Weekly sweep: all three done', xp: WEEK_SWEEP }); }
       if (got.length) { save(s); got.forEach(function (g) { GP.toast('Challenge complete \u00b7 ' + g.t, '+' + g.xp + ' XP'); }); }
+      try { GP.badgeCheck(); } catch (e) { /* badges never block a challenge award */ }
       return got;
     },
     /* learn it -> prove it quest for one lesson */
@@ -189,6 +258,16 @@
         '.gp-ch b{display:block;font-size:15px;line-height:1.25}.gp-ch span{display:block;font-size:13px;opacity:.75;line-height:1.35;margin-top:2px}',
         '.gp-ch em{position:absolute;top:10px;right:12px;font:700 12px "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:#E85920}',
         '.gp-prog{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.25);margin-top:8px;overflow:hidden}.gp-prog>span{display:block;height:100%;background:#E85920;border-radius:6px;opacity:1}.gp-ch.is-done .gp-prog>span{background:#2F7D4F}',
+        '.gp-bgrid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}',
+        '.gp-b{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px;border:1.5px dashed rgba(127,127,127,.45);border-radius:12px}',
+        '.gp-b.is-on{border-style:solid;border-color:#16181B}.gp-b b{font-size:14px;line-height:1.2}.gp-b span{font-size:12px;opacity:.75;line-height:1.3}',
+        '.gp-emb .gp-hex{fill:none;stroke:#8B8F96;stroke-width:1.6;stroke-dasharray:3 2}.gp-emb .gp-ico{fill:none;stroke:#8B8F96;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+        '.gp-emb.is-on .gp-hex{fill:#16181B;stroke:#E85920;stroke-width:2;stroke-dasharray:none}.gp-emb.is-on .gp-ico{stroke:#F6F3EE}',
+        '.gp-bdlg{position:fixed;inset:0;z-index:9999;background:rgba(22,24,27,.55);display:grid;place-items:center;padding:20px}',
+        '.gp-bcard{background:#FFFDF9;color:#16181B;border:2px solid #16181B;border-radius:18px;max-width:420px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:gpbin .35s cubic-bezier(.2,1.4,.4,1)}',
+        '.gp-bcard h2{font:800 20px/1.2 Inter,system-ui,sans-serif;margin:10px 0 6px}.gp-bcard p{margin:0 0 14px;font-size:14px;opacity:.8}.gp-bems{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}',
+        '.gp-bok{min-height:48px;min-width:120px;border-radius:12px;border:0;background:#E85920;color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}',
+        '@keyframes gpbin{from{transform:scale(.9);opacity:0}}@media(prefers-reduced-motion:reduce){.gp-bcard{animation:none}}',
         '.gp-progn{font:700 12px "JetBrains Mono",ui-monospace,monospace;margin-top:3px}',
         '.gp-ch.is-done{border-color:#2F7D4F;background:rgba(47,125,79,.10)}.gp-ch.is-done i{background:#2F7D4F;border-color:#2F7D4F;color:#fff;opacity:1}.gp-ch.is-done em{color:#2F7D4F}',
         '.gp-ch[data-g="bay"]:not(.is-done) i{color:#E85920}',

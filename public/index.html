@@ -1705,6 +1705,7 @@
             '<div class="x-pstats"><div><b>' + S.level + '</b><span>Level \u00b7 ' + esc(S.rank) + '</span></div><div><b>' + S.xp + '</b><span>Total XP (lessons + Shop Bay + challenges)</span></div><div><b>' + certified + ' / ' + P.path.length + '</b><span>Quests proved</span></div><div><b>' + S.fixed + '</b><span>Cars fixed</span></div></div>' +
             '<div class="x-card">' + GP.dailyHTML({ title: "Today\u2019s work orders" }) + '</div>' +
             '<div class="x-card" id="garage-weekly">' + GP.weeklyHTML({ title: "This week\u2019s challenges" }) + '</div>' +
+            '<div class="x-card" id="garage-badges">' + GP.badgesHTML() + '</div>' +
             '<div class="x-card"><p class="x-label">Rank path</p><p class="x-muted">One rank for everything you do here: lessons, quizzes, Shop Bay jobs and daily work orders.</p>' + GP.rankPathHTML() + '</div>' +
             '<div class="x-card"><p class="x-label">Quest board</p><p class="x-muted">Each lesson is a quest: study it, pass the check, then prove it on a broken car.</p><ul class="x-plist">' +
             P.path.map(function (p) { var q = GP.quest(p.id); return '<li><span class="x-libst" data-s="' + (q.certified ? "c" : q.done ? "n" : "") + '">' + (q.certified ? "\u2713 Proved" : q.done + " / " + q.total) + '</span><span class="x-id">' + p.id + '</span><b>' + esc(p.n) + '</b><button class="x-btn x-btn--ghost" type="button" data-open-lesson="' + p.i + '" aria-label="Open ' + esc(p.id + " " + p.n) + '">Open</button></li>'; }).join("") + '</ul></div></div>';

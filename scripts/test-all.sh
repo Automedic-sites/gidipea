@@ -11,6 +11,7 @@ run scripts/check-sync.sh
 run node vehicle/engine/test.js
 run python3 vehicle/validate.py
 run node tests/test_weekly.js
+run node tests/test_badges.js
 run python3 tests/test_review.py
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done

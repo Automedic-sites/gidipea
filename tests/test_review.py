@@ -13,6 +13,7 @@ def ck(n,c,i=''):
     R[n]='PASS' if c else 'FAIL '+str(i)
     if not c: F.append(n)
 def att(p,l):
+    p.add_locator_handler(p.locator('#gp-bdlg'), lambda loc: p.click('#gp-bok'))  # GAM-02: a player dismisses the badge pop-up
     p.on('console',lambda m: E.append(l+': '+m.text) if m.type=='error' and '407' not in m.text else None)
     p.on('pageerror',lambda e: E.append(l+' pageerror: '+str(e)))
 def tap(pg, sel, touch):
@@ -149,12 +150,23 @@ with sync_playwright() as pw:
     p.goto(B+'#profile'); p.wait_for_timeout(800)
     ck('garage: rank path + quest board', p.locator('#garage-x .gp-ranks li').count()==7 and p.locator('#garage-x .x-plist li').count()==20)
     ck('garage: weekly challenges card (GAM-01)', p.locator('#garage-weekly .gp-ch').count()==3 and p.locator('#garage-weekly [role=progressbar]').count()==3 and 'resets monday' in p.inner_text('#garage-weekly').lower())
+    ck('garage: badges grid (GAM-02)', p.locator('#garage-badges .gp-b').count()>=18 and p.locator('#garage-badges .gp-b.is-on').count()>=1)
     p.screenshot(path=OUT+'7-garage-ipad.png', full_page=True)
     p.goto(B+'#learn'); p.wait_for_timeout(700)
     ck('roadmap quest marks', p.locator('.x-mod__q').count()>=1)
     ck('learn next box', p.is_visible('#road-next'))
     p.goto(B+'#library'); p.wait_for_timeout(500)
     ck('library status badges', p.locator('#lib-grid .x-libst').count()==20)
+    # GAM-02: unlock pop-up for an existing player (no auto-dismiss here): one summary dialog, focus on its button, Escape closes
+    c=br.new_context(viewport={'width':375,'height':812},has_touch=True,is_mobile=True); p=c.new_page()
+    p.on('console',lambda m: E.append('badge: '+m.text) if m.type=='error' and '407' not in m.text else None)
+    p.goto(B); p.evaluate("localStorage.clear(); localStorage.setItem('gdp-sim-xp', JSON.stringify({xp:900,jobs:7,fixed:6,streak:5,best:5,stars:15}))"); p.reload(); p.wait_for_timeout(1500)
+    ck('badge pop-up: one dialog for several unlocks', p.locator('#gp-bdlg [role=dialog]').count()==1 and 'badges' in p.inner_text('#gp-bt'))
+    ck('badge pop-up: focus on its button, >= 46 px', p.evaluate("document.activeElement && document.activeElement.id")=='gp-bok' and p.locator('#gp-bok').bounding_box()['height']>=46)
+    p.screenshot(path=OUT+'8-badge-popup-phone.png')
+    p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    ck('badge pop-up: Escape closes, not shown again', p.locator('#gp-bdlg').count()==0 and (p.reload() or p.wait_for_timeout(1200) or p.locator('#gp-bdlg').count()==0))
+    c.close()
     br.close()
 srv.terminate()
 print(json.dumps(R,indent=0)); print('COUNT',sum(v=='PASS' for v in R.values()),'of',len(R)); print('FAILS',F); print('ERRORS',E)

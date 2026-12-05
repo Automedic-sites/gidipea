@@ -22,6 +22,7 @@ def check(name, cond, info=''):
 def new_page(b, w, h, touch, label, rm=False):
     ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=touch, has_touch=touch, device_scale_factor=2, reduced_motion='reduce' if rm else 'no-preference')
     pg = ctx.new_page(); pg.set_default_timeout(8000)
+    pg.add_locator_handler(pg.locator('#gp-bdlg'), lambda loc: pg.click('#gp-bok'))  # GAM-02: a player dismisses the badge pop-up
     pg.add_locator_handler(pg.locator('#ov-lvlup:not(.hidden)'), lambda loc: pg.click('#lu-ok'))
     pg.on('console', lambda m: errors.append(f'{label} console.{m.type}: {m.text}') if m.type == 'error' and not any(i in m.text for i in IGNORE) else None)
     pg.on('pageerror', lambda e: errors.append(f'{label} pageerror: {e}'))

@@ -21,6 +21,7 @@ def check(name, cond, info=''):
 
 def attach(pg, label):
     pg.set_default_timeout(8000)
+    pg.add_locator_handler(pg.locator('#gp-bdlg'), lambda loc: pg.click('#gp-bok'))  # GAM-02: a player dismisses the badge pop-up
     pg.add_locator_handler(pg.locator('#ov-lvlup:not(.hidden)'), lambda loc: pg.click('#lu-ok'))
     pg.on('console', lambda m: errors.append(f'{label} console.{m.type}: {m.text}') if m.type == 'error' and not any(i in m.text for i in IGNORE) else None)
     pg.on('pageerror', lambda e: errors.append(f'{label} pageerror: {e}'))

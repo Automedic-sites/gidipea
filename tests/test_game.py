@@ -20,6 +20,7 @@ def check(name, cond, info=''):
 
 def attach(pg, label, lvlup_auto=True):
     pg.set_default_timeout(8000)
+    pg.add_locator_handler(pg.locator('#gp-bdlg'), lambda loc: pg.click('#gp-bok'))  # GAM-02: a player dismisses the badge pop-up
     # overhaul 2026-12-02: a level-up modal can open over the results card; the older loops just dismiss it like a player would
     if lvlup_auto: pg.add_locator_handler(pg.locator('#ov-lvlup:not(.hidden)'), lambda loc: pg.click('#lu-ok'))
     pg.on('console', lambda m: errors.append(f'{label} console.{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
