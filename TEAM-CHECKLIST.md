@@ -52,7 +52,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none. (Real amps/AC readings need ENG-02.)
   - Notes: 2026-12-05 Hark. New public/sim-preview/dmm.js: 6-position rotary dial (tap / arrow keys, 46 px targets), charcoal body, A/COM/VΩ jacks, ohms auto-range (unit only), 300 ms settling roll, continuity beep under 20 Ω (Fluke 115/117 spec, cited), Beep on/off switch, lead clip-on animation; V AC and A show ---- with why (ENG-02). tests/test_tools.py dmm 38/38. Deploy 6b13d9c52b1c8f54bdac995b.
 
-- [ ] **PP-02 · Realistic Power Probe look** · Status: todo · Owner: · P1
+- [ ] **PP-02 · Realistic Power Probe look** · Status: in progress · Owner: Hark · P1
   - What: Power Probe body with tip, rocker switch, LCD and polarity LEDs; tip touching animation; breaker reset button. Replace the current yellow accent with the product palette (gold is reserved for the scan tool).
   - Files: sim.js (Power Probe section), sim.css (`--c-pprobe`, `.pp-*`).
   - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
@@ -77,7 +77,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: new public/sim-preview/readout.js, hooks in sim.js (showOnDmm, pbRead, dmmNoModel, ppShow, ppApply, fbPoint, fbPull, fbRelay, readLive, openFuseBox, startJob, init), car-stage.js (`reading()` chip), sim.css (`.ro*`, `.cs-read`), index.html (script + `#fbx-ro-dock`).
   - Acceptance: multimeter, Power Probe (tip volts + apply amps), test light, scanner live values, fuse box tests (meter / test light / pull) each mirror their reading exactly (values passed in as the tool shows them, nothing computed); large digits (>= 24 px), never over the tool tray, inside the viewport, docked inside the fuse box overlay (sticky) so it never covers the fuses; Hide button >= 46 px; no overflow at 375 / 820x1180 / 1280; screenshots in human-review/pass3/readouts/.
   - Depends on: none
-  - Notes: 2026-12-05 Hark. readout.js window mirrors all six reading types, docks sticky in the fuse box, value chip on the car stage; on-tool displays unchanged. tests/test_tools.py read 96/96. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. readout.js window mirrors all six reading types, docks sticky in the fuse box, value chip on the car stage; on-tool displays unchanged. tests/test_tools.py read 96/96. Deploy 6b13e9d58db3e482c6e67edf.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
