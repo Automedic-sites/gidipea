@@ -156,8 +156,22 @@ def run_verify(b):
             check(f'{L} skipping it gives the tip', 'verify the complaint first' in pg.inner_text('#w-did'), pg.inner_text('#w-did'))
         ctx.close()
 
-PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title, 'verify': run_verify}
-ALL = ['score', 'strip', 'hud', 'title', 'verify']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-06 no doubled "connector connector"
+def run_label(b):
+    lab, w, h, touch = VIEWS[0]
+    L = 'label ' + lab
+    ctx, pg = new_page(b, w, h, touch, L)
+    start(pg, 'T-FUSE-OPEN:F10')
+    tap(pg, '#t-scan', touch); pg.wait_for_timeout(1700)
+    t = pg.inner_text('#car-stage')
+    check(f'{L} scan tool: car stage names the DLC once', 'Data link connector' in t and 'connector connector' not in t.lower(), t)
+    bad = pg.evaluate("""() => { const out = []; const S = window.__sim.scenario, cm = S.E.cm(S.cm.id);
+        Object.keys(cm.connOwner).filter(id => !/^HV-/.test(id)).forEach(id => { try { window.__sim.showPart(id); const x = document.getElementById('car-stage').innerText + ' ' + document.getElementById('p-meter').innerText; if (/connector connector/i.test(x)) out.push(id); } catch (e) {} }); return out; }""")
+    check(f'{L} no part title says "connector connector"', not bad, bad[:10])
+    ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title, 'verify': run_verify, 'label': run_label}
+ALL = ['score', 'strip', 'hud', 'title', 'verify', 'label']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')

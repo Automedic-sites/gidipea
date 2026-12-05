@@ -125,10 +125,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. Ticket button + #tk-seen; verifyComplaint() from engine symptoms(); free, unscored (design); results credit. test_frc verify 19/19. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-06 · Car stage label "connector connector"** · Status: todo · Owner:  · P2
+- [x] **FRC-06 · Car stage label "connector connector"** · Status: done · Owner: Hark · P2
   - What: do not append " connector" to part names that already end with it.
   - Files: public/sim-preview/sim.js (part title)
   - Acceptance: DLC label reads "Data link connector"; test
+  - Notes: 2026-12-05 Hark. connWord() in sim.js. test_frc label 2/2. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-07 · Tool tray in the product palette** · Status: todo · Owner:  · P1
@@ -252,6 +253,7 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Files: as JOB-01 plus the HV configs in gen_car.py.
   - Acceptance: as JOB-01; HV values only from HV-1..HV-5 sources (HV-4 pack voltages are design values and must be labelled so).
   - Depends on: ENG-01, SVG-05
+  - Note (2026-12-05, FRC-06): sim.js showPart() on the HV connector stubs (HV-CONT, HV-MOTOR, HV-CPORT, HV-ACCOMP, HV-HTR) draws a connector face with NaN height (console errors). Not reachable in the UI today; fix when HV jobs land.
 
 - [ ] **ENG-01 · Engine lock / single editor** · Status: todo (standing) · Owner: · P2
   - What: only one agent changes vehicle/engine/ at a time. Claim this task while you do; release it when tests pass and copies are synced.

@@ -143,6 +143,8 @@
   function relayWords(cm, id) { var r = cm.relayById[id]; return r ? r.name + ', ' + r.description.replace(/,.*$/, '') : ''; }
   function groundWords(id) { var g = E.grounds[id]; return g ? g.location : ''; }
   function shortName(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
+  // FRC-06: "Data link connector" must not become "Data link connector connector"
+  function connWord(n) { return /connector$/i.test(n) ? n : n + ' connector'; }
   function nodeLabel(cm, n) {
     var b = String(n).split('#')[0];
     if (/^SP\d/.test(b)) return 'splice ' + b;
@@ -305,7 +307,7 @@
     pins.sort(function (a, b) { var x = parseInt(a.n, 10), y = parseInt(b.n, 10); return isNaN(x) || isNaN(y) ? String(a.n).localeCompare(String(b.n)) : x - y; });
     if (id === 'BAT') pins.sort(function (a) { return a.n === 'POS' ? -1 : 1; });
     var kind = c.kind === 'relay' ? 'relay' : id === 'BAT' ? 'battery' : cm.moduleOfConn[id] ? 'module' : c.kind === 'inline' ? 'inline' : 'device';
-    var title = kind === 'relay' ? 'Relay ' + id + ' socket' + (cm.relayById[id] ? ' · ' + cm.relayById[id].name : '') : kind === 'battery' ? 'Battery posts' : kind === 'inline' ? 'Inline connector ' + id : (o ? shortName(o.name) : id) + ' connector';
+    var title = kind === 'relay' ? 'Relay ' + id + ' socket' + (cm.relayById[id] ? ' · ' + cm.relayById[id].name : '') : kind === 'battery' ? 'Battery posts' : kind === 'inline' ? 'Inline connector ' + id : connWord(o ? shortName(o.name) : id);
     var used = pins.filter(function (p) { return p.used; }).length;
     return { kind: kind, id: id, title: title, sub: id + ' · ' + pins.length + ' cavit' + (pins.length === 1 ? 'y' : 'ies') + (used < pins.length ? ', ' + used + ' used' : '') + (kind === 'module' ? ' · module (' + cm.moduleOfConn[id] + ') pins' : ''), pins: pins, owner: ow, module: cm.moduleOfConn[id] || null };
   }

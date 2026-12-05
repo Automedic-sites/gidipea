@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-06 · No more "Data link connector connector" · not deployed
+- Ferrari critique #9: opening the scan tool zoomed the car stage to "Data link connector connector · illustrative location". The part title in `partInfo()` added " connector" to names that already end with it.
+- `public/sim-preview/sim.js`: new `connWord()` adds the word only when it is missing. All other titles are unchanged.
+- Tests: `tests/test_frc.py` part `label` 2/2 (the DLC is named once; no non-HV part title says "connector connector"). Found while testing, not changed: `showPart()` on the HV connectors (HV-CONT, HV-MOTOR, HV-CPORT, HV-ACCOMP, HV-HTR, future stubs not reachable in the UI) draws an SVG with NaN height. Noted for JOB-02.
+
 ## 2026-12-05 · Hark · FRC-05 · Verify the complaint · not deployed
 - Ferrari critique #3: the customer says "cranks but does not start", but there was no way to turn the key and see it before reaching for tools. The project's own lesson GDP-DIAG-101 ("The diagnostic process") starts with "Verify the complaint first".
 - `public/sim-preview/index.html`: a "Verify the complaint" button (52 px, "Turn the key and see it for yourself") and an observation line (`#tk-seen`) on the ticket, under what the customer noticed. Nothing removed.
