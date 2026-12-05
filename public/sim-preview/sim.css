@@ -1042,3 +1042,9 @@ body.ro-on .panel-host{padding-bottom:110px}
 #tray .tool.on .tic{box-shadow:0 0 0 3px #E85920,0 0 14px var(--glow)}
 #panel-host[data-tool="meter"],#panel-host[data-tool="diagram"],#panel-host[data-tool="repair"]{--tc:#16181B}
 #panel-host[data-tool="scan"]{--tc:#C9A45C}
+
+/* ---------------------------------------------------------------- FRC-08 (2026-12-05, Ferrari critique): Torque's corner reaction talks less over the manual.
+   Smaller pose on tablets and phones; while the readout strip floats it is only the speech chip, parked just above the strip (sim.js corner()). */
+@media(max-width:900px){.t-corner img{height:96px}.tc-say{margin-bottom:54px;font-size:14px}}
+.t-corner.slim img{display:none}
+.t-corner.slim .tc-say{margin-bottom:0}

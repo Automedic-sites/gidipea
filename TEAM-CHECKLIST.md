@@ -139,10 +139,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. Off-white tiles + charcoal icons, Go Mango selected ring, gold scan tile; panel accents ink/gold. test_game overhaul tray checks rewritten to the palette (43/43 iPad). Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-08 · Torque corner bubble covers panel text** · Status: todo · Owner:  · P2
+- [x] **FRC-08 · Torque corner bubble covers panel text** · Status: done · Owner: Hark · P2
   - What: reserve space at the bottom of the active panel so the corner pose never covers the explain text.
   - Files: public/sim-preview/sim.css
   - Acceptance: explain text of the scan panel not overlapped by #t-corner at 375/820/1280
+  - Notes: 2026-12-05 Hark. corner(): slim chip above the readout strip; pose 96 px <= 900 px. test_frc corner 6/6. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-09 · Verify the repair before the job closes** · Status: todo · Owner:  · P1

@@ -170,8 +170,24 @@ def run_label(b):
     check(f'{L} no part title says "connector connector"', not bad, bad[:10])
     ctx.close()
 
-PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title, 'verify': run_verify, 'label': run_label}
-ALL = ['score', 'strip', 'hud', 'title', 'verify', 'label']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-08 Torque's corner reaction does not cover the strip / manual
+def run_corner(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'corner ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10')
+        tap(pg, '#t-meter', touch); pg.fill('#m-search', 'FUSE:F10/in'); tap(pg, '#m-list .ck[data-tp="FUSE:F10/in"]', touch); pg.wait_for_timeout(800)  # after the 0.5 s pop-in
+        g = pg.evaluate("""() => { const c = document.getElementById('t-corner'), r = document.getElementById('ro'); if (c.classList.contains('hidden')) return { shown: false };
+            const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return { shown: true, slim: c.classList.contains('slim'), h: a.height, overlap: !(a.bottom <= b.top + 0.5 || a.top >= b.bottom || a.right <= b.left || a.left >= b.right) }; }""")
+        check(f'{L} reaction after a reading is the speech chip only, above the strip', g.get('shown') and g['slim'] and g['h'] <= 60 and not g['overlap'], g)
+        pg.wait_for_timeout(3000); tap(pg, '#ro-x', touch)
+        tap(pg, '#t-scan', touch); pg.wait_for_timeout(1700); tap(pg, '#b-scan', touch); pg.wait_for_timeout(300)
+        g = pg.evaluate("""() => { const c = document.getElementById('t-corner'); if (c.classList.contains('hidden')) return { shown: false }; const i = document.getElementById('tc-img').getBoundingClientRect(); return { shown: true, slim: c.classList.contains('slim'), ih: i.height }; }""")
+        check(f'{L} no strip: full reaction, pose <= 100 px on tablet / phone', g.get('shown') and not g['slim'] and (g['ih'] <= 100 if w <= 900 else g['ih'] <= 140), g)
+        ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title, 'verify': run_verify, 'label': run_label, 'corner': run_corner}
+ALL = ['score', 'strip', 'hud', 'title', 'verify', 'label', 'corner']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')

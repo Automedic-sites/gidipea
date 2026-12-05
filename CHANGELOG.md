@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-08 · Torque's corner reaction no longer talks over the manual · not deployed
+- Ferrari critique #10: the 2.4 s corner reaction ("Good test!", "4 codes. Prove it.") is a fixed 132 px Torque plus a speech bubble just above the tray. It covered the scan tool's explain text, the Volts / Ohms switch, and the new readout strip.
+- `public/sim-preview/sim.js` `corner()`: while the readout strip floats, the reaction becomes its speech chip only (class `slim`), parked 8 px above the strip (placed again on the next tick, because the reading's strip opens right after the reaction). `public/sim-preview/sim.css` FRC-08 block: the pose is 96 px tall at <= 900 px (was 132). The reaction still pops for every event, with the same poses, words and timing; nothing is removed.
+- Tests: `tests/test_frc.py` part `corner` 6/6 (after a reading the chip is <= 60 px tall and does not overlap the strip; with no strip the full pose shows at <= 100 px on tablet / phone; at 820 / 1280 / 375).
+
 ## 2026-12-05 · Hark · FRC-07 · Tool tray in the product palette · not deployed
 - Ferrari critique #8: the tray tiles were teal (meter), green (scan), purple (diagrams) and red-orange (repair), with matching coloured underlines and panel accents. That breaks the charcoal / off-white / Go Mango discipline.
 - `public/sim-preview/sim.css` FRC-07 block: off-white tiles with charcoal line icons on the charcoal tray. The selected tool gets a Go Mango ring, glow and underline (scale and lift unchanged). The scan tool tile carries the scanner's gold gradient, the same gold as the scan tool's own keys, and gold stays the scanner's only. Panel top accents: ink for meter / diagrams / repair / probe, gold for the scan tool. The `--c-*` root variables are untouched (`.cat.on` still uses `--c-repair`). Reduced motion is unchanged.

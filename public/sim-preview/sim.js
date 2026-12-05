@@ -827,7 +827,13 @@
   function corner(p, txt) {
     var c = $('t-corner'); if (!c || !POSES[p]) return;
     $('tc-img').src = 'img/torque-' + POSES[p] + '.webp'; $('tc-say').textContent = txt || '';
-    c.dataset.pose = p; c.classList.remove('hidden', 'out'); restart(c, 'in');
+    c.dataset.pose = p; c.classList.remove('hidden', 'out');
+    // FRC-08: while the readout strip floats, Torque's reaction shrinks to its speech chip and sits just above the strip, so it never covers the strip
+    // (the reading's strip is shown right after this call, so place again on the next tick)
+    function slim() { var ro = document.getElementById('ro'), roOn = ro && !ro.classList.contains('hidden') && !ro.classList.contains('docked');
+      c.classList.toggle('slim', !!roOn); c.style.bottom = roOn ? Math.round(window.innerHeight - ro.getBoundingClientRect().top + 8) + 'px' : ''; }
+    slim(); setTimeout(slim, 0);
+    restart(c, 'in');
     clearTimeout(cornerTimer);
     cornerTimer = setTimeout(function () { c.classList.add('out'); cornerTimer = setTimeout(function () { c.classList.add('hidden'); }, 320); }, 2400);
   }
