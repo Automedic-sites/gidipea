@@ -58,6 +58,9 @@ public/                   EVERYTHING the website serves (this folder is what get
     sim.css               game styles (CSS variables at the top)
     adaptive.css / .js    UI-IPAD: device layouts (phone <= 600, tablet 601-1199 portrait / landscape, desktop >= 1200; body[data-lay]),
                           Details toggles (ticket, Torque, meter spec & notes, tool explanations). Loaded after sim.css / sim.js
+    car-stage.js          CAR-01/02 + VIS-01/02: the HD plan-view car (snug camera fit, part picker, build variants, lamps, dash)
+    car-visuals.js        VIS-02: fault-engine scenario -> what the car shows (build, lamps, dash lamps, corrosion, fans, rough idle)
+    visual.css            VIS-01: shaded palette / material layer, loaded last (after adaptive.css)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
                           full screen, Apple Pencil marks / hover / precise pins
     gdp-fault-engine.js   SERVED COPY of the fault engine (must equal vehicle/engine/gdp-fault-engine.js)
@@ -88,6 +91,8 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_sim.py             older Shop Bay smoke test
   test_frc.py             Ferrari-critique fixes (FRC-xx), own server on port 8781 (runs in --full)
   test_adaptive.py        UI-IPAD / CAR-02 / DIA-01: layouts at 375, 820x1180, 1180x820, 1280, 1440; car tap keeps scroll; diagram + pen (port 8799)
+  test_visual.py          VIS-01/02: car fills its stage, headlight-out lamp dark then lit after the fix, corrosion, variants, dash (port 8802)
+  car_visuals_map.js      VIS-02 report: which jobs show a visible symptom on the car (node tests/car_visuals_map.js)
   shots.py                screenshot helper (python3 tests/shots.py after)
 scripts/
   check-sync.sh           verifies the two engine/data copies are identical

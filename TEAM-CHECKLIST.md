@@ -102,17 +102,19 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: no invented wiring data; REMOVE NOTHING; tests for zoom, wire highlight and pen pointer events.
   - Notes: 2026-12-05 Hark. diagram-tools.js: pinch / pan / double-tap / ctrl-wheel zoom (to 3x), legibility when zoomed out, wire highlight with car-data colour + function, full screen, Apple Pencil marks (undo / clear), pen hover labels, precise pen pin hits; touch never draws. Tests in tests/test_adaptive.py.
 
-- [ ] **VIS-01 · Visual overhaul: HD car, shaded tools, richer palette** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+- [x] **VIS-01 · Visual overhaul: HD car, shaded tools, richer palette** · Status: done · Owner: Hark · P0 (founder, 2026-12-05)
   - What: founder: "Update the actual car and the gaming mechanism so the car looks snug, make it more HD, add more shades, you can change colors around, really do a visual overhaul on everything." Redraw the car stage SVG (multi-stop paint, reflections, panel gaps, wheel wells, tyres, contact shadow, glass tint, lamps) so it fills its stage on every device; layered shades / bevels / material feel on the tools, HUD, badges, Torque, tray, readout and diagrams; richer shaded palette (deeper charcoals, warm off-whites, steel greys, Go Mango tints/shades; gold stays the scanner's).
   - Files: public/sim-preview/car-stage.js, new public/sim-preview/visual.css (loaded last), index.html (link), small hooks only.
   - Acceptance: REMOVE NOTHING; hotspot ids / test points / CAR-02 tap+zoom unchanged; WCAG AA contrast; reduced motion; tap targets >= 44/46 px; 0 console errors; scripts/test-all.sh --full passes; before/after shots in human-review/visual/.
   - Depends on: CAR-01, CAR-02, UI-IPAD
+  - Notes: 2026-12-05 Hark. car-stage.js redrawn in HD vector + snug contain-fit camera; new visual.css (shaded palette, bevels, materials, LCD glow; gold kept on the scanner). Full suite pass. Preview deploy only (founder review before main).
 
-- [ ] **VIS-02 · The car reflects the job: build variant + visible symptoms** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+- [x] **VIS-02 · The car reflects the job: build variant + visible symptoms** · Status: done · Owner: Hark · P0 (founder, 2026-12-05)
   - What: the car stage matches the job's config (engine layout I4 / V6 / V8, drive FWD / RWD / AWD / 4WD, shifter MT vs automatic) from the car data; generic body (the car data names no body style), labelled illustrative. Visible symptoms come from the fault engine for the live scenario: lamps lit / dark (each lamp load commanded on), dash warning lamps (MIL, ABS, steering, airbag, AWD / 4WD, several-lamps, cluster dark), corroded battery post when the fault is a corroded B+/B- terminal, cooling fan stuck on / dead, rough-idle shake; all clear once the repair fixes the fault.
   - Files: new public/sim-preview/car-visuals.js (engine state -> look), car-stage.js (variant layers, lamp / dash rendering), small hooks in sim.js (startJob, doRepair).
   - Acceptance: no invented specs; symptoms only when the engine says so; test: headlight-out job renders that lamp dark and it lights after the fix; jobs with no mappable visual listed in CHANGELOG.
   - Depends on: VIS-01
+  - Notes: 2026-12-05 Hark. car-visuals.js + setLook(); 3,526 of 4,156 job instances show a visible symptom (list of those without one in CHANGELOG; `node tests/car_visuals_map.js`). tests/test_visual.py 79/79. Preview deploy only.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.

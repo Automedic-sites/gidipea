@@ -144,7 +144,7 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#FFFCF7 0,rgba(255,252,
 .cs-dash[data-cluster="dark"]::after{content:"CLUSTER DARK";font:800 9px var(--mono);letter-spacing:.08em;color:#8A9099}
 /* build plate (bottom left of the stage, where there is side room) */
 .cs-plate{position:absolute;left:8px;bottom:6px;z-index:2;display:flex;flex-direction:column;gap:0;padding:4px 8px;border-radius:8px;background:rgba(22,24,27,.82);color:#F6F3EE;pointer-events:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}
-.cs-plate:empty,.car-stage:not([data-room="side"]) .cs-plate{display:none}
+.cs-plate:empty,.car-stage:not([data-room="side"]) .cs-plate,.car-stage:not([data-focus=""]) .cs-plate{display:none}
 .cs-dash.inbar{position:static;flex:none;padding:3px 5px}
 .cs-plate b{font:800 10px var(--mono);letter-spacing:.05em;color:#FFB08A}
 .cs-plate small{font:600 9px var(--mono);color:#C9CDD3;white-space:nowrap}
