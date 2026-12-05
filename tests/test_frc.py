@@ -1,0 +1,101 @@
+"""Gidipea Shop Bay: checks for the Ferrari-critique fixes (FRC-xx, 2026-12-05, see TEAM-CHECKLIST.md).
+Usage: python3 tests/test_frc.py [part,part]   parts: score (FRC-01) ... ; default = every shipped part.
+Runs its own static server on port 8781 so it can run next to the other browser tests."""
+import os, sys, json, time, subprocess
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUB = os.path.join(ROOT, 'public'); OUT = os.path.join(ROOT, 'tests', 'out') + '/'
+os.makedirs(OUT, exist_ok=True)
+PORT = 8781
+VIEWS = [('ipad', 820, 1180, True), ('desktop', 1280, 900, False), ('phone', 375, 812, True)]
+results, fails, errors = {}, [], []
+
+def check(name, cond, info=''):
+    results[name] = 'PASS' if cond else 'FAIL ' + str(info)[:400]
+    if not cond: fails.append(name)
+
+def new_page(b, w, h, touch, label):
+    ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
+    pg = ctx.new_page(); pg.set_default_timeout(8000)
+    pg.add_locator_handler(pg.locator('#gp-bdlg'), lambda loc: pg.click('#gp-bok'))
+    pg.add_locator_handler(pg.locator('#ov-lvlup:not(.hidden)'), lambda loc: pg.click('#lu-ok'))
+    pg.on('console', lambda m: errors.append(f'{label} console: {m.text}') if m.type == 'error' and '407' not in m.text else None)
+    pg.on('pageerror', lambda e: errors.append(f'{label} pageerror: {e}'))
+    pg.goto(f'http://localhost:{PORT}/sim-preview/'); pg.wait_for_function("!document.getElementById('b-next').disabled")
+    pg.evaluate("localStorage.clear(); localStorage.setItem('gdp-sim-tut','1')"); pg.reload(); pg.wait_for_function("!document.getElementById('b-next').disabled")
+    return ctx, pg
+
+def tap(pg, sel, touch):
+    loc = pg.locator(sel).first; loc.scroll_into_view_if_needed(); (loc.tap() if touch else loc.click())
+
+def start(pg, fault, seed=7, lvl='apprentice', cfg='GDP-I4P-FWD-AT'):
+    pg.evaluate("a => window.__sim.startJob(a[0], a[1], a[2], a[3])", [cfg, fault, seed, lvl])
+    pg.wait_for_selector('#scr-job:not(.hidden)')
+    pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'))")
+
+def solve_path(pg, touch, skip_scan=False):
+    rv = pg.evaluate("window.__sim.scenario.reveal()")
+    for st in rv['solution_path']:
+        if st['tp'] == 'SCAN':
+            if not skip_scan: tap(pg, '#t-scan', touch); tap(pg, '#b-scan', touch)
+            continue
+        kind = pg.evaluate("tp => window.__sim.entry(tp).kind", st['tp'])
+        if st.get('condition'): tap(pg, f'#keyseg button[data-c="{st["condition"]}"]', touch)
+        if kind == 'live':
+            tap(pg, '#t-scan', touch); tap(pg, '.st-tab[data-st="live"]', touch); tap(pg, f'.st-pid[data-tp="{st["tp"]}"]', touch)
+        else:
+            tap(pg, '#t-meter', touch); pg.fill('#m-search', st['tp']); tap(pg, f'#m-list .ck[data-tp="{st["tp"]}"]', touch)
+    return rv
+
+def repair(pg, rv, touch):
+    fx = rv['fix'][0]
+    cat = pg.evaluate("""t => { const S = window.__sim.scenario, cm = S.E.cm(S.cm.id);
+        if (cm.fuseById[t] || cm.relayById[t]) return 'fuse'; if (/^G\\d{3}$/.test(t)) return 'ground';
+        if (cm.components[t]) return 'part'; if (cm.circuits[t] || cm.buses[t]) return 'wire'; if (cm.modules[t]) return 'module'; if (cm.connOwner[t]) return 'conn'; return null; }""", fx['target'])
+    tap(pg, '#t-repair', touch); tap(pg, f'.cat[data-cat="{cat}"]', touch); pg.fill('#r-search', fx['target'])
+    tap(pg, f'#r-list .ck[data-id="{fx["target"]}"]', touch); tap(pg, f'#r-acts .chip[data-act="{fx["action"]}"]', touch); tap(pg, '#b-repair', touch)
+    pg.wait_for_selector('#ov-win:not(.hidden)')
+
+# ---------------------------------------------------------------- FRC-01 scoring: scan first is never an extra check
+def run_score(b):
+    lab, w, h, touch = VIEWS[0]
+    L = 'score ' + lab
+    ctx, pg = new_page(b, w, h, touch, L)
+    start(pg, 'T-FUSE-OPEN:F10')
+    check(f'{L} job start logs no check', pg.evaluate("window.__sim.scenario.log.length") == 0, pg.evaluate("window.__sim.scenario.log.map(l=>l.tp)"))
+    tap(pg, '#t-scan', touch); pg.wait_for_timeout(1700)
+    check(f'{L} opening the scanner (status bar volts) logs no check', pg.evaluate("window.__sim.scenario.log.length") == 0, pg.evaluate("window.__sim.scenario.log.map(l=>l.tp)"))
+    check(f'{L} status bar still shows DLC volts from the engine', 'V' in pg.inner_text('#st-sb'), pg.inner_text('#st-sb'))
+    tap(pg, '#b-scan', touch); pg.wait_for_timeout(400)
+    check(f'{L} SCAN press is logged once', pg.evaluate("window.__sim.scenario.log.map(l=>l.tp)") == ['SCAN'], pg.evaluate("window.__sim.scenario.log.map(l=>l.tp)"))
+    rv = solve_path(pg, touch, skip_scan=True); repair(pg, rv, touch)
+    br = pg.inner_text('#w-break'); did = pg.inner_text('#w-did')
+    check(f'{L} scan + exact path = no extra checks on the results card', 'Extra checks' not in br and 'did not narrow' not in did, (br, did))
+    check(f'{L} diagnosis score 100 for scan + exact path', 'path 100%, order 100%' in br and pg.evaluate("document.querySelector('#w-break dd').textContent") == '100', br)
+    pg.click('#w-bay') if not touch else pg.tap('#w-bay'); pg.wait_for_selector('#scr-bay:not(.hidden)')
+    # a real extra check still counts
+    start(pg, 'T-FUSE-OPEN:F10')
+    tap(pg, '#t-meter', touch); pg.fill('#m-search', 'FUSE:F11/in'); tap(pg, '#m-list .ck[data-tp="FUSE:F11/in"]', touch)
+    rv = solve_path(pg, touch); repair(pg, rv, touch)
+    check(f'{L} an off-path test is still an extra check', 'Extra checks: 1' in pg.inner_text('#w-break'), pg.inner_text('#w-break'))
+    ctx.close()
+
+PARTS = {'score': run_score}
+ALL = ['score']  # add each FRC part when its task is committed
+if __name__ == '__main__':
+    arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
+    want = ALL if arg == 'all' else arg.split(',')
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', PUB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            for part in want: PARTS[part](b)
+            b.close()
+    finally:
+        srv.terminate()
+    for k, v in results.items(): print(('  ' if v == 'PASS' else '! ') + k + ('' if v == 'PASS' else ' -> ' + v))
+    print('COUNT:', sum(1 for v in results.values() if v == 'PASS'), 'pass of', len(results))
+    print('FAILS:', fails); print('ERRORS:', errors)
+    json.dump({'results': results, 'fails': fails, 'errors': errors}, open(OUT + 'last-frc.json', 'w'), indent=1)
+    sys.exit(1 if fails or errors else 0)

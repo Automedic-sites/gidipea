@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-01 · Scanning first is never an extra check · not deployed (hosting moving to Cloudflare Pages)
+- Ferrari critique #1 (human-review/FERRARI-CRITIQUE.md): a student who scanned first and then made exactly the solution-path tests was shown "Extra checks: 2". Two causes: the scan tool's status-bar voltmeter (`dlcVolts()`, DLC pin 16 to pin 4 through `S.probe`) logged a check at job start and on every scanner redraw, and `score()` counts `SCAN` as wasted whenever the path does not list it.
+- `public/sim-preview/sim.js`: `dlcVolts()` restores `S.log` after its read (the status bar still shows the engine's volts, but it is not a student test). `finish()` scores the student's order without `SCAN` unless the path asks for it. This is a design choice, labelled in the code: a scan is the standard first step. Real off-path tests still count. Engine unchanged (score() already accepts an order).
+- Side effect: on DLC-power jobs the status bar no longer gives free credit for the DLC pin 16 voltage step; the student has to measure it.
+- Tests: new `tests/test_frc.py` (own server, port 8781; added to `scripts/test-all.sh --full` and the AGENTS.md map), part `score` 7/7: no log entry at job start or when the scanner opens, status bar still shows volts, SCAN logged once, scan + exact path = no extra checks and diagnosis 100, an off-path test still counts as 1 extra check. Full suite: see the next entry.
+
 ## 2026-12-05 · Hark · GAM-03 · "One more job" nudge · NOT DEPLOYED: Netlify blocked the upload (team credits used up for this billing cycle; "new deploys are blocked until credits are added"). Committed and tested; deploy zip ready at work/gidipea-deploy-gam03.zip. Live stays 6b13eb216179bde2d5fd3027 (PP-02)
 - `public/gdp-player.js`: `nudge()` names the single nearest goal from the same state the rest of the file uses (always true): a daily Shop Bay work order one fix away → a weekly Shop Bay challenge one fix away (goal − progress = 1) → a badge one fix away (First fix, Five cars, Twenty-five cars, Hot hands) → the fix streak → XP to the next level. One line.
 - Shop Bay: a "NEXT GOAL" line directly above the Next customer button on the bay screen (`#bay-nudge`) and on the results card (`#w-nudge`), refreshed in `renderHud()` and before the results card opens. No new button (it sits next to the existing Next customer button). Go Mango edge, off-white tint.

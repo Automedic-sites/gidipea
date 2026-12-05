@@ -90,10 +90,11 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
 
 From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each item is one task; claim it as usual.
 
-- [ ] **FRC-01 · Scoring: scanning first is never an extra check; scanner status bar logs no phantom check** · Status: in progress · Owner: Hark · P0
+- [x] **FRC-01 · Scoring: scanning first is never an extra check; scanner status bar logs no phantom check** · Status: done · Owner: Hark · P0
   - What: the scan tool status bar reads DLC volts via S.probe(), which logs a check at job start; score() counts SCAN as wasted when the path lacks it. Drop the status-bar entry from the log; score the student order without SCAN (design choice, labelled).
   - Files: public/sim-preview/sim.js (dlcVolts, finish)
-  - Acceptance: fresh job + SCAN + exact path = 0 extra checks; engine unchanged; test in tests/test_game.py core
+  - Acceptance: fresh job + SCAN + exact path = 0 extra checks; engine unchanged; test in tests/test_frc.py
+  - Notes: 2026-12-05 Hark. dlcVolts() no longer logs; finish() scores without SCAN unless on the path (design). tests/test_frc.py score 7/7. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-02 · Readout window must not cover the tools in use** · Status: todo · Owner:  · P0
@@ -111,7 +112,7 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 - [ ] **FRC-04 · Results title tells the truth** · Status: todo · Owner:  · P1
   - What: "Perfect fix!" only for a clean job (right first time, no extra checks, no hints, at or under book); else "Fixed!". Stars and score unchanged.
   - Files: public/sim-preview/sim.js (finish)
-  - Acceptance: test in tests/test_game.py core
+  - Acceptance: test in tests/test_frc.py
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-05 · Verify the complaint** · Status: todo · Owner:  · P0

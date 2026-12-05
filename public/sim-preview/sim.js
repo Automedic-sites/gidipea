@@ -1075,7 +1075,9 @@
   var ST_CRUMB = { veh: 'Vehicle ID', mods: 'Systems', codes: 'Codes', ff: 'Freeze frame', live: 'Live data' };
   function dlcVolts() {
     if (!S || !E.connectors.DLC) return null;
-    try { var r = S.probe('DLC/16', 'DLC/4', 'V', st.key, {}); return typeof r.value === 'number' ? h1(r.value) + ' V' : null; } catch (e) { return null; }
+    // FRC-01: this is the scanner's own status-bar voltmeter, not a test the student made, so it must not enter the scored log
+    var n0 = S.log.length;
+    try { var r = S.probe('DLC/16', 'DLC/4', 'V', st.key, {}); return typeof r.value === 'number' ? h1(r.value) + ' V' : null; } catch (e) { return null; } finally { S.log.length = n0; }
   }
   function scanChrome() {
     var GS = window.GDPScan; if (!GS || !$('st-sb')) return;
@@ -1381,7 +1383,9 @@
     if (!job || job.closed) return;
     job.closed = true; job.won = won;
     var rv = S.reveal(); rv.required_codes = job.initial.required_codes; st.revealed = rv;
-    var L = LEVELS[job.lvl], s = S.score();
+    // FRC-01 (design choice): a scan is the standard first step, so it is never counted as an extra check; it still scores when the path asks for it
+    var pathTps = S.solutionPath().map(function (p) { return p.tp; }), scanOnPath = pathTps.indexOf('SCAN') >= 0;
+    var L = LEVELS[job.lvl], s = S.score(S.log.map(function (l) { return l.tp; }).filter(function (tp) { return scanOnPath || tp !== 'SCAN'; }));
     var hintCost = job.hints * L.hint, over = Math.max(0, Math.round((job.hours - job.book) * 10) / 10), overPen = over > 0 ? Math.min(20, Math.ceil(over / 0.5 - 1e-9) * 5) : 0;
     var pts = won ? Math.max(0, s.score - hintCost - overPen) : 0;
     var stars = won ? (pts >= 85 ? 3 : pts >= 60 ? 2 : 1) : 0;

@@ -81,6 +81,7 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_review.py          site + loop checks: overflow at 375/820/1280, tap targets, quests, quiz, garage (75 checks)
   test_game.py            long Shop Bay game loops: core, fuse, visual, overhaul parts, iPad + desktop
   test_sim.py             older Shop Bay smoke test
+  test_frc.py             Ferrari-critique fixes (FRC-xx), own server on port 8781 (runs in --full)
   shots.py                screenshot helper (python3 tests/shots.py after)
 scripts/
   check-sync.sh           verifies the two engine/data copies are identical
