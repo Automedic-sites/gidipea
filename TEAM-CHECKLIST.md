@@ -44,11 +44,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: all data still comes from the engine (`scanCodes`, `freezeFrame`, `clearCodes`, `drive`, live PIDs); no invented PID values; codes/titles unchanged; existing hint and scoring flow unchanged; works at 375 / 820 / 1280; reduced motion respected; tests/test_game.py passes (update selectors only if needed, keep the checks' intent).
   - Depends on: none
 
-- [ ] **DMM-01 · Realistic multimeter with rotary dial** · Status: todo · Owner: · P0
+- [x] **DMM-01 · Realistic multimeter with rotary dial** · Status: done · Owner: Hark · P0
   - What: a realistic DMM face: rotary dial (V DC, V AC, Ω, continuity with beep, A), auto-range readout with unit annunciators, readout settling animation, probe leads that visibly clip/touch on, RED/BLACK jacks. Readings must come from the circuit being probed.
   - Files: public/sim-preview/sim.js (multimeter section: `resetDmm`, `dial`, `showOnDmm`, `pbRead`, `boardHTML`), sim.css (`.dmm`, `.lcd`, `.dial`, `.knob`), index.html (#p-meter).
   - Acceptance: V DC and Ω behave as today (same numbers, same spec judging and citations); continuity beeps (WebAudio, muted when the user prefers, never auto-plays before a tap) under a stated threshold that is cited or labelled design; V AC and A positions exist but only show a reading where the engine supplies one; otherwise the display explains why (no invented numbers); dial is keyboard and touch operable, targets >= 44 px.
   - Depends on: none. (Real amps/AC readings need ENG-02.)
+  - Notes: 2026-12-05 Hark. New public/sim-preview/dmm.js: 6-position rotary dial (tap / arrow keys, 46 px targets), charcoal body, A/COM/VΩ jacks, ohms auto-range (unit only), 300 ms settling roll, continuity beep under 20 Ω (Fluke 115/117 spec, cited), Beep on/off switch, lead clip-on animation; V AC and A show ---- with why (ENG-02). tests/test_tools.py dmm 38/38. Deploy: see CHANGELOG.
 
 - [ ] **PP-02 · Realistic Power Probe look** · Status: todo · Owner: · P1
   - What: Power Probe body with tip, rocker switch, LCD and polarity LEDs; tip touching animation; breaker reset button. Replace the current yellow accent with the product palette (gold is reserved for the scan tool).

@@ -161,17 +161,15 @@
                 <div class="lcd-unit" id="lcd-u"></div>
               </div>
               <div class="dmm-mid">
-                <div class="dial" id="dial" aria-hidden="true">
-                  <span class="dl off">OFF</span><span class="dl v">DCV</span><span class="dl r">Ω</span><span class="dl c">•)))</span>
-                  <div class="knob"><i id="knob-ptr"></i></div>
-                </div>
+                <!-- DMM-01: rotary dial drawn by dmm.js (OFF, V~, V DC, ohms, continuity, A); tap, drag-free, arrow keys -->
+                <div class="dial-host" id="dial-host"></div>
                 <div class="dmm-info">
                   <div class="dmm-where" id="dmm-where">Pick a test below.</div>
                   <div class="dmm-leads" id="dmm-leads"></div>
                   <div class="dmm-judge"><span class="pill" id="dmm-j"></span></div>
                 </div>
               </div>
-              <div class="jacks" aria-hidden="true"><span class="jack black">COM</span><span class="jack red">VΩ</span></div>
+              <div class="jacks" aria-hidden="true"><span class="jack amp">A</span><span class="jack black" id="jack-com">COM</span><span class="jack red" id="jack-v">VΩ•)))</span></div>
             </div>
             <div class="dmm-spec" id="dmm-spec"></div>
             <div class="dmm-note" id="dmm-note"></div>
@@ -379,6 +377,7 @@
 <script src="../gdp-player.js"></script>
 <script>window.GDP_LESSON_NAMES={"GDP-FND-101":"Shop Safety","GDP-FND-102":"Tools & Measurement","GDP-FND-103":"How Engines Work","GDP-FND-104":"Fluids & Maintenance","GDP-ELEC-101":"DC Basics & Ohm's Law","GDP-ELEC-102":"Reading Wiring Diagrams","GDP-ELEC-103":"Batteries & Charging","GDP-ELEC-104":"Starting Systems","GDP-ELEC-105":"Ignition Systems","GDP-DIAG-101":"OBD-II & Scan Tools","GDP-DIAG-102":"Sensors & Actuators","GDP-DIAG-103":"Oscilloscope Basics","GDP-DIAG-104":"CAN Bus Networks"};</script>
 <script src="gdp-fault-engine.js"></script>
+<script src="dmm.js"></script>
 <script src="sim.js"></script>
 </body>
 </html>

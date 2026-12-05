@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · DMM-01 · Realistic multimeter · deploy PENDING-DMM01
+- New `public/sim-preview/dmm.js` (header comment, loaded before sim.js): rotary dial with OFF, V~, V⎓, Ω, •))) continuity, A. Tap a position or use the arrow keys (radiogroup, 46 px targets). Knob turns with a short spring; instant with reduced motion.
+- Meter body is charcoal with off-white legends (was mango); mango only on the pointer, brand and active ring. Jacks A / COM / VΩ•))).
+- V⎓ and Ω readings are unchanged (same engine numbers, spec pills, citations, notes). The LCD auto-ranges ohms to kΩ / MΩ by magnitude, keeping the engine's digits. A 300 ms settling roll plays over the final value (aria-hidden; the real value is set at once).
+- Continuity: beeps (WebAudio, created only on a tap, "Beep on/off" switch saved in localStorage) when the engine's ohms reading is under 20 Ω, the beeper threshold in the Fluke 115/117 specifications (https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115). OL / higher readings say "no beep" with the reason.
+- V~ and A: the engine has no AC-volt or current values for the meter yet (ENG-02), so the LCD shows ---- with an explanation; not billed, no invented number.
+- Leads: a placed RED/BLACK lead (and the Power Probe tip) clips on with a short drop animation; fixed-point buttons pulse.
+- Kept: Volts/Ohms segment buttons, lead buttons, pin list, every hint and note.
+- Tests: new `tests/test_tools.py` (dmm part, iPad/desktop/phone + reduced motion) 38/38; test_pprobe 43/43; site review 75/75; test_game core 25/25, fuse 55/55, visual 52+50, overhaul 44+43; check-sync OK; validate PASS; engine unchanged; 0 console errors.
+
 ## 2026-12-05 · Hark · PP-01 · Power Probe reads voltage · deploy 6b13d692a271b9fb761ad589 (2026-12-05 4:17 AM ET, live verified: sim.js hash matches, Shop Bay loads)
 - Bug fix: touching the Power Probe tip to a point now reads that point's voltage to battery negative (the probe's own ground clip) on a new display above the amps LCD, with polarity LEDs: red = positive (>= 1 V), green = ground (engine says the node is wired to ground, or chassis / battery −, under 0.1 V), none = open / floating. LED thresholds are labelled game design in sim.js (`PP_RED_V`, `PP_GND_V`).
 - Numbers come only from the engine (`S.resolveProbe` + `S.probe(pt, 'BAT/NEG', 'V', key)`), through the same `measure()` path as a meter lead: same check credit, work note ("Power Probe read: ..."), 0.1 h like a meter reading. Where the engine has no number (signal pins not sourced yet, SRS safety rule) the display shows ---- with "NOT SOURCED YET" / "NOT PROBED" and the engine's own note.

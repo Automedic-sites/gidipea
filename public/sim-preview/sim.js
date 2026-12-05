@@ -409,7 +409,7 @@
   }
   function placePoint(pt, pp) {
     if (!S || !job) return;
-    if (pp) { st.pp.tip = pt; renderBoards(); var pr = ppRead(true); $('pp-res').textContent = 'Tip on ' + ptLabel(pt) + (pr && typeof pr.value === 'number' && pr.available !== false ? ' reads ' + ppVolts(pr) : '') + '. Press + Power or − Ground.'; return; }
+    if (pp) { st.pp.tip = pt; renderBoards(); clipAnim(pt, true); var pr = ppRead(true); $('pp-res').textContent = 'Tip on ' + ptLabel(pt) + (pr && typeof pr.value === 'number' && pr.available !== false ? ' reads ' + ppVolts(pr) : '') + '. Press + Power or − Ground.'; return; }
     var pb = st.pb;
     if (isGnd(pt) && !pb.armed) pb.next = 'black';
     else if (pb.red && pb.black && !pb.armed) pb.next = 'red';
@@ -418,15 +418,18 @@
     pb[pb.next] = pt; if (pb[other] === pt) pb[other] = null;
     if (!pb[other]) pb.next = other;
     renderBoards();
+    clipAnim(pt, false);
     if (pb.red && pb.black) pbRead();
     else $('dmm-where').textContent = (pb.red ? 'RED on ' + ptLabel(pb.red) + '. ' : '') + (pb.black ? 'BLACK on ' + ptLabel(pb.black) + '. ' : '') + 'Now place the ' + pb.next.toUpperCase() + ' lead.';
   }
   function pbRead() {
     var pb = st.pb; if (!S || !job || !pb.red || !pb.black) return;
+    if (st.dmmPos === 'VAC' || st.dmmPos === 'A') { dmmNoModel(st.dmmPos); return; }
+    var wasC = st.dmmPos === 'C' && pb.mode === 'R';
     var rs = S.resolveProbe(pb.red, pb.black, pb.mode);
     if (rs.multi) rs = rs.multi.filter(function (c) { return preCond(c.pre) === st.key; })[0] || rs.multi[0];
     if (rs.error) {
-      resetDmm(); dial(pb.mode); $('lcd-v').textContent = '----'; $('dmm-where').textContent = ptLabel(pb.red) + ' to ' + ptLabel(pb.black);
+      resetDmm(); dial(wasC ? 'C' : pb.mode); $('lcd-v').textContent = '----'; $('dmm-where').textContent = ptLabel(pb.red) + ' to ' + ptLabel(pb.black);
       $('dmm-leads').innerHTML = leadLine([pb.red, pb.black]); $('dmm-j').textContent = 'Not possible'; $('dmm-j').className = 'pill na'; $('dmm-note').textContent = rs.error;
       say(rs.error); return;
     }
@@ -440,6 +443,7 @@
     var res = measure(e, function (cond, opts) { return S.probe(pb.red, pb.black, pb.mode, cond, opts); });
     if (!res) return;
     showOnDmm(e, res); renderBoards();
+    if (wasC && res.r.available !== false) contShow(res.r);
   }
 
   // ---------------------------------------------------------------- Power Probe
@@ -838,7 +842,7 @@
   }
 
   // ---------------------------------------------------------------- multimeter
-  var DIAL = { off: -70, V: -30, R: 30, C: 70 };
+  var DIAL = { off: -70, V: -30, R: 30, C: 70 }; // legacy angles (kept for reference; DMM-01 dial angles live in dmm.js)
   function resetDmm() {
     $('lcd-v').textContent = '----'; $('lcd-u').textContent = ''; $('ann-mode').textContent = 'DC V'; $('lcd').classList.remove('blink');
     document.querySelector('.lcd-digits').classList.remove('small');
@@ -846,8 +850,50 @@
     $('dmm-spec').textContent = ''; $('dmm-note').textContent = ''; dial('off');
   }
   function dial(k) {
-    $('knob-ptr').style.transform = 'rotate(' + DIAL[k] + 'deg)';
-    document.querySelectorAll('.dial .dl').forEach(function (d) { d.classList.toggle('on', d.classList.contains(k === 'V' ? 'v' : k === 'R' ? 'r' : k === 'C' ? 'c' : 'off')); });
+    st.dmmPos = k;
+    if (window.GDPDmm) window.GDPDmm.set(k);
+    var kp = $('knob-ptr'); if (kp) kp.style.transform = 'rotate(' + DIAL[k] + 'deg)';
+  }
+  // DMM-01 (2026-12-05): the tech turns the dial. V / Ω / continuity map onto the engine's V and R readings; V AC and A have no
+  // engine value on this training car yet (ENG-02), so the meter says so instead of showing a made-up number. Not billed.
+  var DIAL_ANN = { off: 'OFF', VAC: 'AC V', V: 'DC V', R: 'OHMS', C: 'CONT •)))', A: 'AMPS' };
+  function dialPick(k) {
+    var was = st.dmmPos; dial(k);
+    if (k === 'V' || k === 'R' || k === 'C') {
+      st.pb.mode = k === 'V' ? 'V' : 'R'; renderBoards();
+      if (job && !job.closed && st.pb.red && st.pb.black) { pbRead(); return; }
+      $('lcd-v').textContent = '----'; $('lcd-u').textContent = k === 'V' ? 'V' : 'Ω'; $('ann-mode').textContent = DIAL_ANN[k];
+      $('dmm-j').textContent = ''; $('dmm-j').className = 'pill'; $('dmm-spec').textContent = '';
+      $('dmm-note').textContent = k === 'C' ? 'Continuity: the meter beeps when the resistance between the leads is under ' + window.GDPDmm.CONT_BEEP_OHM + ' Ω (Fluke 115/117 beeper spec). Resistance tests are key off, part unplugged.' : '';
+      $('dmm-where').textContent = 'Place the RED and BLACK leads.';
+    } else if (k === 'off') {
+      $('lcd-v').textContent = ''; $('lcd-u').textContent = ''; $('ann-mode').textContent = 'OFF'; $('dmm-j').textContent = ''; $('dmm-j').className = 'pill'; $('dmm-spec').textContent = ''; $('dmm-note').textContent = '';
+      $('dmm-where').textContent = 'Meter off. Turn the dial to V⎓, Ω or •))).';
+    } else dmmNoModel(k);
+    if (was !== k && job && !RM.matches) restart($('lcd'), 'blink');
+  }
+  function dmmNoModel(k) {
+    $('lcd-v').textContent = '----'; $('lcd-u').textContent = k === 'A' ? 'A' : 'V~'; $('ann-mode').textContent = DIAL_ANN[k];
+    $('dmm-j').textContent = 'No value on this car yet'; $('dmm-j').className = 'pill na'; $('dmm-spec').textContent = '';
+    $('dmm-where').textContent = k === 'A' ? 'Amps (A)' : 'AC volts (V~)';
+    $('dmm-note').textContent = k === 'A'
+      ? 'This training car does not model current through the meter yet, so the display shows ---- instead of a made-up number. Measuring amps puts the meter in series with the circuit (red lead in the A jack). Use V⎓ or Ω for now; the Power Probe shows load current when it runs a part.'
+      : 'This training car does not model AC volts on this circuit yet, so the display shows ---- instead of a made-up number. Use V⎓ (DC volts) for this car\'s 12 V circuits.';
+    if (job && st.pb.red && st.pb.black) say(job.lvl === 'master' ? 'No reading in that dial position.' : 'Wrong dial position for this car: there is no ' + (k === 'A' ? 'amps' : 'AC volts') + ' value to read. Turn the dial to V⎓ or Ω.');
+  }
+  // continuity: beep when the engine's ohms reading is under the sourced beeper threshold (dmm.js)
+  function contShow(r) {
+    if (!window.GDPDmm) return;
+    var c = window.GDPDmm.continuity(r); dial('C'); $('ann-mode').textContent = DIAL_ANN.C + (c.beep ? ' BEEP' : '');
+    $('lcd').classList.toggle('beeping', c.beep);
+    if (c.beep) { window.GDPDmm.beep(); if (!RM.matches) restart($('lcd'), 'beep-flash'); }
+    $('dmm-note').textContent = (c.text + '. ' + $('dmm-note').textContent).trim();
+  }
+  // a lead / tip marker that was just placed clips on with a short animation (renderBoards redraws the face)
+  function clipAnim(pt, pp) {
+    if (RM.matches) return;
+    var g = (pp ? $('pp') : $('pb')).querySelector('g.cav[data-pt="' + cssq(pt) + '"] .mk:last-of-type'); if (g) g.classList.add('clip');
+    var fx = (pp ? $('pp') : $('pb')).querySelector('.fx[data-pt="' + cssq(pt) + '"]'); if (fx) restart(fx, 'clip');
   }
   function judge(r) { var si = specInfo(r); return [si.cls, si.label]; }
   function splitDisplay(r) {
@@ -883,7 +929,10 @@
     dial(mode);
     $('ann-mode').textContent = { V: 'DC V', R: 'OHMS', C: 'CONT •)))', off: 'SHOP TOOL' }[mode] + (e.kind === 'LOAD' ? ' · LOAD' : e.kind === 'A' ? ' · AMPS' : '');
     var dg = document.querySelector('.lcd-digits'); dg.classList.toggle('small', !!dv[2] || dv[0].length > 7);
-    $('lcd-v').textContent = dv[0]; $('lcd-u').textContent = dv[1];
+    // DMM-01: ohms auto-range (unit only, engine digits kept) + a short settling roll (instant with reduced motion)
+    var ar = window.GDPDmm && !dv[2] ? window.GDPDmm.autoRange(dv[0], dv[1]) : [dv[0], dv[1]], prevV = $('lcd-v').textContent;
+    if (window.GDPDmm) window.GDPDmm.settle($('lcd-v'), ar[0], prevV); else $('lcd-v').textContent = ar[0];
+    $('lcd-u').textContent = ar[1];
     var lcd = $('lcd'); lcd.classList.remove('blink'); void lcd.offsetWidth; lcd.classList.add('blink');
     $('dmm-where').textContent = e.title;
     var lp = (e.leads && /\/|:|CHASSIS/.test(e.leads.join(' ')) ? e.leads : null) || leadsForTp(e.tp);
@@ -893,6 +942,7 @@
     $('dmm-spec').textContent = r.available === false ? '' : specLine(r);
     var extra = (e.unplug ? 'Unplugged: ' + e.unplug.join(', ') + '. ' : '') + (e.command ? 'Commanded on: ' + e.command.join(', ') + '. ' : '');
     $('dmm-note').textContent = extra + cap(r.note || r.reason || '');
+    if (mode === 'C' && r.available !== false) contShow(r);
   }
   function react(r, jc, e, km) {
     var pre = km ? km + ' ' : '';
@@ -1344,6 +1394,7 @@
     $('qv-sheet').addEventListener('click', function (e) { diagramTap(e, true); });
     // probe boards
     $('pb').innerHTML = boardHTML(false); $('pp').innerHTML = boardHTML(true);
+    if (window.GDPDmm) window.GDPDmm.mount($('dial-host'), function (k) { dialPick(k); });
     boards().forEach(function (b) {
       b.el.addEventListener('click', function (e) {
         var t = e.target, x;
