@@ -108,6 +108,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: REMOVE NOTHING; hotspot ids / test points / CAR-02 tap+zoom unchanged; WCAG AA contrast; reduced motion; tap targets >= 44/46 px; 0 console errors; scripts/test-all.sh --full passes; before/after shots in human-review/visual/.
   - Depends on: CAR-01, CAR-02, UI-IPAD
 
+- [ ] **VIS-02 · The car reflects the job: build variant + visible symptoms** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: the car stage matches the job's config (engine layout I4 / V6 / V8, drive FWD / RWD / AWD / 4WD, shifter MT vs automatic) from the car data; generic body (the car data names no body style), labelled illustrative. Visible symptoms come from the fault engine for the live scenario: lamps lit / dark (each lamp load commanded on), dash warning lamps (MIL, ABS, steering, airbag, AWD / 4WD, several-lamps, cluster dark), corroded battery post when the fault is a corroded B+/B- terminal, cooling fan stuck on / dead, rough-idle shake; all clear once the repair fixes the fault.
+  - Files: new public/sim-preview/car-visuals.js (engine state -> look), car-stage.js (variant layers, lamp / dash rendering), small hooks in sim.js (startJob, doRepair).
+  - Acceptance: no invented specs; symptoms only when the engine says so; test: headlight-out job renders that lamp dark and it lights after the fix; jobs with no mappable visual listed in CHANGELOG.
+  - Depends on: VIS-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
