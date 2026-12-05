@@ -102,11 +102,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: GAM-01 for the weekly-sweep badge (others independent)
   - Notes: 2026-12-05 Hark. 18 badges derived from existing stores (retroactive), earned date only in gdp-player.badges, garage grid, one accessible summary pop-up (waits for level-up / results). tests/test_badges.js 17/17, review 80/80. Deploy 6b13e57803f999ec2d50b1e5.
 
-- [ ] **GAM-03 · "One more job" nudge** · Status: in progress · Owner: Hark · P1
+- [x] **GAM-03 · "One more job" nudge** · Status: done · Owner: Hark · P1
   - What: a short nudge on the Shop Bay start screen and on the results card that names the nearest goal: an unfinished daily/weekly challenge one fix away, XP to the next level/rank, a badge one fix away, or keeping the fix streak alive.
   - Files: public/gdp-player.js (`nudge()`), sim.js (`renderHud`, `finish`), sim.css, index.html (#scr-bay, #win-card).
   - Acceptance: always truthful (computed from state), never more than one line + one button, tap target >= 44 px, sits next to the Next customer button.
   - Depends on: nicer after GAM-01 and GAM-02
+  - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. Deploy: see CHANGELOG.
 
 ## Shop Bay content and engine
 

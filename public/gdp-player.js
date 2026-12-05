@@ -149,6 +149,24 @@
       var x = GP.tally(d), cl = store().claimed[d] || [];
       return pick.map(function (c) { return { id: c.id, g: c.g, xp: c.xp, t: c.t, s: c.s, done: c.ok(x), claimed: cl.indexOf(c.id) >= 0 }; });
     },
+    /* GAM-03 (2026-12-05): "one more job" nudge. Names the single nearest goal, computed from the same state the rest of
+       this file uses, so it is always true: a daily work order one fix away, then a weekly challenge one fix away, then a
+       badge one fix away, then the fix streak, then XP to the next level. Returns { k, t } (one line) or null. */
+    nudge: function () {
+      var st = GP.state(), P = sim(), x = GP.tally(day()), fixed = +P.fixed || 0, streak = +P.streak || 0, best = +P.best || 0;
+      var d = GP.challenges().filter(function (c) { return !c.done && (c.g === 'bay' || c.id === 'w-tech' || (c.id === 'w-two' && x.fix === 1) || (c.id === 'w-loop' && x.pass >= 1)); })[0];
+      if (d) return { k: 'daily', t: 'One fix from today\u2019s work order \u201c' + d.t + '\u201d \u00b7 +' + d.xp + ' XP' };
+      var bayW = ['wk-5cars', 'wk-clean3', 'wk-3star', 'wk-master', 'wk-systems'];
+      var w = (GP.weekly ? GP.weekly() : []).filter(function (c) { return !c.done && bayW.indexOf(c.id) >= 0 && c.goal - c.n === 1; })[0];
+      if (w) return { k: 'weekly', t: 'One fix from this week\u2019s challenge \u201c' + w.t + '\u201d \u00b7 +' + w.xp + ' XP' };
+      var have = {}; if (GP.badges) GP.badges().forEach(function (b) { if (b.earned || b.now) have[b.id] = 1; });
+      if (fixed === 0 && !have['b-first-fix']) return { k: 'badge', t: 'Your first fix earns the \u201cFirst fix\u201d badge' };
+      if (fixed === 4 && !have['b-fix-5']) return { k: 'badge', t: 'One more fix earns the \u201cFive cars\u201d badge' };
+      if (fixed === 24 && !have['b-fix-25']) return { k: 'badge', t: 'One more fix earns the \u201cTwenty-five cars\u201d badge' };
+      if (streak === 4 && best < 5 && !have['b-fix-streak']) return { k: 'badge', t: 'One more fix in a row earns the \u201cHot hands\u201d badge' };
+      if (streak >= 2) return { k: 'streak', t: 'You are on a ' + streak + '-fix streak \u00b7 keep it alive' };
+      return { k: 'level', t: st.toNextLevel + ' XP to Level ' + (st.level + 1) };
+    },
     weekKey: weekKey,
     weeklyTally: function (wk) {
       var dd = weekDays(wk), x = { study: 0, studyIds: 0, pass: 0, fix: 0, clean: 0, star3: 0, master: 0, days: 0, systems: 0, sweeps: 0 }, ids = {}, days = {}, sys = {}, s = store();

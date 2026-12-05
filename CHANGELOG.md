@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · GAM-03 · "One more job" nudge · deploy: pending
+- `public/gdp-player.js`: `nudge()` names the single nearest goal from the same state the rest of the file uses (always true): a daily Shop Bay work order one fix away → a weekly Shop Bay challenge one fix away (goal − progress = 1) → a badge one fix away (First fix, Five cars, Twenty-five cars, Hot hands) → the fix streak → XP to the next level. One line.
+- Shop Bay: a "NEXT GOAL" line directly above the Next customer button on the bay screen (`#bay-nudge`) and on the results card (`#w-nudge`), refreshed in `renderHud()` and before the results card opens. No new button (it sits next to the existing Next customer button). Go Mango edge, off-white tint.
+- Tests: new `tests/test_nudge.js` 7/7 (each priority branch, numbers match state, one short line); `tests/test_game.py` core +2 checks (bay nudge next to b-next, results nudge equals `nudge()` and sits next to w-next) 27/27. Full browser suite: review 80/80, game core 27, fuse 55, visual 102, overhaul 87, pprobe 43/43, tools 287/287; weekly 13/13, badges 17/17; engine unchanged; 0 console errors.
+- Test fix carried from PP-02: tests/test_game.py overhaul tray check expected the old yellow probe tile; now expects the PP-02 off-white tile (PP-02 had been deployed after running review / pprobe / visual / tools but not overhaul; the site was fine, the check was stale).
+- Screenshots: human-review/pass3/gam03-bay-nudge-ipad.png, gam03-results-nudge-ipad.png
+
 ## 2026-12-05 · Hark · PP-02 · Power Probe in the product palette · deploy 6b13eb216179bde2d5fd3027 (2026-12-05 5:44 AM ET, live verified: sim.js + sim.css md5 match)
 - Yellow is gone from the Power Probe (gold / yellow stays the scan tool's only): `--c-pprobe` is off-white, the tray tile is off-white with a charcoal icon and a Go Mango ring, the panel accent is ink, the probe body is charcoal with an off-white mono label, a steel tip cone and a Go Mango tip LED; the tip marker on the boards and the "tip" label chip are Go Mango (`sim.js` boardHTML fill, `.cav.t .slot`, `.lt.t`). Behaviour unchanged (PP-01 readings, rocker, breaker, warnings, penalties). Kept as is: real-world wire / fuse colours (YE wire, 20 A fuse), lamp glow (light, not UI), the amber "noticed" warning dot (left for UI-01).
 - Not done in this pass (left open in the checklist): a fuller illustrated probe body, tip-touch animation and a dedicated breaker-reset button.

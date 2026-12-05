@@ -93,6 +93,7 @@ def run_ipad(b):
     tap(pg, '.lvl-card[data-lvl="apprentice"]', True)
     pg.wait_for_timeout(400)
     pg.screenshot(path=SHOTS + '01-start-ipad.png')
+    check('GAM-03 bay nudge: one line, names a real goal, next to Next customer', pg.is_visible('#bay-nudge') and len(pg.inner_text('#bay-nudge').split('\n')) <= 2 and pg.evaluate("document.getElementById('bay-nudge').nextElementSibling.id") == 'b-next', pg.inner_text('#bay-nudge') if pg.locator('#bay-nudge').count() else 'missing')
     check('start: small tap targets', not small_targets(pg), small_targets(pg))
     # job 1: apprentice, real random pick via UI, full win loop
     tap(pg, '#b-next', True)
@@ -127,6 +128,7 @@ def run_ipad(b):
     check('ipad win reached', ok and pg.is_visible('#ov-win'))
     pg.wait_for_timeout(1400)
     pg.screenshot(path=SHOTS + '05-win-ipad.png')
+    check('GAM-03 results nudge next to Next customer', pg.is_visible('#w-nudge') and pg.evaluate("document.getElementById('w-nudge').nextElementSibling.id") == 'w-next' and pg.evaluate("(() => { const n = window.GDPPlayer.nudge(); return !!n && document.getElementById('w-nudge').textContent === n.t; })()"), pg.inner_text('#w-nudge') if pg.locator('#w-nudge').count() else 'missing')
     results['ipad win text'] = pg.inner_text('#win-card')[:600]
     check('stars shown', pg.locator('#stars i.on').count() >= 1)
     xp = pg.evaluate("JSON.parse(localStorage.getItem('gdp-sim-xp'))")
@@ -541,9 +543,9 @@ def run_overhaul(b, label, touch):
     # tool tray: 5 distinct colours, selected = glow + scale
     cols = pg.evaluate("[...document.querySelectorAll('#tray .tool .tic')].map(t => getComputedStyle(t).backgroundColor)")
     check(f'{L} tray: 5 distinct tool colours', len(set(cols)) == 5, cols)
-    exp = {'meter': (8, 145, 178), 'scan': (22, 163, 74), 'diagram': (124, 58, 237), 'repair': (232, 70, 30), 'pprobe': (234, 179, 8)}
+    exp = {'meter': (8, 145, 178), 'scan': (22, 163, 74), 'diagram': (124, 58, 237), 'repair': (232, 70, 30), 'pprobe': (246, 243, 238)}  # PP-02 (2026-12-05): probe tile is off-white (gold / yellow is the scan tool's only)
     got = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t => [t.dataset.tool, getComputedStyle(t.querySelector('.tic')).backgroundColor]))")
-    check(f'{L} tray: meter teal, scan green, diagrams purple, repair orange-red, probe yellow', all(got[k] == 'rgb(%d, %d, %d)' % v for k, v in exp.items()), got)
+    check(f'{L} tray: meter teal, scan green, diagrams purple, repair orange-red, probe off-white (PP-02)', all(got[k] == 'rgb(%d, %d, %d)' % v for k, v in exp.items()), got)
     open_tool(pg, 'meter', touch); pg.wait_for_timeout(350)
     tf = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).transform"); sh = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).boxShadow")
     check(f'{L} selected tool glows and scales', tf.startswith('matrix(1.05') and 'rgba(14, 165, 198' in sh, (tf, sh))

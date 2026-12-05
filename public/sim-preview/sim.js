@@ -59,7 +59,14 @@
     $('streak-n').textContent = prof.streak;
     $('bay-stats').innerHTML = '<span>Level ' + n + ' · ' + esc(rankOf(n)) + '</span><span>' + prof.fixed + ' fixed of ' + prof.jobs + ' jobs</span><span>Fix streak ' + prof.streak + ' · best ' + prof.best + '</span><span>' + prof.stars + ' stars earned</span>' + (GP ? '<span>' + GP.streak() + '-day streak</span>' : '');
     var dl = $('bay-daily'); if (dl && GP) dl.innerHTML = GP.dailyHTML({ title: 'Today\u2019s work orders' });
+    renderNudge('bay-nudge');
     renderWant();
+  }
+  // GAM-03 (2026-12-05): the one-line nudge on the bay screen and the results card (always computed from state)
+  function renderNudge(id) {
+    var n = $(id); if (!n) return; var nu = null;
+    try { nu = GP && GP.nudge ? GP.nudge() : null; } catch (e) { nu = null; }
+    n.textContent = nu ? nu.t : ''; n.dataset.k = nu ? nu.k : ''; n.classList.toggle('hidden', !nu);
   }
   function renderWant() {
     var b = $('bay-want'); if (!b) return;
@@ -1434,7 +1441,7 @@
     var stEls = document.querySelectorAll('#stars i'); stEls.forEach(function (x) { x.classList.remove('on'); });
     $('w-diagram').classList.add('hidden');
     findRevealSheet(rv).then(function (x) { if (x) { job.revealSheet = x; $('w-diagram').classList.remove('hidden'); } }).catch(function () { /* stays hidden */ });
-    $('ov-win').classList.remove('hidden'); $('win-card').scrollTop = 0;
+    renderNudge('w-nudge'); $('ov-win').classList.remove('hidden'); $('win-card').scrollTop = 0;
     for (var i = 0; i < stars; i++) (function (k) { setTimeout(function () { stEls[k].classList.add('on'); }, 350 + k * 280); })(i);
     if (won) confetti();
     say(won ? 'Nice work. Grab the next customer when you are ready.' : 'It happens. Study the fix, then try another.');

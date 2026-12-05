@@ -76,6 +76,8 @@
       <button type="button" class="lvl-card" data-lvl="tech" role="radio"><b>Tech</b><span>Driver circuits, relays, sensor feeds, module power. Hints cost more.</span></button>
       <button type="button" class="lvl-card" data-lvl="master" role="radio"><b>Master</b><span>CAN network and module faults. No hints, no in-spec labels.</span></button>
     </div>
+    <!-- GAM-03: one-line nudge naming the nearest goal (gdp-player.js nudge()), next to the Next customer button -->
+    <p class="nudge hidden" id="bay-nudge"></p>
     <button type="button" class="btn go huge" id="b-next" disabled>Loading the shop…</button>
     <p class="load-msg" id="load-msg"></p>
     <div class="bay-stats" id="bay-stats"></div>
@@ -361,6 +363,7 @@
     <div class="win-lvl"><span class="wl-n" id="w-lvl">Level 1</span><span class="xpbar big"><i id="w-xpfill"></i></span><span class="wl-x" id="w-xpnum"></span><span class="lvlup hidden" id="w-lvlup">Level up!</span></div>
     <div class="win-btns">
       <div class="w-lvlpick" id="w-lvlpick" role="radiogroup" aria-label="Level for the next job"><span>Next job:</span><button type="button" data-lvl="apprentice" role="radio">Apprentice</button><button type="button" data-lvl="tech" role="radio">Tech</button><button type="button" data-lvl="master" role="radio">Master</button></div>
+      <p class="nudge hidden" id="w-nudge"></p>
       <button type="button" class="btn go huge" id="w-next">Next customer <span aria-hidden="true">→</span></button>
       <div class="row wrap center">
         <button type="button" class="btn ghost" id="w-diagram">Review job</button>
