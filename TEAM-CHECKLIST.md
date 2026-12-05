@@ -218,6 +218,13 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Acceptance: founder decision recorded
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
+- [x] **FRC-21 · Test runner: refuse to run when a test port is already taken** · Status: done · Owner: Hark · P0
+  - What: each browser test starts its own http.server on a fixed port (8766 game, 8773 review, 8781 frc, 8791 pprobe, 8793 tools). A server left over from a killed run keeps the port, the new server fails silently, and the tests read the OLD files. scripts/test-all.sh now checks the ports first and stops with a clear message.
+  - Files: scripts/test-all.sh
+  - Acceptance: test-all.sh exits 1 with the busy ports listed when one is held; runs normally otherwise.
+  - Notes: 2026-12-05 Hark. Found while running the FRC suites (stale servers from earlier sessions on 8766 / 8773 / 8793 served the main checkout to a worktree run). Not deployed (scripts only).
+  - Depends on: none
+
 ## Game layer (gdp-player.js)
 
 - [x] **GAM-01 · Weekly challenges** · Status: done · Owner: Hark · P1

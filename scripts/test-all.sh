@@ -6,6 +6,17 @@
 set -u
 cd "$(dirname "$0")/.."
 fail=0
+# FRC-21: every browser test starts its own static server on a fixed port. If an old server is still holding one of those ports
+# (a killed run leaves its http.server behind), the test silently reads THAT server's files instead of this checkout. Refuse to run.
+busy=$(python3 -c "
+import socket
+out=[]
+for p in (8766, 8773, 8781, 8791, 8793):
+    s=socket.socket(); s.settimeout(0.3)
+    if s.connect_ex(('127.0.0.1', p)) == 0: out.append(str(p))
+    s.close()
+print(' '.join(out))")
+if [ -n "$busy" ]; then echo "FAILED: test ports already in use: $busy (stop the old http.server first, e.g. pkill -f 'http.server 87')"; exit 1; fi
 run() { echo; echo "=== $*"; "$@" || { echo "FAILED: $*"; fail=1; }; }
 run scripts/check-sync.sh
 run node vehicle/engine/test.js
