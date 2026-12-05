@@ -206,8 +206,12 @@
     },
     badgesHTML: function () {
       GP.css(); var bs = GP.badges(), n = bs.filter(function (b) { return b.earned; }).length;
-      return '<div class="gp-badges"><div class="gp-daily__h"><b>Badges \u00b7 ' + n + ' / ' + bs.length + '</b><small>Earned from what you already did; locked ones say how to earn them.</small></div><ul class="gp-bgrid">' +
-        bs.map(function (b) { return '<li class="gp-b' + (b.earned ? ' is-on' : '') + '">' + GP.emblem(b) + '<b>' + esc(b.t) + '</b><span>' + (b.earned ? 'Earned ' + esc(b.earned) : esc(b.s)) + '</span></li>'; }).join('') + '</ul></div>';
+      // UI-IPAD (2026-12-05): earned badges always show; the locked ones (with how to earn each) sit behind a toggle. Nothing removed.
+      var li = function (b) { return '<li class="gp-b' + (b.earned ? ' is-on' : '') + '">' + GP.emblem(b) + '<b>' + esc(b.t) + '</b><span>' + (b.earned ? 'Earned ' + esc(b.earned) : esc(b.s)) + '</span></li>'; };
+      var on = bs.filter(function (b) { return b.earned; }), off = bs.filter(function (b) { return !b.earned; });
+      return '<div class="gp-badges"><div class="gp-daily__h"><b>Badges \u00b7 ' + n + ' / ' + bs.length + '</b><small>Earned from what you already did; locked ones say how to earn them.</small></div>' +
+        (on.length ? '<ul class="gp-bgrid">' + on.map(li).join('') + '</ul>' : '') +
+        (off.length ? '<details class="gp-more"' + (on.length ? '' : ' open') + '><summary>Locked badges (' + off.length + ') \u00b7 how to earn them</summary><ul class="gp-bgrid">' + off.map(li).join('') + '</ul></details>' : '') + '</div>';
     },
     /* accessible unlock pop-up: one dialog; several at once = one summary. Waits for the Shop Bay level-up / results animation. */
     badgePopup: function (list) {
@@ -276,6 +280,7 @@
         '.gp-ch b{display:block;font-size:15px;line-height:1.25}.gp-ch span{display:block;font-size:13px;opacity:.75;line-height:1.35;margin-top:2px}',
         '.gp-ch em{position:absolute;top:10px;right:12px;font:700 12px "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:#E85920}',
         '.gp-prog{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.25);margin-top:8px;overflow:hidden}.gp-prog>span{display:block;height:100%;background:#E85920;border-radius:6px;opacity:1}.gp-ch.is-done .gp-prog>span{background:#2F7D4F}',
+        '.gp-more{margin-top:8px}.gp-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:700 14px/1.3 inherit;list-style:none}.gp-more>summary::-webkit-details-marker{display:none}.gp-more>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border:1.5px solid currentColor;border-radius:6px;font:800 14px/1 ui-monospace,monospace}.gp-more[open]>summary::before{content:"\u2212"}',
         '.gp-bgrid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}',
         '.gp-b{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px;border:1.5px dashed rgba(127,127,127,.45);border-radius:12px}',
         '.gp-b.is-on{border-style:solid;border-color:#16181B}.gp-b b{font-size:14px;line-height:1.2}.gp-b span{font-size:12px;opacity:.75;line-height:1.3}',

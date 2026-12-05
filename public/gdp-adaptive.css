@@ -1,0 +1,41 @@
+/* Gidipea lesson site: adaptive declutter (UI-IPAD, 2026-12-05).
+   Loaded by index.html AFTER its inline <style> block; overrides spacing and type only. Phone (<= 600 px), tablet (601-1199 px,
+   portrait or landscape) and desktop (>= 1200 px) each get a calmer, more compact rhythm: smaller hero, tighter sections and
+   cards, slimmer stat tiles. Nothing is hidden or removed here; tap targets stay >= 44 px. iOS safe-area insets on the sides. */
+.x-wrap{padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right))}
+h1{font-size:clamp(34px,5.2vw,60px)}
+.x-sec{padding-block:clamp(32px,5.5vw,72px)}
+.x-ph{padding-block:clamp(28px,5vw,72px)}
+.x-hero__in{padding-block:clamp(28px,5.5vw,76px);gap:24px}
+.x-hero__copy{gap:16px}
+.x-hero .x-lead{font-size:clamp(16px,1.7vw,18px)}
+.x-specs div{padding:10px 20px 0 0;margin-right:16px}
+.x-specs b{font-size:20px}
+.x-loop{margin-top:12px;gap:8px}
+.x-loop li{padding:9px 12px;font-size:14px}
+.x-prog{padding:16px;gap:12px}
+.x-pstats{gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+.x-pstats div{padding:10px 12px}
+.x-pstats b{font-size:22px}
+.x-pstats span{font-size:11px}
+.x-card{padding:16px}
+.gp-ch{padding:10px 12px}
+/* phone */
+@media (max-width:600px){
+  h1{font-size:clamp(30px,9vw,40px)}
+  .x-hero__mark{width:min(60%,220px)}
+  .x-pstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* tablet: the big logo card shrinks to a mark beside the copy instead of a second screen */
+@media (min-width:601px) and (max-width:1199px){
+  .x-hero__in{grid-template-columns:minmax(0,1fr) minmax(140px,.32fr);align-items:start}
+  .x-hero__mark{width:100%;max-width:240px;justify-self:end}
+  .x-loop{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .x-pstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:601px) and (max-width:1199px) and (orientation:portrait){ .x-loop{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* desktop: denser, wider grids */
+@media (min-width:1200px){
+  .x-hero__in{grid-template-columns:1.4fr .6fr}
+  .x-hero__mark{max-width:360px}
+}
