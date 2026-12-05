@@ -85,7 +85,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: public/gdp-player.js (new WEEKLY list, `weekKey`, `weeklyTally`, `weekly()`, `weeklyHTML()`, award inside `check()`), public/index.html (garage block), sim.js (`renderHud` if shown in the Shop Bay).
   - Acceptance: computed only from logged events (no new store); claimed once per week; XP lands in the one shared rank; toasts on completion; tests for week rollover (fake dates).
   - Depends on: none
-  - Notes: 2026-12-05 Hark. WEEKLY (9 in learn / bay / wild), one per group seeded by the local-Monday week key, tally from events only, claimedW[week] + 100 XP sweep, card on Your garage under the daily work orders. Not yet on the Shop Bay start screen (optional; GAM-03 nudge covers it). tests/test_weekly.js 13/13. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. WEEKLY (9 in learn / bay / wild), one per group seeded by the local-Monday week key, tally from events only, claimedW[week] + 100 XP sweep, card on Your garage under the daily work orders. Not yet on the Shop Bay start screen (optional; GAM-03 nudge covers it). tests/test_weekly.js 13/13. Deploy 6b13e22381fd7c446265dbb3.
 
 - [ ] **GAM-02 · Badges with unlock pop-up** · Status: todo · Owner: · P1
   - What: earned achievements (first lesson, first quiz pass, perfect quiz, first fix, 5 / 25 fixes, three-star fix, no-hint fix, first Tech / Master fix, 3- and 7-day streaks, 5-fix streak, first quest proved, track complete, daily sweep, weekly sweep, rank reached). Shown on Your garage (earned + locked with "how to earn"), with an accessible unlock pop-up (one summary pop-up when several unlock at once, for example for existing players).
