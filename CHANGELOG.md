@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-22 · Book time includes the opening scan · not deployed
+- Found in the after play-through of FRC-01: on jobs whose solution path has no SCAN (for example a blown F10), book time was the path's own tests plus 0.5 h for the repair. Scanning first, the step Torque recommends, pushed the student 0.2 h over book: "Over book time by 0.2 h −5" and "plan your tests a bit tighter".
+- `public/sim-preview/sim.js` `startJob()`: book adds 0.2 h (the scan's own cost) when the path does not list SCAN. This is a design choice, labelled in the code. Jobs whose path already includes SCAN are unchanged.
+- Tests: `tests/test_frc.py` score 8/8 (new: scan + exact path is at or under book, with no "Over book" line), title 3/3.
+
 ## 2026-12-05 · Hark · DOC · Hosting moves to Cloudflare Pages (direct upload), Netlify kept as backup; founder deploy freeze
 - AGENTS.md (+ README.md copy), HANDOFF-INSTRUCTIONS.md, TEAM-CHECKLIST.md: hosting is now **Cloudflare Pages**, project `gidipea`, by direct upload of the contents of `public/` (dashboard Create deployment, or `npx wrangler pages deploy public --project-name=gidipea`). Netlify site `gidipea` is kept as the backup host. The Pages domain must be added to Firebase Authorized domains before go-live. `_headers` works the same on both hosts.
 - **Deploy freeze (founder):** no deploys anywhere (Cloudflare Pages or Netlify) until the founder says he is ready. Commit, test and build zips only. Added as rule 9 in AGENTS.md and at the top of the checklist and handoff notes. The planned single Netlify attempt for GAM-03 + FRC was cancelled, so nothing was deployed. The live site stays Netlify `6b13eb216179bde2d5fd3027` (PP-02).

@@ -220,6 +220,13 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Acceptance: founder decision recorded
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
+- [x] **FRC-22 · Book time includes the opening scan** · Status: done · Owner: Hark · P0
+  - What: follow-up to FRC-01 found in the after play-through. Book time was the solution path's cost plus 0.5 h, so on jobs whose path has no SCAN, the 0.2 h opening scan alone pushed a by-the-book tech over book ("plan your tests a bit tighter", −5). Book now adds 0.2 h for the scan when the path does not list it (design choice).
+  - Files: public/sim-preview/sim.js (startJob job.book)
+  - Acceptance: scan + exact path ends at or under book; jobs whose path includes SCAN unchanged.
+  - Notes: 2026-12-05 Hark. tests/test_frc.py score 8/8, title 3/3. Not deployed.
+  - Depends on: FRC-01
+
 - [x] **FRC-21 · Test runner: refuse to run when a test port is already taken** · Status: done · Owner: Hark · P0
   - What: each browser test starts its own http.server on a fixed port (8766 game, 8773 review, 8781 frc, 8791 pprobe, 8793 tools). A server left over from a killed run keeps the port, the new server fails silently, and the tests read the OLD files. scripts/test-all.sh now checks the ports first and stops with a clear message.
   - Files: scripts/test-all.sh

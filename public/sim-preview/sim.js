@@ -746,7 +746,9 @@
     var R = rng(seed * 7 + 3), rv = S.reveal();
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
-    job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + 0.5) * 10) / 10;
+    // FRC-22 (design choice, with FRC-01): book time always includes the opening scan (0.2 h), so a tech who scans first is not pushed over book by it
+    var scanInPath = rv.solution_path.some(function (p) { return p.tp === 'SCAN'; });
+    job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + (scanInPath ? 0 : 0.2) + 0.5) * 10) / 10;
     fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) window.GDPCarStage.overview(); if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');

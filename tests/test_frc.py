@@ -71,6 +71,7 @@ def run_score(b):
     rv = solve_path(pg, touch, skip_scan=True); repair(pg, rv, touch)
     br = pg.inner_text('#w-break'); did = pg.inner_text('#w-did')
     check(f'{L} scan + exact path = no extra checks on the results card', 'Extra checks' not in br and 'did not narrow' not in did, (br, did))
+    check(f'{L} FRC-22: scan + exact path is not over book (book includes the opening scan)', pg.evaluate("window.__sim.job.hours <= window.__sim.job.book") and 'Over book' not in br, (pg.evaluate("[window.__sim.job.hours, window.__sim.job.book]"), br))
     check(f'{L} diagnosis score 100 for scan + exact path', 'path 100%, order 100%' in br and pg.evaluate("document.querySelector('#w-break dd').textContent") == '100', br)
     pg.click('#w-bay') if not touch else pg.tap('#w-bay'); pg.wait_for_selector('#scr-bay:not(.hidden)')
     # a real extra check still counts
