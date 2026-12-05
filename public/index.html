@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GIDIPEA · Knowledge, shared hands-on</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <style>
+      /* ===== GIDIPEA v2 design system ===== */
+      :root {
+        --mango: #E85920; --mango-tint: #FF7A45; --charcoal: #16181B; --charcoal-2: #1F2226;
+        --mango-text: #B4430F;
+        --paper: #F6F3EE; --ink: #1A1A1A; --gray: #6B6F76; --steel: #C9CDD2; --steel-dark: #3A3F45;
+        --white: #FFFFFF; --ok: #2F7D4F; --bad: #B3261E;
+        --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+        --r: 7px; --r-s: 6px; --tap: 44px; --wrap: 1180px; --pad: clamp(16px, 4vw, 40px);
+        --sh: 0 1px 2px rgba(22,24,27,.06), 0 4px 14px rgba(22,24,27,.06);
+        --sh-up: 0 2px 4px rgba(22,24,27,.08), 0 12px 28px rgba(22,24,27,.10);
+        --ease: cubic-bezier(.2,.7,.2,1); --hh: 64px;
+        color-scheme: light;
+      }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16.5px/1.65 var(--font); overflow-x: hidden; }
+      h1, h2, h3, h4 { font-family: var(--font); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; margin: 0; }
+      h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: -0.04em; }
+      h2 { font-size: clamp(28px, 4vw, 40px); }
+      h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+      p { margin: 0; }
+      [hidden] { display: none !important; }
+      button { font: inherit; color: inherit; }
+      :focus-visible { outline: 3px solid var(--mango-text); outline-offset: 3px; border-radius: var(--r-s); }
+      .x-dark :focus-visible, .x-head :focus-visible, .x-drawer :focus-visible, .x-foot :focus-visible { outline-color: var(--mango-tint); }
+      .x-search__bar:focus-within { box-shadow: inset 0 0 0 3px var(--mango-text); }
+      .x-skip { position: fixed; left: 8px; top: -100px; z-index: 200; }
+      .x-skip:focus { top: 8px; }
+      main:focus { outline: none; }
+      .x-wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--pad); }
+      .x-mono, .x-label { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+      .x-label { color: var(--gray); display: inline-flex; align-items: center; gap: 8px; }
+      .x-label::before { content: ""; width: 14px; height: 1px; background: currentColor; }
+      .x-dark .x-label, .x-dark .x-muted { color: var(--steel); }
+      .x-muted { color: var(--gray); }
+      .x-id { font: 500 12px/1 var(--mono); letter-spacing: .06em; color: var(--gray); }
+      .x-rule { border: 0; border-top: 1px solid var(--steel); margin: 0; }
+
+      /* buttons */
+      .x-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 0 18px;
+        border-radius: var(--r-s); border: 1px solid transparent; font: 600 15px/1 var(--font); text-decoration: none; cursor: pointer;
+        background: none; transition: transform .2s var(--ease), background .2s, border-color .2s, box-shadow .2s; }
+      .x-btn--primary { background: var(--mango); color: #000; }
+      .x-btn--primary:hover { background: var(--mango-tint); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,89,32,.25); }
+      .x-btn--outline { border-color: var(--steel-dark); color: var(--ink); }
+      .x-btn--outline:hover { border-color: var(--ink); transform: translateY(-1px); }
+      .x-dark .x-btn--outline { border-color: var(--steel-dark); color: var(--paper); }
+      .x-dark .x-btn--outline:hover { border-color: var(--steel); }
+      .x-btn--ghost { color: inherit; padding: 0 12px; }
+      .x-btn--ghost:hover { background: rgba(127,127,127,.12); }
+      .x-btn--block { width: 100%; }
+      .x-icon-btn { width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; border: 0; background: none; border-radius: var(--r-s); cursor: pointer; }
+      .x-icon-btn:hover { background: rgba(255,255,255,.08); }
+
+      /* tags, chips */
+      .x-diff { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+        padding: 5px 8px; border: 1px solid var(--steel); border-radius: 4px; color: var(--ink); background: var(--white); }
+      .x-diff::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--steel-dark); }
+      .x-diff[data-l="Beginner"]::before { background: var(--ok); }
+      .x-diff[data-l="Intermediate"]::before { background: #C9A227; }
+      .x-diff[data-l="Advanced"]::before { background: var(--mango); }
+      .x-diff[data-l="Expert"]::before { background: var(--bad); }
+      .x-cat { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--steel-dark); padding: 5px 8px; background: #ECE7DF; border-radius: 4px; }
+      .x-member { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+      .x-av { width: 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center; background: var(--charcoal-2); color: var(--mango-tint);
+        font: 500 12px/1 var(--mono); flex: none; }
+      .x-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font: 400 12.5px/1.4 var(--mono); color: var(--gray); }
+
+      /* cards */
+      .x-card { position: relative; background: var(--white); border: 1px solid var(--steel); border-radius: var(--r); padding: 22px;
+        box-shadow: var(--sh); transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 12px; }
+      a.x-card:hover, button.x-card:hover, .x-card.is-link:hover { transform: translateY(-3px); box-shadow: var(--sh-up); border-color: var(--steel-dark); }
+      button.x-card { text-align: left; cursor: pointer; font: inherit; width: 100%; }
+      .x-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .x-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+
+      /* forms */
+      .x-field { display: grid; gap: 6px; }
+      .x-field label { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--steel-dark); }
+      .x-input { min-height: var(--tap); width: 100%; padding: 10px 12px; border: 1px solid var(--steel); border-radius: var(--r-s); background: var(--white);
+        color: var(--ink); font: 400 16px/1.4 var(--font); }
+      textarea.x-input { min-height: 110px; resize: vertical; }
+      .x-input:focus { outline: 2px solid var(--mango); outline-offset: 0; border-color: transparent; }
+
+      /* header */
+      .x-head { position: sticky; top: 0; z-index: 50; background: rgba(22,24,27,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        color: var(--paper); border-bottom: 1px solid var(--steel-dark); }
+      .x-head__in { height: var(--hh); display: flex; align-items: center; gap: 16px; }
+      .x-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--paper); min-height: var(--tap); }
+      .x-brand img { height: 34px; width: auto; display: block; border-radius: 6px; }
+      .x-word { font: 800 17px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; }
+      .x-nav { display: none; gap: 2px; margin-left: 12px; }
+      .x-nav a { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 11px; color: var(--steel);
+        text-decoration: none; font-size: 14.5px; font-weight: 500; border-radius: var(--r-s); }
+      .x-nav a:hover { color: var(--white); }
+      .x-nav a[aria-current="page"] { color: var(--white); }
+      .x-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 4px; height: 2px; background: var(--mango); }
+      .x-head__tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      .x-head .x-btn--outline { color: var(--paper); border-color: var(--steel-dark); }
+      .x-head .x-btn--outline:hover { border-color: var(--steel); }
+      .x-burger { display: inline-grid; }
+      .x-signin-d { display: none; }
+      @media (min-width: 1000px) { .x-nav { display: flex; } .x-burger { display: none; } .x-signin-d { display: inline-flex; } }
+
+      /* avatar dropdown */
+      .x-user { position: relative; }
+      .x-user__btn { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 8px; background: none; border: 1px solid transparent; border-radius: var(--r-s); cursor: pointer; color: var(--paper); font-size: 14.5px; font-weight: 600; }
+      .x-user__btn:hover { border-color: var(--steel-dark); }
+      .x-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 200px; background: var(--white); color: var(--ink); border: 1px solid var(--steel);
+        border-radius: var(--r); box-shadow: var(--sh-up); padding: 6px; display: none; }
+      .x-menu.is-open { display: block; animation: x-fade .18s var(--ease); }
+      .x-menu a, .x-menu button { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 12px; border: 0; background: none; text-align: left;
+        text-decoration: none; color: inherit; border-radius: var(--r-s); cursor: pointer; font-size: 15px; }
+      .x-menu a:hover, .x-menu button:hover { background: var(--paper); }
+      .x-menu hr { border: 0; border-top: 1px solid var(--steel); margin: 6px 0; }
+      .x-av--g { border-radius: 50%; overflow: hidden; }
+      .x-av--g img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .x-menu__email { padding: 8px 12px; font-size: 13px; color: var(--gray); overflow-wrap: anywhere; }
+      .x-gnote { font-size: 13px; text-align: center; margin-top: -6px; }
+
+      /* drawer */
+      .x-drawer { position: fixed; inset: 0; z-index: 80; display: none; }
+      .x-drawer.is-open { display: block; }
+      .x-drawer__scrim { position: absolute; inset: 0; background: rgba(10,11,13,.55); }
+      .x-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; height: 100dvh; width: min(360px, 88vw); background: var(--charcoal); color: var(--paper);
+        border-left: 1px solid var(--steel-dark); display: flex; flex-direction: column; padding: 12px var(--pad) 24px; animation: x-slide .28s var(--ease); overflow-y: auto; }
+      .x-drawer__top { display: flex; justify-content: space-between; align-items: center; height: 52px; margin-bottom: 12px; }
+      .x-drawer nav { display: grid; border-top: 1px solid var(--steel-dark); }
+      .x-drawer nav a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; border-bottom: 1px solid var(--steel-dark);
+        color: var(--paper); text-decoration: none; font-size: 18px; font-weight: 600; }
+      .x-drawer nav a span { font: 400 12px var(--mono); color: var(--steel); }
+      .x-drawer nav a[aria-current="page"] { color: var(--mango-tint); }
+      .x-drawer__foot { margin-top: auto; padding-top: 24px; display: grid; gap: 10px; }
+
+      /* overlay + modal */
+      .x-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(10,11,13,.6); display: none; padding: clamp(12px, 8vh, 96px) var(--pad); overflow-y: auto; }
+      .x-overlay.is-open { display: block; animation: x-fade .2s var(--ease); }
+      .x-search { max-width: 720px; margin: 0 auto; background: var(--paper); border: 1px solid var(--steel); border-radius: var(--r); box-shadow: var(--sh-up); overflow: hidden; }
+      .x-search__bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--steel); background: var(--white); }
+      .x-search__bar input { flex: 1; min-width: 0; min-height: var(--tap); border: 0; font: 500 18px var(--font); background: none; color: var(--ink); }
+      .x-search__bar input:focus { outline: none; }
+      .x-results { max-height: 60vh; overflow-y: auto; padding: 8px; }
+      .x-res { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px; border-radius: var(--r-s); text-decoration: none; color: inherit; }
+      .x-res:hover, .x-res:focus-visible { background: var(--white); }
+      .x-res b { font-weight: 600; }
+      .x-modal { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--steel); border-radius: var(--r); padding: 0; background: var(--paper);
+        color: var(--ink); box-shadow: var(--sh-up); }
+      .x-modal::backdrop { background: rgba(10,11,13,.6); }
+      .x-modal[open] { animation: x-up .25s var(--ease); }
+      .x-modal__in { padding: 28px; display: grid; gap: 16px; position: relative; }
+      .x-modal__x { position: absolute; top: 10px; right: 10px; }
+      .x-tile { justify-self: start; height: 48px; padding: 4px 10px; background: var(--charcoal); border-radius: 8px; display: inline-grid; place-items: center; }
+      .x-tile img { height: 40px; width: auto; display: block; border-radius: 4px; }
+      .x-or { display: flex; align-items: center; gap: 12px; color: var(--gray); font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+      .x-or::before, .x-or::after { content: ""; flex: 1; border-top: 1px solid var(--steel); }
+
+      /* library */
+      .x-lib-bar { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 8px; }
+      @media (min-width: 720px) { .x-lib-bar { grid-template-columns: 2fr 1fr 1fr; } }
+      .x-ph .x-lib-card p { max-width: none; }
+      .x-lib-card.is-hl { border-color: var(--mango); box-shadow: 0 0 0 1px var(--mango), var(--sh-up); }
+      .x-lib-card .x-card__foot { flex-wrap: wrap; justify-content: flex-start; }
+      .x-lib-card .x-arrow { margin-left: auto; }
+      .x-lib-empty { border: 1px dashed var(--steel-dark); border-radius: var(--r); padding: 28px; display: grid; gap: 10px; justify-items: start; }
+
+      /* views + sections */
+      .x-view { display: none; }
+      .x-view.is-active { display: block; animation: x-view .35s var(--ease); }
+      .x-sec { padding-block: clamp(56px, 9vw, 104px); }
+      .x-sec + .x-sec { border-top: 1px solid var(--steel); }
+      .x-sec__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-bottom: 32px; }
+      .x-sec__head > div { display: grid; gap: 12px; max-width: 640px; }
+      .x-lead { font-size: 18px; color: var(--gray); }
+      .x-dark { background: var(--charcoal); color: var(--paper); }
+      .x-dark .x-lead { color: var(--steel); }
+      .x-blueprint { background-image: linear-gradient(rgba(201,205,210,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(201,205,210,.06) 1px, transparent 1px),
+        linear-gradient(rgba(201,205,210,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(201,205,210,.03) 1px, transparent 1px);
+        background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; background-position: -1px -1px; }
+      .x-ph { padding-block: clamp(64px, 10vw, 120px); }
+      .x-ph .x-wrap { display: grid; gap: 16px; }
+      .x-ph p { max-width: 620px; }
+
+      /* home */
+      .x-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--steel-dark); }
+      .x-hero__in { display: grid; gap: 40px; align-items: center; padding-block: clamp(56px, 10vw, 120px); }
+      .x-hero__copy { display: grid; gap: 22px; }
+      .x-hero h1 { color: var(--white); }
+      .x-hero h1 em { font-style: normal; color: var(--mango-tint); }
+      .x-hero .x-lead { max-width: 580px; font-size: clamp(17px, 2vw, 19px); }
+      .x-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+      .x-hero__mark { position: relative; justify-self: center; width: min(90%, 520px); }
+      .x-hero__mark img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--steel-dark), 0 30px 80px rgba(0,0,0,.45); }
+      .x-specs { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--steel-dark); margin-top: 8px; }
+      .x-specs div { padding: 14px 24px 0 0; margin-right: 24px; display: grid; gap: 2px; }
+      .x-specs b { font: 700 22px/1.2 var(--font); color: var(--white); letter-spacing: -0.02em; }
+      .x-specs span { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+      @media (min-width: 900px) { .x-hero__in { grid-template-columns: 1.25fr .75fr; } }
+      .x-ico { width: 48px; height: 48px; border: 1px solid var(--steel); border-radius: var(--r-s); display: grid; place-items: center; color: var(--ink); background: var(--paper); }
+      .x-card:hover .x-ico { border-color: var(--mango); color: var(--mango); }
+      .x-card__foot { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--steel); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .x-arrow { font: 500 13px var(--mono); color: var(--ink); }
+      .x-card:hover .x-arrow { color: var(--mango-text); }
+      .x-feat__no { font: 800 44px/1 var(--font); letter-spacing: -0.04em; color: var(--gray); }
+      .x-feed { display: grid; border-top: 1px solid var(--ink); }
+      .x-thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--steel); text-decoration: none; color: inherit; }
+      .x-thread:hover h3 { text-decoration: underline; text-decoration-color: var(--mango); text-underline-offset: 4px; }
+      .x-kind { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; border: 1px solid var(--steel-dark); width: fit-content; }
+      .x-kind[data-k="Answer"] { background: var(--charcoal); color: var(--paper); }
+      .x-kind[data-k="Tip"] { border-color: var(--mango); }
+      .x-replies { font: 500 13px var(--mono); color: var(--steel-dark); white-space: nowrap; }
+      @media (min-width: 760px) { .x-thread { grid-template-columns: 130px minmax(0, 1fr) auto; align-items: start; gap: 24px; } }
+      .x-art { margin: -22px -22px 4px; height: 190px; border-radius: var(--r) var(--r) 0 0; overflow: hidden; border-bottom: 1px solid var(--steel); background: var(--charcoal); }
+      .x-art svg { width: 100%; height: 100%; display: block; }
+      .x-join { text-align: left; }
+      .x-join__in { display: grid; gap: 24px; align-items: end; }
+      .x-join h2 { font-size: clamp(34px, 6vw, 64px); letter-spacing: -0.035em; color: var(--white); max-width: 14ch; }
+      @media (min-width: 860px) { .x-join__in { grid-template-columns: 1fr auto; } }
+
+      /* footer */
+      .x-foot { background: var(--charcoal); color: var(--steel); border-top: 1px solid var(--steel-dark); padding-block: 40px; }
+      .x-foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+      .x-foot nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
+      .x-foot nav a { color: var(--steel); text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 8px; font-size: 14px; }
+      .x-foot nav a:hover { color: var(--white); }
+
+      /* learn roadmap */
+      .x-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
+      .x-legend li, .x-mod__st { display: inline-flex; align-items: center; gap: 7px; }
+      .x-legend li[data-s]::before, .x-mod__st::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 1px; }
+      .x-legend [data-s="c"]::before, .x-mod[data-s="c"] .x-mod__st::before { background: currentColor; }
+      .x-legend [data-s="a"], .x-mod[data-s="a"] .x-mod__st { color: var(--mango-tint); }
+      .x-legend [data-s="l"]::before, .x-mod[data-s="l"] .x-mod__st::before { border-style: dashed; }
+      .x-legend__path::before { content: ""; width: 22px; height: 1.5px; background: var(--mango); }
+      .x-road { position: relative; display: grid; gap: 28px; margin-top: 24px; }
+      .x-road__svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+      .x-road__svg path { fill: none; stroke: var(--mango); stroke-width: 1.5; stroke-linejoin: round; }
+      .x-road__svg path + path { stroke-dasharray: 3 5; opacity: .7; }
+      .x-track { display: grid; gap: 12px; }
+      @media (min-width: 900px) { .x-track { grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: start; } }
+      .x-track__plate { position: relative; z-index: 1; background: var(--charcoal); border: 1px solid var(--steel-dark); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; }
+      .x-track__plate h2 { font-size: 20px; color: var(--white); }
+      .x-track__plate .x-id, .x-mod .x-id { color: var(--steel); }
+      .x-bar { height: 4px; background: var(--steel-dark); border-radius: 2px; overflow: hidden; }
+      .x-bar i { display: block; height: 100%; background: var(--mango); }
+      .x-mods { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+      .x-mod { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-height: 112px; padding: 12px 14px; text-align: left; cursor: pointer;
+        background: var(--charcoal-2); color: var(--paper); border: 1px solid var(--steel-dark); border-radius: var(--r); transition: transform .2s var(--ease), border-color .2s, box-shadow .2s; }
+      .x-mod:hover { transform: translateY(-2px); border-color: var(--steel); }
+      .x-mod b { font: 700 15px/1.3 var(--font); letter-spacing: -0.01em; }
+      .x-mod__st { margin-top: auto; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
+      .x-mod[data-s="a"] { border-color: var(--mango); }
+      .x-mod[data-s="l"] { background: var(--charcoal); border-style: dashed; }
+      .x-mod[data-s="l"] b { color: var(--steel); font-weight: 600; }
+      .x-mod.is-hl { border-color: var(--mango); box-shadow: 0 0 0 3px rgba(232,89,32,.5); animation: x-hl 1s var(--ease) 3; }
+      @keyframes x-hl { 50% { box-shadow: 0 0 0 7px rgba(232,89,32,.15); } }
+
+      /* lesson */
+      .x-crumb a { color: inherit; text-underline-offset: 3px; display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }
+      .x-crumb a:hover { color: var(--mango-text); }
+      .x-ls-h { font-size: clamp(32px, 5vw, 52px); }
+      .x-ls-prog { display: flex; align-items: center; gap: 12px; max-width: 620px; }
+      .x-ls-prog .x-bar { flex: 1; background: var(--steel); }
+      .x-ls-prog .x-bar i { transition: width .3s var(--ease); }
+      .x-ls { display: grid; gap: 28px; margin-top: 12px; }
+      @media (min-width: 960px) { .x-ls { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } }
+      .x-ls-main, .x-ls-side { display: grid; gap: 16px; }
+      .x-ls-tools, .x-ls-audio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+      .x-seg { display: inline-flex; border: 1px solid var(--steel); border-radius: var(--r-s); overflow: hidden; background: var(--white); }
+      .x-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border: 0; background: none; cursor: pointer; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--steel-dark); }
+      .x-seg button + button { border-left: 1px solid var(--steel); }
+      .x-seg button[aria-pressed="true"], .x-seg button[aria-selected="true"] { background: var(--charcoal); color: var(--paper); }
+      .x-seg button:focus-visible { outline-offset: -3px; }
+
+      /* progress */
+      .x-prog { display: grid; gap: 16px; padding: 22px; background: var(--white); border: 1px solid var(--steel); border-radius: var(--r); box-shadow: var(--sh); }
+      .x-prog__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
+      .x-prog__row > div { display: grid; gap: 6px; }
+      .x-prog .x-bar { background: var(--paper); border: 1px solid var(--steel); height: 8px; border-radius: 4px; }
+      .x-pstats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+      .x-pstats div { display: grid; gap: 4px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--steel); border-radius: var(--r-s); }
+      .x-pstats b { font: 800 28px/1.1 var(--font); letter-spacing: -0.02em; }
+      .x-pstats span { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--steel-dark); }
+      .x-ptracks { display: grid; gap: 12px; }
+      .x-ptrack { display: grid; gap: 6px; }
+      .x-ptrack__h { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; }
+      .x-plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .x-plist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border: 1px solid var(--steel); border-radius: var(--r-s); background: var(--paper); font-size: 15px; }
+      .x-plist .x-meta { margin-left: auto; }
+      .x-done { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ok); }
+      .x-road-empty { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 20px; border: 1px dashed var(--steel); border-radius: var(--r); }
+      .x-road-empty p { max-width: none; }
+      .x-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .x-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 18px 20px; background: var(--white); border: 1px solid var(--steel); border-radius: var(--r); cursor: pointer; transition: border-color .2s; }
+      .x-step:hover { border-color: var(--steel-dark); }
+      .x-step.is-cur { border-color: var(--mango); box-shadow: inset 3px 0 0 var(--mango); }
+      .x-step__n { font: 500 13px/1.6 var(--mono); color: var(--gray); }
+      .x-step.is-cur .x-step__n { color: var(--mango-text); }
+      .x-step > div { display: grid; gap: 6px; }
+      .x-steps[data-mode="slides"] .x-step { cursor: default; padding: 28px; min-height: 220px; align-content: start; }
+      .x-steps[data-mode="slides"] .x-step:not(.is-cur) { display: none; }
+      .x-steps[data-mode="slides"] .x-step.is-cur { animation: x-fade .25s var(--ease); }
+      .x-ls-pager { display: flex; justify-content: space-between; gap: 12px; }
+      .x-ls-pager button:disabled { opacity: .4; cursor: default; transform: none; }
+      .x-ls-note { font-size: 14px; }
+      .x-quiz { display: grid; gap: 18px; }
+      .x-qz { max-width: 760px; }
+      .x-sl__copy .x-ctas { margin-top: 8px; }
+      .x-q { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .x-q legend { font-weight: 600; font-size: 15.5px; line-height: 1.4; margin-bottom: 6px; padding: 0; }
+      .x-opt { min-height: var(--tap); padding: 8px 12px; text-align: left; border: 1px solid var(--steel); border-radius: var(--r-s); background: var(--paper); cursor: pointer; font-size: 15px; line-height: 1.35; }
+      .x-opt:hover:not(:disabled) { border-color: var(--steel-dark); }
+      .x-opt:disabled { cursor: default; }
+      .x-opt.is-ok { border-color: var(--ok); background: #E8F2EC; color: var(--ink); }
+      .x-opt.is-no { border-color: var(--bad); background: #F7E6E4; color: var(--ink); }
+      .x-fb { font-size: 14px; line-height: 1.5; }
+      .x-fb.is-ok b { color: var(--ok); }
+      .x-fb.is-no b { color: var(--bad); }
+      .x-ls-res { display: grid; gap: 8px; }
+      .x-ls-res .x-label { margin-bottom: 4px; }
+      .x-ls-res .x-res { border: 1px solid var(--steel); background: var(--white); }
+      .x-ls-res .x-res:hover { border-color: var(--steel-dark); }
+
+      /* lesson data: reading + slides */
+      .x-ph p.x-ls-sum { max-width: 720px; }
+      .x-lr { display: grid; gap: clamp(44px, 6vw, 72px); max-width: 880px; margin-top: 20px; }
+      .x-ph .x-lr p { max-width: 70ch; }
+      .x-lr-over { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+      .x-lr-over ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15.5px; }
+      .x-lr-sec { display: grid; gap: 18px; scroll-margin-top: calc(var(--hh) + 16px); }
+      .x-lr-sec h2 { font-size: clamp(24px, 3.2vw, 32px); }
+      .x-lr-step { padding-top: 22px; border-top: 1px solid var(--ink); }
+      .x-lr-step__n { font: 500 13px/1 var(--mono); letter-spacing: .08em; color: var(--steel-dark); display: inline-flex; align-items: center; gap: 10px; }
+      .x-lr-step__n::before { content: ""; width: 18px; height: 2px; background: var(--mango); }
+      .x-spec { border: 1px solid var(--steel); border-radius: var(--r); background: var(--white); overflow: hidden; }
+      .x-spec table { width: 100%; border-collapse: collapse; font: 400 14.5px/1.45 var(--font); }
+      .x-spec th, .x-spec td { padding: 9px 14px; text-align: left; vertical-align: top; border: 0; border-top: 1px solid var(--steel); }
+      .x-spec tr:first-child th, .x-spec tr:first-child td { border-top: 0; }
+      .x-spec th { width: 44%; font: 500 12px/1.6 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--steel-dark); background: #FBFAF7; }
+      .x-spec td { font-weight: 600; }
+      .x-fig { margin: 0; display: grid; gap: 8px; }
+      .x-fig figcaption { font: 400 13px/1.5 var(--mono); color: var(--gray); }
+      .x-diag { border: 1px solid var(--steel); border-radius: var(--r); overflow: hidden; background: var(--white); }
+      .x-diag svg { display: block; width: 100%; height: auto; }
+      .x-chart-box { position: relative; height: 280px; padding: 14px; border: 1px solid var(--steel); border-radius: var(--r); background: var(--white); }
+      .x-co { display: grid; gap: 6px; padding: 14px 16px; background: var(--white); border: 1px solid var(--steel); border-left: 3px solid var(--mango); border-radius: var(--r-s); font-size: 15.5px; }
+      .x-co .x-label { color: var(--ink); }
+      .x-co--no { border-left-color: var(--bad); }
+      .x-lab { list-style: none; counter-reset: lab; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .x-lab li { counter-increment: lab; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 14px 16px; background: var(--white); border: 1px solid var(--steel); border-radius: var(--r-s); font-size: 15.5px; }
+      .x-lab li::before { content: counter(lab, decimal-leading-zero); font: 500 13px/1.75 var(--mono); color: var(--gray); }
+      .x-safe { list-style: none; margin: 0; padding: 0; border: 1px solid var(--bad); border-radius: var(--r); background: #FBEDEB; overflow: hidden; }
+      .x-safe li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-top: 1px solid rgba(179,38,30,.22); font-size: 15.5px; }
+      .x-safe li:first-child { border-top: 0; }
+      .x-safe svg { color: var(--bad); margin-top: 3px; }
+      .x-gl { margin: 0; display: grid; border-top: 1px solid var(--ink); }
+      .x-gl > div { display: grid; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--steel); }
+      @media (min-width: 720px) { .x-gl > div { grid-template-columns: 220px minmax(0, 1fr); } }
+      .x-gl dt { font-weight: 700; }
+      .x-gl dd { margin: 0; color: var(--steel-dark); font-size: 15.5px; }
+      .x-vids { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+      .x-vid { padding: 0; gap: 0; overflow: hidden; }
+      .x-vid iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--charcoal); }
+      .x-vid > div { display: grid; gap: 6px; padding: 16px 18px 18px; }
+      .x-vid p { font-size: 15px; }
+      .x-xp { font: 800 34px/1 var(--font); letter-spacing: -0.03em; }
+      .x-ls-none { max-width: 560px; margin-top: 12px; }
+      .x-sl { display: grid; gap: 14px; margin-top: 8px; }
+      .x-sl__stage { min-height: min(70vh, 560px); padding: clamp(24px, 5vw, 56px); border: 1px solid var(--steel-dark); border-radius: var(--r); display: grid; gap: 28px; align-content: center; touch-action: pan-y; }
+      @media (min-width: 1000px) { .x-sl__stage.has-fig { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; } }
+      .x-sl__copy { display: grid; gap: 18px; align-content: start; animation: x-fade .25s var(--ease); }
+      .x-sl__n { font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mango-tint); }
+      .x-sl__stage h2 { color: var(--white); font-size: clamp(28px, 4vw, 44px); }
+      .x-sl__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+      .x-sl__list li { position: relative; padding-left: 26px; font-size: clamp(18px, 2.2vw, 22px); line-height: 1.45; color: var(--paper); }
+      .x-sl__list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 9px; height: 9px; background: var(--mango); border-radius: 1px; }
+      .x-sl__stage .x-fig { animation: x-fade .25s var(--ease); }
+      .x-sl__stage .x-diag { border-color: var(--steel-dark); }
+      .x-sl__stage figcaption { color: var(--steel); }
+      .x-ls-pager { align-items: center; }
+
+      /* lesson: watch mode */
+      .x-w { display: grid; gap: 16px; margin-top: 8px; }
+      @media (min-width: 1000px) { .x-w.has-ch { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+      .x-w__player { border: 1px solid var(--steel-dark); border-radius: var(--r); overflow: hidden; background: var(--charcoal); }
+      .x-w__player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+      .x-w__pre { display: grid; gap: 14px; justify-items: start; align-content: center; min-height: 0; aspect-ratio: auto; padding: clamp(24px, 5vw, 48px); border: 1px solid var(--steel-dark); border-radius: var(--r); }
+      @media (min-width: 720px) { .x-w__pre { aspect-ratio: 16 / 9; } }
+      .x-w__pre img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid var(--mango); background: var(--charcoal-2); }
+      .x-w__pre h2 { color: var(--white); font-size: clamp(26px, 4vw, 40px); }
+      .x-w__pre p { margin: 0; color: var(--paper); }
+      .x-w__cd { font: 500 clamp(22px, 3.4vw, 32px)/1.1 var(--mono); letter-spacing: .02em; color: var(--mango-tint); font-variant-numeric: tabular-nums; }
+      .x-w__ch { display: grid; gap: 10px; align-content: start; }
+      .x-w__ch ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .x-w__ch button, .x-w__ch li > span { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; min-height: var(--tap); padding: 8px 12px; text-align: left; border: 1px solid var(--steel); border-radius: var(--r-s); background: var(--white); font: 400 15px/1.35 var(--font); color: var(--ink); }
+      .x-w__ch button { cursor: pointer; transition: border-color .2s; }
+      .x-w__ch button:hover { border-color: var(--steel-dark); }
+      .x-w__ch button.is-cur { border-color: var(--mango); box-shadow: inset 3px 0 0 var(--mango); }
+      .x-w__ch button.is-cur .x-mono { color: var(--mango-text); }
+      .x-w__ch li > span { background: var(--paper); color: var(--gray); }
+      .x-w__ch .x-mono { color: var(--steel-dark); letter-spacing: .04em; }
+      .x-w__ch li > span .x-mono { color: var(--gray); }
+      .x-w__none { max-width: 560px; }
+
+      /* motion */
+      .x-reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+      .x-reveal.is-in { opacity: 1; transform: none; }
+      @keyframes x-fade { from { opacity: 0; } }
+      @keyframes x-up { from { opacity: 0; transform: translateY(12px); } }
+      @keyframes x-view { from { opacity: 0; transform: translateY(8px); } }
+      @keyframes x-slide { from { transform: translateX(100%); } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        .x-reveal { opacity: 1; transform: none; }
+      }
+      /* Beta gates: [data-feature] shows only when its flag is on; [data-feature-off] shows only while it is off. */
+      html:not(.f-community) [data-feature~="community"], html.f-community [data-feature-off~="community"],
+      html:not(.f-projects) [data-feature~="projects"], html.f-projects [data-feature-off~="projects"],
+      html:not(.f-simulator) [data-feature~="simulator"], html.f-simulator [data-feature-off~="simulator"],
+      html:not(.f-emailAuth) [data-feature~="emailAuth"], html.f-emailAuth [data-feature-off~="emailAuth"],
+      html:not(.f-sampleLibrary) [data-feature~="sampleLibrary"], html.f-sampleLibrary [data-feature-off~="sampleLibrary"],
+      html:not(.f-catalogCounts) [data-feature~="catalogCounts"], html.f-catalogCounts [data-feature-off~="catalogCounts"],
+      html:not(.f-toolsTrack) [data-feature~="toolsTrack"], html.f-toolsTrack [data-feature-off~="toolsTrack"] { display: none !important; }
+      /* ===== 2026-12-05 human review: the shop floor (player HUD, hub, quests, jump bar, terms, quiz review) ===== */
+      .x-hud { display: none; }
+      .x-hud.gp-hud { display: inline-flex; border-color: var(--steel-dark); color: var(--paper); }
+      @media (max-width: 520px) { .x-hud .gp-hud__t, .x-hud .gp-hud__bar { display: none; } .x-hud.gp-hud { padding-right: 8px; } }
+      .x-nav a.x-nav__bay, .x-drawer nav a.x-nav__bay { color: var(--mango-tint); }
+      .x-nav__tag { font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--mango); color: #000; border-radius: 3px; padding: 3px 5px; margin-left: 6px; }
+      .x-loop { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-top: 26px; list-style: none; padding: 0; counter-reset: loop; }
+      .x-loop li { border: 1px solid var(--steel-dark); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 2px; font-size: 14.5px; line-height: 1.4; color: var(--steel); }
+      .x-loop li b { color: var(--paper); font-size: 15px; }
+      .x-loop li b::before { counter-increment: loop; content: counter(loop, decimal-leading-zero) " · "; font: 500 12px var(--mono); color: var(--mango-tint); }
+      .x-hub { display: grid; gap: 16px; grid-template-columns: 1fr; }
+      @media (min-width: 900px) { .x-hub { grid-template-columns: 1.35fr 1fr; } .x-hub > .x-hub__wide { grid-column: 1 / -1; } }
+      .x-hub .x-card { gap: 14px; }
+      .x-quest__h { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+      .x-bay { background: var(--charcoal); color: var(--paper); border-color: var(--charcoal); overflow: hidden; }
+      .x-bay .x-muted { color: var(--steel); }
+      .x-bay__in { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; }
+      .x-bay__in img { width: 96px; height: 96px; border-radius: 50%; background: #24272C; object-fit: cover; }
+      .x-bay .x-meta { color: var(--steel); }
+      .x-mod__q { font: 500 11px/1 var(--mono); letter-spacing: .06em; color: var(--ok); }
+      .x-mod__q.is-part { color: var(--mango-text); }
+      .x-dark .x-mod__q.is-part { color: var(--mango-tint); }
+      .x-road-next { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; border: 1px dashed var(--steel-dark); border-radius: var(--r); padding: 16px 18px; margin: 18px 0; }
+      .x-road-next p { color: var(--steel); }
+      .x-road-next b { color: var(--paper); }
+      .x-lsq { margin: 18px 0 4px; padding: 16px 18px; border: 1px solid var(--steel); border-radius: var(--r); background: var(--white); display: grid; gap: 12px; }
+      .x-lsq__h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .x-jump { position: sticky; top: calc(var(--hh) + 6px); z-index: 20; display: flex; gap: 6px; overflow-x: auto; padding: 8px; margin: 0 0 18px; background: rgba(246,243,238,.96); border: 1px solid var(--steel); border-radius: var(--r); scrollbar-width: thin; }
+      .x-jump button { flex: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 12px; border-radius: var(--r-s); font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--steel-dark); background: none; border: 1px solid transparent; cursor: pointer; }
+      .x-jump button:hover { border-color: var(--steel); }
+      .x-jump button.is-cur { background: var(--charcoal); color: var(--paper); }
+      .x-jump button.x-jump__q { color: var(--mango-text); border-color: var(--mango); }
+      .x-term { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-bottom: 1.5px dotted var(--mango-text); cursor: help; text-align: left; }
+      .x-term:hover, .x-term[aria-expanded="true"] { background: rgba(232,89,32,.10); }
+      .x-tip { position: absolute; z-index: 90; max-width: min(320px, calc(100vw - 24px)); background: var(--charcoal); color: var(--paper); border-radius: var(--r); padding: 10px 12px; font: 400 14px/1.45 var(--font); box-shadow: var(--sh-up); }
+      .x-tip b { display: block; color: var(--mango-tint); font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+      .x-qdots { display: flex; gap: 6px; margin-bottom: 12px; }
+      .x-qdots i { flex: 1; height: 6px; border-radius: 3px; background: #E4E1DB; }
+      .x-qdots i.is-ok { background: var(--ok); } .x-qdots i.is-no { background: var(--bad); } .x-qdots i.is-cur { background: var(--charcoal); }
+      .x-pass { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px; }
+      .x-pass.is-ok { background: rgba(47,125,79,.12); color: var(--ok); } .x-pass.is-no { background: rgba(179,38,30,.10); color: var(--bad); }
+      .x-review { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+      .x-review li { border-left: 3px solid var(--bad); padding: 6px 12px; background: #FBF6F5; border-radius: 0 var(--r-s) var(--r-s) 0; font-size: 15px; }
+      .x-review li b { display: block; }
+      .x-libst { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; background: #ECE7DF; color: var(--steel-dark); }
+      .x-libst[data-s="c"] { background: rgba(47,125,79,.12); color: var(--ok); }
+      .x-libst[data-s="n"] { background: rgba(232,89,32,.14); color: var(--mango-text); }
+      .x-w__wait { opacity: .55; }
+      .x-seg button .x-soon { display: block; font-size: 9.5px; letter-spacing: .04em; opacity: .75; margin-top: 3px; text-transform: none; }
+    </style>
+    <script>
+      /* Beta feature gates. Everything unfinished is hidden, not deleted: set a flag to true to switch it back on.
+         community, projects, simulator: their views, nav/footer links, Home sections and CTAs (hashes redirect to Home while off)
+         emailAuth: email/password sign-in (its handler signs anyone in without checking)
+         sampleLibrary: the 12 sample library resources and Home "Featured Learning" (no content behind them); off = library lists the real lessons
+         catalogCounts: the made-up lesson counts on Home category cards; off = real roadmap counts
+         toolsTrack: the Tools & Shop Skills category card (no track or lessons yet)
+         watchPlaceholder: the "Video in production" card on the Watch tab; off = Watch tab only for lessons in GDP_VIDEOS */
+      var GDP_FEATURES = { community: false, projects: false, simulator: false, emailAuth: false, sampleLibrary: false, catalogCounts: false, toolsTrack: false, watchPlaceholder: false };
+      (function () { var c = []; for (var k in GDP_FEATURES) if (GDP_FEATURES[k]) c.push("f-" + k); if (c.length) document.documentElement.className += " " + c.join(" "); })();
+    </script>
+  </head>
+  <body>
+    <div class="x-app" id="top">
+      <a class="x-btn x-btn--primary x-skip" href="#main" id="skip">Skip to content</a>
+      <header class="x-head">
+        <div class="x-wrap x-head__in">
+          <a class="x-brand" href="#home" aria-label="GIDIPEA home"><img src="gidipea-script-logo.png" alt="GIDIPEA" /></a>
+          <nav class="x-nav" aria-label="Main">
+            <a href="#home" data-nav="home">Home</a><a href="#learn" data-nav="learn">Learn</a><a href="#library" data-nav="library">Knowledge Library</a>
+            <a href="#community" data-nav="community" data-feature="community">Community</a><a href="#projects" data-nav="projects" data-feature="projects">Projects</a><a href="#simulator" data-nav="simulator" data-feature="simulator">Simulator</a>
+            <a href="sim-preview/" class="x-nav__bay">Shop Bay<span class="x-nav__tag">Game</span></a>
+          </nav>
+          <div class="x-head__tools">
+            <a class="x-hud" id="x-hud" href="#profile" aria-label="Your rank, XP and streak"></a>
+            <button class="x-icon-btn" type="button" id="search-open" aria-label="Search the library">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            </button>
+            <button class="x-btn x-btn--outline x-signin-d" type="button" data-signin aria-label="Sign in">Sign in</button>
+            <div class="x-user" id="user" hidden>
+              <button class="x-user__btn" type="button" id="user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu" aria-label="Account menu">
+                <span class="x-av" aria-hidden="true">Me</span><span>Account</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+              </button>
+              <div class="x-menu" id="user-menu" role="menu">
+                <a href="#profile" role="menuitem">Profile</a><a href="#profile" role="menuitem">My Progress</a><hr /><button type="button" role="menuitem" data-signout aria-label="Sign out">Sign out</button>
+              </div>
+            </div>
+            <button class="x-icon-btn x-burger" type="button" id="drawer-open" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="x-drawer" id="drawer" aria-hidden="true">
+        <div class="x-drawer__scrim" data-close-drawer></div>
+        <div class="x-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
+          <div class="x-drawer__top">
+            <span class="x-brand" aria-label="GIDIPEA"><img src="gidipea-script-logo.png" alt="GIDIPEA" /></span>
+            <button class="x-icon-btn" type="button" data-close-drawer aria-label="Close menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <nav aria-label="Main">
+            <a href="#home" data-nav="home">Home <span>00</span></a><a href="#learn" data-nav="learn">Learn <span>01</span></a>
+            <a href="#library" data-nav="library">Knowledge Library <span>02</span></a><a href="#community" data-nav="community" data-feature="community">Community <span>03</span></a>
+            <a href="#projects" data-nav="projects" data-feature="projects">Projects <span>04</span></a><a href="#simulator" data-nav="simulator" data-feature="simulator">Simulator <span>05</span></a>
+            <a href="sim-preview/" class="x-nav__bay">Shop Bay · game <span>▶</span></a>
+            <a href="#profile" data-nav="profile">Your garage <span>XP</span></a>
+            <a href="#profile" data-nav="profile" data-auth hidden>Profile <span>Me</span></a>
+          </nav>
+          <div class="x-drawer__foot">
+            <button class="x-btn x-btn--primary x-btn--block" type="button" data-signin data-guest aria-label="Sign in">Sign in</button>
+            <button class="x-btn x-btn--outline x-btn--block" type="button" data-signout data-auth hidden aria-label="Sign out">Sign out</button>
+            <p class="x-mono" style="color:var(--steel)">© 2026 GIDIPEA · Free forever</p>
+          </div>
+        </div>
+      </div>
+
+      <main id="main" tabindex="-1">
+        <section class="x-view" data-view="home" aria-label="Home">
+          <div class="x-hero x-dark x-blueprint">
+            <div class="x-wrap x-hero__in">
+              <div class="x-hero__copy">
+                <p class="x-label">GDP-000 · <span data-feature="community">Free learning community</span><span data-feature-off="community">Free learning platform</span></p>
+                <h1>Knowledge, shared <em>hands-on.</em></h1>
+                <p class="x-lead" data-feature="community">GIDIPEA is a free learning community where mechanics, builders and the curious learn real skills, from the first wrench to CAN bus and EVs, and teach each other along the way.</p>
+                <p class="x-lead" data-feature-off="community">GIDIPEA is a free auto-repair academy where mechanics, builders and the curious learn real skills, from the first wrench to car computer networks (CAN bus) and EVs. Learn a system, pass the check, then prove it on a broken car in the Shop Bay.</p>
+                <div class="x-ctas">
+                  <a class="x-btn x-btn--primary" href="#community" data-feature="community">Explore the Community</a>
+                  <a class="x-btn x-btn--outline" href="#learn" data-feature="community">Start Learning</a>
+                  <a class="x-btn x-btn--primary" href="#learn" data-feature-off="community" id="hero-go">Start Learning</a>
+                  <a class="x-btn x-btn--outline" href="sim-preview/" data-feature-off="community">Play the Shop Bay</a>
+                </div>
+                <div class="x-specs">
+                  <div><b>5</b><span>Learning tracks</span></div>
+                  <div data-feature="simulator"><b>1,000+</b><span>Diagnostic scenarios</span></div>
+                  <div><b>$0</b><span>Always free</span></div>
+                  <div><b>3</b><span>Shop Bay levels</span></div>
+                </div>
+                <ol class="x-loop" aria-label="How Gidipea works">
+                  <li><b>Learn it</b>Watch, read or flip the slides.</li>
+                  <li><b>Check it</b>Pass the 5-question quiz.</li>
+                  <li><b>Prove it</b>Fix a broken car in the Shop Bay.</li>
+                  <li><b>Rank up</b>Earn XP, keep a streak, clear daily work orders.</li>
+                </ol>
+              </div>
+              <div class="x-hero__mark">
+                <img src="gidipea-script-logo.png" alt="GIDIPEA" />
+              </div>
+            </div>
+          </div>
+
+          <div class="x-sec" style="padding-block:clamp(32px,5vw,56px)">
+            <div class="x-wrap">
+              <div class="x-prog" id="home-prog" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- shop floor hub -->
+          <div class="x-sec" id="hub">
+            <div class="x-wrap">
+              <div class="x-sec__head x-reveal">
+                <div><p class="x-label" data-seclbl="The shop floor">The shop floor</p><h2>Your goal tonight.</h2></div>
+                <a class="x-btn x-btn--outline" href="#profile">Your garage</a>
+              </div>
+              <div class="x-hub">
+                <div class="x-card x-hub__wide" id="hub-daily" aria-live="polite"></div>
+                <div class="x-card" id="hub-quest"></div>
+                <div class="x-card x-bay">
+                  <div class="x-bay__in"><img src="torque-avatar-320.png" alt="Torque, the shop cat mechanic" width="96" height="96" loading="lazy" /><div style="display:grid;gap:6px"><p class="x-label">Shop Bay · the game</p><h3>Cars are lining up.</h3><p class="x-muted">Read the repair order, scan for codes, probe with a real-feeling multimeter and fix it once. Wrong guess? That's a comeback.</p></div></div>
+                  <p class="x-meta" id="hub-bay-stats"></p>
+                  <div class="x-ctas"><a class="x-btn x-btn--primary" href="sim-preview/">Take the next customer</a></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- A -->
+          <div class="x-sec">
+            <div class="x-wrap">
+              <div class="x-sec__head x-reveal">
+                <div><p class="x-label" data-seclbl="Explore Knowledge">A · Explore Knowledge</p><h2><span data-feature="toolsTrack">Six categories</span><span data-feature-off="toolsTrack">Five tracks</span>, from the first wrench up.</h2></div>
+                <a class="x-btn x-btn--outline" href="#library">Open the library</a>
+              </div>
+              <div class="x-grid">
+                <a class="x-card x-reveal" href="#learn" data-track>
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 5 5L11 19a2.1 2.1 0 0 1-3-3l8.5-8.5a4 4 0 0 0-2-2z"/><path d="M14.5 5.5 17 3l1 3 3 1-2.5 2.5"/></svg></span><span class="x-id">GDP-FND</span></div>
+                  <h3>Foundations</h3><p class="x-muted">Shop safety, measurement, how engines work, fluids and maintenance.</p>
+                  <div class="x-card__foot"><span class="x-mono" data-feature="catalogCounts">18 lessons</span><span class="x-mono" data-feature-off="catalogCounts">4 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn" data-track>
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13.5h6L10 22l8-11.5h-6z"/></svg></span><span class="x-id">GDP-ELEC</span></div>
+                  <h3>Electrical</h3><p class="x-muted">Ohm's law, wiring diagrams, batteries, starting and ignition.</p>
+                  <div class="x-card__foot"><span class="x-mono" data-feature="catalogCounts">24 lessons</span><span class="x-mono" data-feature-off="catalogCounts">5 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn" data-track>
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/></svg></span><span class="x-id">GDP-DRV</span></div>
+                  <h3>Drivetrain &amp; Chassis</h3><p class="x-muted">Transmissions, brakes, suspension and steering.</p>
+                  <div class="x-card__foot"><span class="x-mono" data-feature="catalogCounts">15 lessons</span><span class="x-mono" data-feature-off="catalogCounts">3 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn" data-track>
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="1.5"/><path d="M5 13h3l1.5-4 2.5 7 2-5h5M8 21h8"/></svg></span><span class="x-id">GDP-DIAG</span></div>
+                  <h3>Diagnostics</h3><p class="x-muted">OBD-II and scan tools, sensors, oscilloscopes and CAN networks.</p>
+                  <div class="x-card__foot"><span class="x-mono" data-feature="catalogCounts">21 lessons</span><span class="x-mono" data-feature-off="catalogCounts">4 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn" data-track>
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="1.5"/><path d="M19.5 10.5h2v3h-2M11.5 9l-2.5 3.5h3l-2 3"/></svg></span><span class="x-id">GDP-EVH</span></div>
+                  <h3>Electric &amp; Hybrid</h3><p class="x-muted">High-voltage safety, battery packs and BMS, motors, inverters, charging.</p>
+                  <div class="x-card__foot"><span class="x-mono" data-feature="catalogCounts">16 lessons</span><span class="x-mono" data-feature-off="catalogCounts">4 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn" data-feature="toolsTrack">
+                  <div class="x-card__top"><span class="x-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="12" rx="1.5"/><path d="M8.5 8V5.5h7V8M2.5 13h19M10.5 12v2.5h3V12"/></svg></span><span class="x-id">GDP-TOOL</span></div>
+                  <h3>Tools &amp; Shop Skills</h3><p class="x-muted">Torque, fasteners, thread repair, welding basics and a safe bench.</p>
+                  <div class="x-card__foot"><span class="x-mono">12 lessons</span><span class="x-arrow">→</span></div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- B -->
+          <div class="x-sec" data-feature="sampleLibrary">
+            <div class="x-wrap">
+              <div class="x-sec__head x-reveal">
+                <div><p class="x-label" data-seclbl="Featured Learning">B · Featured Learning</p><h2>Three lessons worth an evening.</h2></div>
+                <a class="x-btn x-btn--outline" href="#learn">See all tracks</a>
+              </div>
+              <div class="x-grid">
+                <a class="x-card x-reveal" href="#learn">
+                  <div class="x-card__top"><span class="x-feat__no">01</span><span class="x-id">GDP-ELEC-014</span></div>
+                  <h3>Reading a wiring diagram in 20 minutes</h3>
+                  <p class="x-muted">Symbols, circuit IDs and the grounds most people miss, traced on a real starter circuit.</p>
+                  <div class="x-card__foot"><span class="x-diff" data-l="Beginner">Beginner</span><span class="x-mono">20 min</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn">
+                  <div class="x-card__top"><span class="x-feat__no">02</span><span class="x-id">GDP-DIAG-031</span></div>
+                  <h3>How to smoke test an EVAP system</h3>
+                  <p class="x-muted">Seal the system, introduce smoke at low pressure and find the leak a code can only hint at.</p>
+                  <div class="x-card__foot"><span class="x-diff" data-l="Intermediate">Intermediate</span><span class="x-mono">25 min</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#learn">
+                  <div class="x-card__top"><span class="x-feat__no">03</span><span class="x-id">GDP-DIAG-047</span></div>
+                  <h3>CAN bus basics: what U-codes really mean</h3>
+                  <p class="x-muted">How modules talk, why a lost-comm code rarely means a dead module, and what to measure first.</p>
+                  <div class="x-card__foot"><span class="x-diff" data-l="Advanced">Advanced</span><span class="x-mono">35 min</span></div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <!-- C -->
+          <div class="x-sec" data-feature="community">
+            <div class="x-wrap">
+              <div class="x-sec__head x-reveal">
+                <div><p class="x-label" data-seclbl="Community Activity">C · Community Activity</p><h2>What members are working through right now.</h2></div>
+                <a class="x-btn x-btn--outline" href="#community">Go to Community</a>
+              </div>
+              <div class="x-feed">
+                <a class="x-thread x-reveal" href="#community">
+                  <span class="x-kind" data-k="Question">Question</span>
+                  <div style="display:grid;gap:8px"><h3>P0300 random misfire only when warm. Where would you start?</h3>
+                    <div class="x-meta"><span class="x-member"><span class="x-av">MR</span>Maria R.</span><span>12 min ago</span><span>Diagnostics</span></div></div>
+                  <span class="x-replies">8 replies</span>
+                </a>
+                <a class="x-thread x-reveal" href="#community">
+                  <span class="x-kind" data-k="Answer">Answer</span>
+                  <div style="display:grid;gap:8px"><h3>Re: Voltage drop on the starter ground. Test under crank, not at rest.</h3>
+                    <div class="x-meta"><span class="x-member"><span class="x-av">TK</span>Tomás K.</span><span>40 min ago</span><span>Electrical</span></div></div>
+                  <span class="x-replies">14 replies</span>
+                </a>
+                <a class="x-thread x-reveal" href="#community">
+                  <span class="x-kind" data-k="Tip">Tip</span>
+                  <div style="display:grid;gap:8px"><h3>A back-probe pin and a paperclip are not the same thing. Here's why.</h3>
+                    <div class="x-meta"><span class="x-member"><span class="x-av">AO</span>Ade O.</span><span>2 h ago</span><span>Tools &amp; Shop Skills</span></div></div>
+                  <span class="x-replies">21 replies</span>
+                </a>
+                <a class="x-thread x-reveal" href="#community">
+                  <span class="x-kind" data-k="Project">Project</span>
+                  <div style="display:grid;gap:8px"><h3>Build log, week 6: the Beetle's 96 V pack is in and balanced.</h3>
+                    <div class="x-meta"><span class="x-member"><span class="x-av">JL</span>Jess L.</span><span>5 h ago</span><span>Electric &amp; Hybrid</span></div></div>
+                  <span class="x-replies">33 replies</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- D -->
+          <div class="x-sec" data-feature="projects">
+            <div class="x-wrap">
+              <div class="x-sec__head x-reveal">
+                <div><p class="x-label" data-seclbl="Project Showcase">D · Project Showcase</p><h2>Built in garages, documented for everyone.</h2></div>
+                <a class="x-btn x-btn--outline" href="#projects">All projects</a>
+              </div>
+              <div class="x-grid">
+                <a class="x-card x-reveal" href="#projects">
+                  <div class="x-art"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F2226"/><stop offset="1" stop-color="#2A2E33"/></linearGradient></defs>
+                    <rect width="400" height="190" fill="url(#g1)"/>
+                    <g fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M20 60 C120 60 140 95 220 95 S330 70 380 70" stroke="#E85920"/><path d="M20 90 C120 90 150 110 220 110 S330 105 380 105" stroke="#C9CDD2"/><path d="M20 120 C110 120 150 125 220 125 S320 140 380 140" stroke="#6B6F76"/><path d="M20 150 C120 150 160 140 220 140 S320 165 380 165" stroke="#FF7A45" stroke-dasharray="6 6"/></g>
+                    <rect x="200" y="82" width="40" height="70" rx="4" fill="#16181B" stroke="#C9CDD2"/>
+                    <text x="16" y="28" fill="#C9CDD2" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">HARNESS · 42 CIRCUITS</text></svg></div>
+                  <div class="x-card__top"><span class="x-id">GDP-PRJ-108</span><span class="x-diff" data-l="Advanced">Advanced</span></div>
+                  <h3>LS swap wiring harness rebuild</h3>
+                  <p class="x-muted">A stock harness stripped to 42 circuits, re-pinned and loomed for a standalone ECU.</p>
+                  <div class="x-card__foot"><span class="x-member"><span class="x-av">DW</span>Dre W.</span><span class="x-mono">27 replies</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#projects">
+                  <div class="x-art"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs><radialGradient id="g2" cx=".7" cy=".3" r=".9"><stop offset="0" stop-color="#3A3F45"/><stop offset="1" stop-color="#16181B"/></radialGradient></defs>
+                    <rect width="400" height="190" fill="url(#g2)"/>
+                    <path d="M80 140 C80 80 130 50 200 50 S320 80 320 140 Z" fill="none" stroke="#C9CDD2" stroke-width="2"/>
+                    <path d="M70 140h260" stroke="#C9CDD2" stroke-width="2"/>
+                    <circle cx="130" cy="142" r="20" fill="#16181B" stroke="#C9CDD2" stroke-width="2"/><circle cx="270" cy="142" r="20" fill="#16181B" stroke="#C9CDD2" stroke-width="2"/>
+                    <path d="M205 72 190 100h16l-10 26 26-36h-16l10-18z" fill="#E85920"/>
+                    <text x="16" y="28" fill="#C9CDD2" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">'72 TYPE 1 · 96 V</text></svg></div>
+                  <div class="x-card__top"><span class="x-id">GDP-PRJ-091</span><span class="x-diff" data-l="Expert">Expert</span></div>
+                  <h3>DIY EV conversion on a '72 Beetle</h3>
+                  <p class="x-muted">Flat-four out, AC motor and a 96 V pack in, with the BMS and HV interlock documented.</p>
+                  <div class="x-card__foot"><span class="x-member"><span class="x-av">JL</span>Jess L.</span><span class="x-mono">33 replies</span></div>
+                </a>
+                <a class="x-card x-reveal" href="#projects">
+                  <div class="x-art"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs><linearGradient id="g3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#16181B"/><stop offset="1" stop-color="#262A2F"/></linearGradient></defs>
+                    <rect width="400" height="190" fill="url(#g3)"/>
+                    <rect x="150" y="100" width="100" height="60" rx="4" fill="none" stroke="#C9CDD2" stroke-width="2"/>
+                    <path d="M250 120h60v-30" fill="none" stroke="#E85920" stroke-width="2.5"/>
+                    <g fill="#C9CDD2" opacity=".35"><circle cx="310" cy="70" r="12"/><circle cx="296" cy="50" r="9"/><circle cx="322" cy="40" r="14"/><circle cx="305" cy="22" r="8"/></g>
+                    <circle cx="200" cy="130" r="10" fill="none" stroke="#FF7A45" stroke-width="2"/>
+                    <text x="16" y="28" fill="#C9CDD2" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">0.5 PSI · MINERAL OIL</text></svg></div>
+                  <div class="x-card__top"><span class="x-id">GDP-PRJ-077</span><span class="x-diff" data-l="Intermediate">Intermediate</span></div>
+                  <h3>Shop-built smoke machine</h3>
+                  <p class="x-muted">A paint can, a glow plug and a regulator: a leak finder for under $40 in parts.</p>
+                  <div class="x-card__foot"><span class="x-member"><span class="x-av">AO</span>Ade O.</span><span class="x-mono">19 replies</span></div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- E -->
+          <div class="x-sec x-dark x-blueprint x-join">
+            <div class="x-wrap x-join__in">
+              <div style="display:grid;gap:16px">
+                <p class="x-label" data-seclbl="Join">E · Join</p>
+                <h2 data-feature="community">Everyone has something to teach.</h2>
+                <h2 data-feature-off="community">Start at zero. Finish every track.</h2>
+                <p class="x-lead" style="max-width:520px" data-feature="community">Ask your first question, share the fix you found, or post the build. Membership is free.</p>
+                <p class="x-lead" style="max-width:520px" data-feature-off="community">Sign in with Google to keep your own progress through every lesson. Membership is free.</p>
+              </div>
+              <button class="x-btn x-btn--primary" type="button" data-signin data-guest aria-label="Join free">Join free</button>
+              <a class="x-btn x-btn--primary" href="#learn" data-auth hidden>Continue learning</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="x-view x-dark x-blueprint x-ph" data-view="learn" aria-labelledby="h-learn">
+          <div class="x-wrap"><p class="x-label">01 · Learn</p><h1 id="h-learn">Five tracks, one recommended path.</h1>
+            <p class="x-lead">A schematic roadmap from Foundations to Electric &amp; Hybrid, with progress on every module. <span id="road-sum"></span></p>
+            <div class="x-road-empty" id="road-empty" hidden><p>Everyone starts here. Finish the slides or quiz of <b>GDP-FND-101 Shop Safety</b> to complete your first module.</p><button class="x-btn x-btn--primary" type="button" data-start-lesson aria-label="Start your first lesson, GDP-FND-101 Shop Safety">Start your first lesson</button></div>
+            <div class="x-road-next" id="road-next" hidden></div>
+            <ul class="x-legend" aria-label="Legend"><li data-s="c">Complete</li><li data-s="a">Available</li><li data-s="l">Locked</li><li class="x-legend__path">Recommended path</li><li data-s="c">✓ Quest = studied · passed · proved in Shop Bay</li></ul>
+            <div class="x-road" id="road"></div></div>
+        </section>
+        <section class="x-view x-ph" data-view="lesson" aria-labelledby="h-lesson-t">
+          <div class="x-wrap">
+            <nav class="x-label x-crumb" aria-label="Breadcrumb"><a href="#learn">Learn</a> / <span id="lesson-crumb">GDP-ELEC-105</span> / <span id="h-lesson">Ignition Systems</span></nav>
+            <p class="x-label" id="ls-track">Electrical</p>
+            <h1 id="h-lesson-t" class="x-ls-h">Ignition Systems</h1>
+            <div class="x-meta" id="ls-meta"></div>
+            <p class="x-lead x-ls-sum" id="ls-sum"></p>
+            <div class="x-lsq" id="ls-quest" hidden></div>
+            <div class="x-ls-tools" id="ls-tools">
+              <div class="x-seg" role="tablist" aria-label="Lesson view"><button type="button" role="tab" id="tab-watch" data-mode="watch" aria-controls="ls-watch" aria-selected="false" tabindex="-1" aria-label="Watch the video">Watch</button><button type="button" role="tab" id="tab-read" data-mode="read" aria-controls="ls-read" aria-selected="true" tabindex="0" aria-label="Read the lesson">Reading</button><button type="button" role="tab" id="tab-slides" data-mode="slides" aria-controls="ls-slides" aria-selected="false" tabindex="-1" aria-label="View as slides">Slides</button><button type="button" role="tab" id="tab-quiz" data-mode="quiz" aria-controls="ls-quiz-p" aria-selected="false" tabindex="-1">Take the quiz</button></div>
+              <div class="x-ls-audio" id="ls-audio" hidden>
+                <button class="x-btn x-btn--primary" type="button" id="ls-listen" aria-label="Listen to the current slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Listen</span></button>
+                <div class="x-seg" role="group" aria-label="Reading speed"><button type="button" data-rate="0.75" aria-pressed="false" aria-label="Speed 0.75 times">0.75×</button><button type="button" data-rate="1" aria-pressed="true" aria-label="Speed 1 times">1×</button><button type="button" data-rate="1.5" aria-pressed="false" aria-label="Speed 1.5 times">1.5×</button></div>
+              </div>
+            </div>
+            <div class="x-ls-prog" id="ls-prog"><div class="x-bar" id="ls-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><i style="width:0%"></i></div><span class="x-mono x-muted" id="ls-count"></span></div>
+            <p class="x-muted x-ls-note" id="ls-tts-note" hidden>Listen isn't supported in this browser.</p>
+
+            <p class="x-done" id="ls-done" hidden></p>
+            <img id="torque-src" src="torque-avatar-320.png" alt="Torque, the Gidipea mechanic mascot" width="96" height="96" hidden />
+            <div class="x-w" id="ls-watch" role="tabpanel" aria-labelledby="tab-watch" tabindex="0" hidden></div>
+            <div class="x-lr" id="ls-read" role="tabpanel" aria-labelledby="tab-read" tabindex="0"></div>
+            <div class="x-sl" id="ls-slides" role="tabpanel" aria-labelledby="tab-slides" tabindex="0" hidden>
+              <div class="x-sl__stage x-dark x-blueprint" id="ls-stage" tabindex="0" role="region" aria-roledescription="slide" aria-live="polite"></div>
+              <div class="x-ls-pager"><button class="x-btn x-btn--outline" type="button" id="ls-prev" aria-label="Previous slide">← Prev</button><span class="x-mono x-muted" id="ls-sc" aria-live="polite">1 / 1</span><button class="x-btn x-btn--outline" type="button" id="ls-next" aria-label="Next slide">Next →</button></div>
+            </div>
+            <div class="x-qz" id="ls-quiz-p" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0" hidden><div class="x-card"><div class="x-quiz" id="ls-quiz"></div></div></div>
+            <div class="x-card x-ls-none" id="ls-none" hidden>
+              <p class="x-label">Not found</p>
+              <h3>This lesson isn't available.</h3>
+              <p class="x-muted">Pick a module on the roadmap to keep going.</p>
+              <a class="x-btn x-btn--outline" href="#learn" aria-label="Back to Learn">Back to Learn</a>
+            </div>
+          </div>
+        </section>
+        <section class="x-view x-ph" data-view="library" aria-labelledby="h-library">
+          <div class="x-wrap"><p class="x-label">02 · Knowledge Library</p><h1 id="h-library"><span data-feature="sampleLibrary">Guides, reference sheets and videos.</span><span data-feature-off="sampleLibrary">Every lesson, searchable.</span></h1>
+            <p class="x-lead"><span data-feature="sampleLibrary">Search and filter every resource by category and difficulty.</span><span data-feature-off="sampleLibrary">Search and filter all 20 lessons by track and difficulty.</span></p>
+            <div class="x-lib-bar" role="search">
+              <div class="x-field"><label for="lib-q">Search</label><input class="x-input" id="lib-q" type="search" placeholder="Title, system or ID (GDP-…)" autocomplete="off" /></div>
+              <div class="x-field"><label for="lib-c">Category</label><select class="x-input" id="lib-c"><option value="">All categories</option></select></div>
+              <div class="x-field"><label for="lib-d">Difficulty</label><select class="x-input" id="lib-d"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+            </div>
+            <p class="x-mono x-muted" id="lib-count" aria-live="polite"></p>
+            <div class="x-grid" id="lib-grid"></div>
+            <div class="x-lib-empty" id="lib-empty" hidden><h3>No resources match.</h3><p class="x-muted">Try another word or widen the filters.</p><button class="x-btn x-btn--outline" type="button" id="lib-reset" aria-label="Clear filters">Clear filters</button></div></div>
+        </section>
+        <section class="x-view x-ph" data-view="community" data-feature="community" aria-labelledby="h-community">
+          <div class="x-wrap"><p class="x-label">03 · Community</p><h1 id="h-community">Ask, answer, teach.</h1>
+            <p class="x-lead">Questions, shared knowledge and projects from members at every level.</p></div>
+        </section>
+        <section class="x-view x-ph" data-view="projects" data-feature="projects" aria-labelledby="h-projects">
+          <div class="x-wrap"><p class="x-label">04 · Projects</p><h1 id="h-projects">Builds from the shop floor.</h1>
+            <p class="x-lead">Swaps, conversions and shop-made tools, documented by the members who built them.</p></div>
+        </section>
+        <section class="x-view x-dark x-blueprint x-ph" data-view="simulator" data-feature="simulator" aria-labelledby="h-simulator">
+          <div class="x-wrap"><p class="x-label">05 · Simulator</p><h1 id="h-simulator">1,000+ diagnostic scenarios.</h1>
+            <p class="x-lead">Practice smoke testing, electrical, CAN bus and EV faults without touching a car.</p></div>
+        </section>
+        <section class="x-view x-ph" data-view="profile" aria-labelledby="h-profile">
+          <div class="x-wrap"><p class="x-label">Member · My Progress</p><h1 id="h-profile">Your garage</h1>
+            <p class="x-lead"><span data-feature="community">Your track progress, contributions and milestones.</span><span data-feature-off="community">Your progress through every track.</span></p>
+            <div class="x-prog" id="profile-prog"></div></div>
+        </section>
+      </main>
+
+      <footer class="x-foot">
+        <div class="x-wrap x-foot__in">
+          <a class="x-brand" href="#home" aria-label="GIDIPEA home"><img src="gidipea-script-logo.png" alt="GIDIPEA" /></a>
+          <nav aria-label="Footer">
+            <a href="#learn">Learn</a><a href="#library">Library</a><a href="#community" data-feature="community">Community</a><a href="#projects" data-feature="projects">Projects</a><a href="#simulator" data-feature="simulator">Simulator</a><a href="sim-preview/">Shop Bay</a><a href="#profile">Your garage</a>
+          </nav>
+          <p class="x-mono">© 2026 GIDIPEA</p>
+        </div>
+      </footer>
+
+      <div class="x-overlay" id="search" role="dialog" aria-modal="true" aria-label="Search the library">
+        <div class="x-search">
+          <div class="x-search__bar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="search-q" type="search" placeholder="Search guides, sheets, videos…" aria-label="Search" autocomplete="off" />
+            <button class="x-btn x-btn--ghost" type="button" data-close-search aria-label="Close search">Esc</button>
+          </div>
+          <div class="x-results" id="search-res" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <dialog class="x-modal" id="signin" role="dialog" aria-modal="true" aria-labelledby="signin-h">
+        <form class="x-modal__in" method="dialog" id="signin-form">
+          <button class="x-icon-btn x-modal__x" type="button" data-close-dlg aria-label="Close sign-in">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <span class="x-tile"><img src="gidipea-script-logo.png" alt="GIDIPEA" /></span>
+          <div style="display:grid;gap:6px"><h2 id="signin-h" style="font-size:26px">Sign in to GIDIPEA</h2><p class="x-muted">Free for everyone. Track your progress<span data-feature="community"> and join the conversation</span>.</p></div>
+          <button class="x-btn x-btn--primary x-btn--block" type="button" id="g-signin" aria-label="Continue with Google">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 0 1 0-3.9V7H2.7a10 10 0 0 0 0 9.3z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.6l3-3A10 10 0 0 0 2.7 7l3.5 2.7C7 7.7 9.3 5.9 12 5.9"/></svg>
+            Continue with Google
+          </button>
+          <p class="x-muted x-gnote" id="g-note" hidden></p>
+          <div class="x-field" data-feature="emailAuth"><label for="si-email">Email</label><input class="x-input" id="si-email" type="email" autocomplete="email" required /></div>
+          <div class="x-field" data-feature="emailAuth"><label for="si-pass">Password</label><input class="x-input" id="si-pass" type="password" autocomplete="current-password" required /></div>
+          <button class="x-btn x-btn--primary x-btn--block" type="submit" aria-label="Sign in with email" data-feature="emailAuth">Sign in</button>
+          <p class="x-muted" style="font-size:15px;text-align:center">New here? <button class="x-btn x-btn--ghost" type="button" data-create style="color:var(--ink);text-decoration:underline;padding:0 6px" aria-label="Create account with Google">Create account</button></p>
+        </form>
+      </dialog>
+
+      <dialog class="x-modal" id="dlg" role="dialog" aria-modal="true" aria-label="Details"><div class="x-modal__in" id="dlg-in"></div></dialog>
+    </div>
+    <script src="gdp-player.js"></script>
+    <script src="hark.js"></script>
+    <script src="chart.js"></script>
+    <script src="gidipea-lessons.js"></script>
+    <script src="gidipea-videos.js"></script>
+    <script>
+      /* GIDIPEA app core. Later phases add view logic through G.hooks[view]. */
+      var G = (function () {
+        var $ = function (s, r) { return (r || document).querySelector(s); };
+        var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+        var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+        var VIEWS = ["home", "learn", "lesson", "library", "community", "projects", "simulator", "profile"];
+        var G = { $: $, $$: $$, esc: esc, hooks: {}, user: false, view: "home" };
+
+        var F = window.GDP_FEATURES || {};
+        /* sample resources (no content behind them yet): only listed when GDP_FEATURES.sampleLibrary is on */
+        G.libSample = [
+          { id: "GDP-ELEC-014", t: "Reading a wiring diagram in 20 minutes", type: "Guide", c: "Electrical", d: "Beginner", m: 20 },
+          { id: "GDP-DIAG-031", t: "How to smoke test an EVAP system", type: "Video", c: "Diagnostics", d: "Intermediate", m: 25 },
+          { id: "GDP-DIAG-047", t: "CAN bus basics: what U-codes really mean", type: "Guide", c: "Diagnostics", d: "Advanced", m: 35 },
+          { id: "GDP-FND-002", t: "Torque specs and fastener grades", type: "Reference sheet", c: "Foundations", d: "Beginner", m: 8 },
+          { id: "GDP-ELEC-022", t: "Voltage drop testing, step by step", type: "Video", c: "Electrical", d: "Intermediate", m: 18 },
+          { id: "GDP-DRV-009", t: "Brake pad and rotor inspection", type: "Guide", c: "Drivetrain & Chassis", d: "Beginner", m: 15 },
+          { id: "GDP-DIAG-012", t: "OBD-II mode 6 explained", type: "Reference sheet", c: "Diagnostics", d: "Advanced", m: 12 },
+          { id: "GDP-EVH-003", t: "High-voltage PPE and lockout checklist", type: "Reference sheet", c: "Electric & Hybrid", d: "Intermediate", m: 6 },
+          { id: "GDP-EVH-018", t: "Inside a battery pack: cells, modules, BMS", type: "Video", c: "Electric & Hybrid", d: "Expert", m: 40 },
+          { id: "GDP-TOOL-005", t: "Choosing your first multimeter", type: "Guide", c: "Tools & Shop Skills", d: "Beginner", m: 10 },
+          { id: "GDP-DIAG-055", t: "Oscilloscope patterns for crank and cam sensors", type: "Reference sheet", c: "Diagnostics", d: "Expert", m: 14 },
+          { id: "GDP-DRV-021", t: "Wheel alignment angles, demystified", type: "Guide", c: "Drivetrain & Chassis", d: "Intermediate", m: 22 }
+        ];
+        /* the real lessons, in roadmap order */
+        var LS = window.GDP_LESSONS || {};
+        G.lib = Object.keys(LS).map(function (k) { var l = LS[k]; return { id: l.id || k, t: l.title, type: "Lesson", c: l.track, d: l.difficulty, m: l.minutes }; });
+        if (F.sampleLibrary) G.lib = G.libSample.concat(G.lib);
+
+        /* router: views behind an off feature flag send the visitor Home */
+        var GATED = { community: "community", projects: "projects", simulator: "simulator" };
+        function route() {
+          var v = location.hash.slice(1) || "home", dl = /^lesson\/([A-Z0-9-]+)$/.exec(v);
+          if (dl) { v = "lesson"; G.wantLesson = dl[1]; }
+          if (GATED[v] && !F[GATED[v]]) {
+            v = "home";
+            try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e) {}
+          }
+          if (VIEWS.indexOf(v) < 0) return;
+          G.view = v;
+          $$(".x-view").forEach(function (s) { s.classList.toggle("is-active", s.getAttribute("data-view") === v); });
+          $$("[data-nav]").forEach(function (a) { if (a.getAttribute("data-nav") === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+          document.title = (v === "home" ? "GIDIPEA · Knowledge, shared hands-on" : (function (h) { return h ? (h.innerText || h.textContent).trim() : ""; })($("[data-view=" + v + "] h1")) + " · GIDIPEA");
+          closeDrawer(); closeMenu();
+          window.scrollTo(0, 0);
+          if (G.hooks[v]) G.hooks[v]();
+          if (dl && G.openLessonQuiet) G.openLessonQuiet(dl[1]);
+        }
+        G.go = function (v) { if (location.hash === "#" + v) route(); else location.hash = v; };
+        window.addEventListener("hashchange", route);
+
+        /* auth */
+        G.setUser = function (on) {
+          G.user = on;
+          if (!on) G.uid = null;
+          if (G.progress) G.progress.use(G.uid || null);
+          $("#user").hidden = !on;
+          $$(".x-signin-d").forEach(function (b) { b.hidden = on; });
+          $$("[data-auth]").forEach(function (e) { e.hidden = !on; });
+          $$("[data-guest]").forEach(function (e) { e.hidden = on; });
+          /* 2026-12-05: guests keep a garage too (progress is on this device), so the profile view stays open */
+        };
+
+        /* dialogs */
+        var visible = function (el) { return el && document.contains(el) && el.offsetParent !== null; };
+        G.open = function (id) {
+          if (id === "signin" && G.user) { G.go("learn"); return; }
+          var t = document.activeElement, inDrawer = t && dr.contains(t);
+          closeDrawer();
+          var d = $("#" + id); if (!d || d.open) return;
+          d._trig = inDrawer ? db : (t && t !== document.body ? t : null);
+          d.showModal();
+          var f = id === "signin" ? $("#g-signin") : $(".x-modal__x", d);
+          if (f && !f.disabled) f.focus(); else { var any = $("button, a[href], input", d); if (any) any.focus(); }
+        };
+        G.dialog = function (html) { $("#dlg-in").innerHTML = '<button class="x-icon-btn x-modal__x" type="button" data-close-dlg aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html; G.open("dlg"); };
+        $$("dialog").forEach(function (d) {
+          d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+          d.addEventListener("close", function () { var t = d._trig; d._trig = null; if (visible(t)) t.focus(); });
+        });
+        /* email sign-in signs anyone in without checking: only wired when GDP_FEATURES.emailAuth is on */
+        $("#signin-form").addEventListener("submit", function (e) { e.preventDefault(); if (!F.emailAuth) return; $("#signin").close(); G.setUser(true); });
+
+        /* dropdown */
+        var ub = $("#user-btn"), um = $("#user-menu");
+        function closeMenu() { um.classList.remove("is-open"); ub.setAttribute("aria-expanded", "false"); }
+        ub.addEventListener("click", function (e) { e.stopPropagation(); var o = um.classList.toggle("is-open"); ub.setAttribute("aria-expanded", o); if (o) um.querySelector("a").focus(); });
+        document.addEventListener("click", function (e) { if (!um.contains(e.target)) closeMenu(); });
+
+        /* drawer */
+        var dr = $("#drawer"), db = $("#drawer-open");
+        function openDrawer() { dr.classList.add("is-open"); dr.setAttribute("aria-hidden", "false"); db.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; $("[data-close-drawer].x-icon-btn", dr).focus(); }
+        function closeDrawer() { if (!dr.classList.contains("is-open")) return; dr.classList.remove("is-open"); dr.setAttribute("aria-hidden", "true"); db.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; db.focus(); }
+        db.addEventListener("click", openDrawer);
+
+        /* search overlay */
+        var so = $("#search"), sq = $("#search-q"), sr = $("#search-res");
+        if (!F.sampleLibrary) sq.placeholder = "Search lessons by title, track or ID…";
+        function renderSearch() {
+          var q = sq.value.trim().toLowerCase();
+          var hits = G.lib.filter(function (r) { return !q || (r.t + " " + r.c + " " + r.type + " " + r.id + " " + r.d).toLowerCase().indexOf(q) > -1; });
+          sr.innerHTML = hits.length ? hits.map(function (r) {
+            return '<a class="x-res" href="#library" data-res="' + esc(r.id) + '"><b>' + esc(r.t) + '</b><span class="x-id">' + esc(r.id) + '</span>' +
+              '<span class="x-meta"><span>' + esc(r.type) + '</span><span>' + esc(r.c) + '</span><span>' + r.m + ' min</span></span><span class="x-diff" data-l="' + r.d + '">' + r.d + '</span></a>';
+          }).join("") : '<p class="x-muted" style="padding:16px">No resources match “' + esc(sq.value) + '”. Try a system, like “brakes” or “CAN”.</p>';
+        }
+        var sTrig = null;
+        G.openSearch = function () { var t = document.activeElement; sTrig = t && dr.contains(t) ? db : t; closeDrawer(); so.classList.add("is-open"); document.body.style.overflow = "hidden"; renderSearch(); sq.focus(); };
+        function closeSearch() {
+          if (!so.classList.contains("is-open")) return;
+          so.classList.remove("is-open"); document.body.style.overflow = "";
+          var t = sTrig; sTrig = null; if (visible(t)) t.focus();
+        }
+        so.addEventListener("keydown", function (e) {
+          if (e.key !== "Tab") return;
+          var f = $$("input, button, a[href]", so).filter(visible); if (!f.length) return;
+          if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        });
+        $("#skip").addEventListener("click", function (e) { e.preventDefault(); var m = $("#main"); m.focus({ preventScroll: true }); m.scrollIntoView(); });
+        sq.addEventListener("input", renderSearch);
+        $("#search-open").addEventListener("click", G.openSearch);
+        so.addEventListener("click", function (e) { if (e.target === so) closeSearch(); });
+
+        /* shared clicks + keys */
+        document.addEventListener("click", function (e) {
+          var t = e.target.closest("[data-signin],[data-create],[data-signout],[data-close-dlg],[data-close-drawer],[data-close-search],[data-res]");
+          if (!t) return;
+          if ((t.hasAttribute("data-signin") || t.hasAttribute("data-create")) && G.user) { e.preventDefault(); var dl = $("#signin"); if (dl && dl.open) dl.close(); G.go("learn"); }
+          else if (t.hasAttribute("data-signin")) G.open("signin");
+          else if (t.hasAttribute("data-create")) { var g = $("#g-signin"); if (g) { g.focus(); g.click(); } }
+          else if (t.hasAttribute("data-signout")) { closeMenu(); G.setUser(false); }
+          else if (t.hasAttribute("data-close-dlg")) t.closest("dialog").close();
+          else if (t.hasAttribute("data-close-drawer")) closeDrawer();
+          else if (t.hasAttribute("data-close-search")) closeSearch();
+          else if (t.hasAttribute("data-res")) { e.preventDefault(); closeSearch(); if (G.openRes) G.openRes(t.getAttribute("data-res")); }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") { closeSearch(); closeDrawer(); closeMenu(); }
+          if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !$("dialog[open]")) { e.preventDefault(); G.openSearch(); }
+        });
+
+        /* fade-up on entry */
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("is-in"); io.unobserve(x.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+          G.reveal = function (root) { $$(".x-reveal:not(.is-in)", root).forEach(function (el) { io.observe(el); }); };
+        } else G.reveal = function (root) { $$(".x-reveal", root).forEach(function (el) { el.classList.add("is-in"); }); };
+
+        G.start = function () { G.reveal(); G.setUser(false); route(); };
+        return G;
+      })();
+      G.start();
+    </script>
+    <script>
+      /* Progress: per-user store in localStorage ("gdp-progress-<uid>", or "-guest" signed out). Starts empty; only finished slides, videos and quizzes change it. */
+      (function () {
+        var $ = G.$, esc = G.esc, PRE = "gdp-progress-", key = null, data = null, subs = [];
+        var TRACKS = [
+          { k: "FND", n: "Foundations", m: ["Shop Safety", "Tools & Measurement", "How Engines Work", "Fluids & Maintenance"] },
+          { k: "ELEC", n: "Electrical", m: ["DC Basics & Ohm's Law", "Reading Wiring Diagrams", "Batteries & Charging", "Starting Systems", "Ignition Systems"] },
+          { k: "DRV", n: "Drivetrain & Chassis", m: ["Transmissions", "Brakes", "Suspension & Steering"] },
+          { k: "DIAG", n: "Diagnostics", m: ["OBD-II & Scan Tools", "Sensors & Actuators", "Oscilloscope Basics", "CAN Bus Networks"] },
+          { k: "EVH", n: "Electric & Hybrid", m: ["High-Voltage Safety", "Battery Packs & BMS", "Motors & Inverters", "Charging Systems"] }
+        ], path = [];
+        TRACKS.forEach(function (t) { t.m.forEach(function (n, i) { path.push({ id: "GDP-" + t.k + "-" + (101 + i), n: n, t: t, i: path.length }); }); });
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var dayStr = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+        function blank() { return { v: 1, lessons: {}, days: [] }; }
+        function load(k) {
+          try {
+            var raw = window.localStorage.getItem(k);
+            if (raw) { var d = JSON.parse(raw); if (d && typeof d === "object" && d.lessons && typeof d.lessons === "object") { if (!Array.isArray(d.days)) d.days = []; return d; } }
+          } catch (e) {}
+          return blank();
+        }
+        function save() { try { window.localStorage.setItem(key, JSON.stringify(data)); } catch (e) {} }
+        function emit() { subs.forEach(function (f) { try { f(); } catch (e) {} }); }
+        var P = G.progress = {
+          tracks: TRACKS, path: path,
+          use: function (uid) { var k = PRE + (uid ? uid : "guest"); if (k !== key || !data) { key = k; data = load(k); } try { localStorage.setItem("gdp-progress-key", k); } catch (e) {} emit(); },
+          get: function (id) { return (data && data.lessons[id]) || null; },
+          isDone: function (id) { var l = P.get(id); return !!(l && (l.slides || l.video || l.quiz)); },
+          mark: function (id, part, extra) {
+            if (!id || !data) return;
+            var l = data.lessons[id] || (data.lessons[id] = {});
+            var first = !l[part];
+            l[part] = true; l.t = Date.now();
+            if (extra) for (var x in extra) l[x] = extra[x];
+            data.last = id;
+            var t = dayStr(new Date()); if (data.days.indexOf(t) < 0) data.days.push(t);
+            if (data.days.length > 400) data.days = data.days.slice(-400);
+            save();
+            if (window.GDPPlayer && (part === "slides" || part === "video") && first) GDPPlayer.log({ k: "study", id: id, part: part });
+            emit();
+          },
+          quiz: function (id, right, total) { var l = P.get(id) || {}; P.mark(id, "quiz", { best: Math.max(l.best || 0, right), total: total }); if (window.GDPPlayer) { GDPPlayer.log({ k: "quiz", id: id, s: right, n: total }); emit(); } },
+          xp: function () { var s = 0; if (!data) return 0; for (var id in data.lessons) { var l = data.lessons[id]; s += (l.slides ? 20 : 0) + (l.video ? 20 : 0) + (l.best || 0) * 10; } return s; },
+          streak: function () {
+            if (!data || !data.days.length) return 0;
+            var d = new Date(), n = 0;
+            if (data.days.indexOf(dayStr(d)) < 0) d.setDate(d.getDate() - 1);
+            while (data.days.indexOf(dayStr(d)) > -1) { n++; d.setDate(d.getDate() - 1); }
+            return n;
+          },
+          done: function () { return path.filter(function (p) { return P.isDone(p.id); }); },
+          next: function () { return path.filter(function (p) { return !P.isDone(p.id); })[0] || null; },
+          status: function (i) { return P.isDone(path[i].id) ? "c" : (i === 0 || P.isDone(path[i - 1].id)) ? "a" : "l"; },
+          on: function (f) { subs.push(f); }
+        };
+
+        var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+        var openBtn = function (p, label, cls) { return '<button class="x-btn ' + (cls || "x-btn--primary") + '" type="button" data-open-lesson="' + p.i + '" aria-label="' + esc(label + ", " + p.id + " " + p.n) + '">' + esc(label) + '</button>'; };
+        function parts(l) {
+          var a = [];
+          if (l.slides) a.push("Slides"); if (l.video) a.push("Video"); if (l.quiz) a.push("Quiz " + (l.best || 0) + "/" + (l.total || 0));
+          return a.join(" · ");
+        }
+        function homePanel() {
+          var box = $("#home-prog"); if (!box) return;
+          var d = P.done().length, pct = Math.round(d / path.length * 100), nx = P.next(), first = path[0];
+          var note = G.user ? "" : '<p class="x-muted" style="font-size:14px">Signed out: progress is saved on this device. Sign in with Google to keep your own.</p>';
+          var bar = '<div class="x-bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>';
+          if (!d) {
+            box.innerHTML = '<div class="x-prog__row"><div><p class="x-label">Your progress · 0%</p><h3>Start your first lesson</h3><p class="x-muted">Everyone starts at zero. Finish the slides or quiz in ' + first.id + ' ' + esc(first.n) + ' and your progress begins here.</p></div>' +
+              openBtn(first, "Open " + first.id, "x-btn--outline") + '</div>' + bar + note;
+          } else if (!nx) {
+            box.innerHTML = '<div class="x-prog__row"><div><p class="x-label">Your progress · 100%</p><h3>Every module complete. Well done.</h3><p class="x-meta"><span>' + P.xp() + ' XP</span><span>' + P.streak() + '-day streak</span></p></div><a class="x-btn x-btn--outline" href="#learn">Review the roadmap</a></div>' + bar + note;
+          } else {
+            box.innerHTML = '<div class="x-prog__row"><div><p class="x-label">Your progress · ' + pct + '%</p><h3>Next up: ' + esc(nx.n) + '</h3><p class="x-meta"><span>' + d + ' of ' + path.length + ' modules complete</span><span>' + P.xp() + ' XP</span><span>' + P.streak() + '-day streak</span></p></div>' +
+              openBtn(nx, "Open " + nx.id) + '</div>' + bar + note;
+          }
+        }
+        function profilePanel() {
+          var box = $("#profile-prog"); if (!box) return;
+          var dn = P.done(), pct = Math.round(dn.length / path.length * 100), first = path[0], nx = P.next();
+          var h = '<div class="x-pstats"><div><b>' + pct + '%</b><span>Overall</span></div><div><b>' + dn.length + ' / ' + path.length + '</b><span>Modules complete</span></div><div><b>' + P.xp() + '</b><span>Lesson XP</span></div><div><b>' + P.streak() + '</b><span>Lesson day streak</span></div></div>';
+          if (!dn.length) {
+            h += '<div class="x-prog__row"><div><h3>Start your first lesson</h3><p class="x-muted">Nothing here yet, and that\u2019s the fun part. Finish the slides or quiz in ' + first.id + ' ' + esc(first.n) + ' to log your first module.</p></div>' + openBtn(first, "Start your first lesson") + '</div>';
+          } else {
+            h += '<div class="x-ptracks">' + TRACKS.map(function (t) {
+              var ms = path.filter(function (p) { return p.t === t; }), c = ms.filter(function (p) { return P.isDone(p.id); }).length;
+              return '<div class="x-ptrack"><div class="x-ptrack__h"><span>' + esc(t.n) + '</span><span class="x-mono x-muted">' + c + ' / ' + ms.length + '</span></div><div class="x-bar" role="progressbar" aria-label="' + esc(t.n) + ' progress" aria-valuemin="0" aria-valuemax="' + ms.length + '" aria-valuenow="' + c + '"><i style="width:' + Math.round(c / ms.length * 100) + '%"></i></div></div>';
+            }).join("") + '</div>';
+            h += '<div style="display:grid;gap:10px"><p class="x-label">Completed modules</p><ul class="x-plist">' + dn.map(function (p) {
+              return '<li><span class="x-done">' + CHECK + 'Done</span><span class="x-id">' + p.id + '</span><b>' + esc(p.n) + '</b><span class="x-meta"><span>' + esc(parts(P.get(p.id))) + '</span></span></li>';
+            }).join("") + '</ul></div>';
+            if (nx) h += '<div class="x-prog__row"><div><h3>Next up: ' + esc(nx.n) + '</h3><p class="x-muted">' + nx.id + ' · ' + esc(nx.t.n) + '</p></div>' + openBtn(nx, "Open " + nx.id) + '</div>';
+          }
+          box.innerHTML = h;
+        }
+        P.on(homePanel); P.on(profilePanel);
+        G.hooks.home = homePanel; G.hooks.profile = profilePanel;
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-open-lesson],[data-start-lesson]"); if (!b) return;
+          var p = b.hasAttribute("data-start-lesson") ? path[0] : path[+b.getAttribute("data-open-lesson")];
+          if (p && G.openLesson) G.openLesson(p.id, p.n, p.t.n);
+        });
+        P.use(G.uid || null);
+      })();
+    </script>
+    <script>
+      /* Learn roadmap: statuses come from G.progress. c complete, a available (first module, or the one after a finished one), l locked. */
+      (function () {
+        var P = G.progress, TRACKS = P.tracks, path = P.path;
+        var ST = { c: "Complete", a: "Available", l: "Locked" }, esc = G.esc, road = G.$("#road");
+        function render() {
+          var done = P.done().length;
+          G.$("#road-sum").textContent = done ? done + " of " + path.length + " modules complete." : "0 of " + path.length + " modules complete. Your path starts with Shop Safety.";
+          G.$("#road-empty").hidden = !!done;
+          var rn = G.$("#road-next"), nxt = P.next();
+          if (rn) { rn.hidden = !done; if (done) rn.innerHTML = nxt ? '<p>Up next on your path: <b>' + esc(nxt.id + ' · ' + nxt.n) + '</b></p><div class="x-ctas"><button class="x-btn x-btn--primary" type="button" data-open-lesson="' + nxt.i + '">Continue: ' + esc(nxt.n) + '</button><a class="x-btn x-btn--outline" href="sim-preview/">Shop Bay</a></div>' : '<p><b>Every module complete.</b> Chase three-star Master fixes in the Shop Bay.</p><a class="x-btn x-btn--primary" href="sim-preview/?level=master">Master jobs</a>'; }
+          path.forEach(function (p) { p.s = P.status(p.i); });
+          road.innerHTML = '<svg class="x-road__svg" aria-hidden="true"><path/><path/></svg>' + TRACKS.map(function (t) {
+            var ms = path.filter(function (p) { return p.t === t; }), c = ms.filter(function (p) { return p.s === "c"; }).length;
+            return '<section class="x-track" aria-labelledby="tr-' + t.k + '"><div class="x-track__plate"><span class="x-id">GDP-' + t.k + '</span><h2 id="tr-' + t.k + '">' + esc(t.n) + '</h2>' +
+              '<div class="x-bar" role="progressbar" aria-label="' + esc(t.n) + ' progress" aria-valuemin="0" aria-valuemax="' + ms.length + '" aria-valuenow="' + c + '"><i style="width:' + Math.round(c / ms.length * 100) + '%"></i></div>' +
+              '<span class="x-mono x-muted">' + c + ' / ' + ms.length + ' complete</span></div><div class="x-mods">' + ms.map(function (p) {
+                return '<button type="button" class="x-mod" id="m-' + p.id + '" data-mod="' + p.i + '" data-s="' + p.s + '" aria-label="' + esc(p.id + " " + p.n + ", " + ST[p.s]) + '"><span class="x-id">' + p.id + '</span><b>' + esc(p.n) + '</b><span class="x-mod__st">' + ST[p.s] + '</span>' + (function () { if (!window.GDPPlayer || p.s === "l") return ""; var q = GDPPlayer.quest(p.id); return q.done ? '<span class="x-mod__q' + (q.certified ? '' : ' is-part') + '">' + (q.certified ? '✓ Quest done' : 'Quest ' + q.done + '/' + q.total) + '</span>' : ""; })() + '</button>';
+              }).join("") + '</div></section>';
+          }).join("");
+          draw();
+        }
+
+        var el = function (i) { return document.getElementById("m-" + path[i].id); };
+        function draw() {
+          if (G.view !== "learn") return;
+          var k = path.findIndex(function (p) { return p.s !== "c"; }), d = ["", ""];
+          if (k < 0) k = path.length;
+          for (var i = 0; i < path.length - 1; i++) {
+            var A = el(i), B = el(i + 1), ax = A.offsetLeft + A.offsetWidth / 2, ay = A.offsetTop + A.offsetHeight / 2, bx = B.offsetLeft + B.offsetWidth / 2, by = B.offsetTop + B.offsetHeight / 2;
+            var ym = (A.offsetTop + A.offsetHeight + B.offsetTop) / 2;
+            d[i < k ? 0 : 1] += Math.abs(ay - by) < 2 ? "M" + ax + " " + ay + "H" + bx : "M" + ax + " " + ay + "V" + ym + "H" + bx + "V" + by;
+          }
+          var ps = road.querySelectorAll("path"); ps[0].setAttribute("d", d[0]); ps[1].setAttribute("d", d[1]);
+        }
+        function lesson(i) { var p = path[i]; G.openLesson(p.id, p.n, p.t.n); }
+        function highlight(i) {
+          var e = el(i);
+          e.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+          e.classList.remove("is-hl"); void e.offsetWidth; e.classList.add("is-hl"); e.focus({ preventScroll: true });
+          clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove("is-hl"); }, 3200);
+        }
+        document.addEventListener("click", function (e) {
+          var m = e.target.closest("[data-mod]"), g = e.target.closest("[data-lgo]");
+          if (m) {
+            var i = +m.getAttribute("data-mod"), p = path[i], pr = path[i - 1];
+            if (p.s !== "l" || !pr) return lesson(i);
+            G.dialog('<p class="x-label">' + p.id + ' · Locked</p><h3>' + esc(p.n) + '</h3><p>You haven\u2019t unlocked this course yet. The recommended path is to finish <b>' + esc(pr.n) + '</b> first. Open it anyway?</p>' +
+              '<div class="x-ctas"><button class="x-btn x-btn--primary" type="button" data-lgo="rec" data-i="' + (i - 1) + '">Go to recommended</button><button class="x-btn x-btn--outline" type="button" data-lgo="open" data-i="' + i + '">Open anyway</button></div>');
+          } else if (g) {
+            G.$("#dlg").close();
+            (g.getAttribute("data-lgo") === "open" ? lesson : highlight)(+g.getAttribute("data-i"));
+          }
+        });
+        G.hooks.learn = draw;
+        P.on(render);
+        window.addEventListener("resize", draw);
+        if (document.fonts) document.fonts.ready.then(draw);
+        render();
+      })();
+    </script>
+    <script>
+      /* Lesson: renders window.GDP_LESSONS[id] in reading or slide mode, with narration and a one-at-a-time quiz. */
+      (function () {
+        var $ = G.$, $$ = G.$$, esc = G.esc, L = window.GDP_LESSONS || {};
+        var read = $("#ls-read"), slides = $("#ls-slides"), stage = $("#ls-stage"), none = $("#ls-none");
+        var qp = $("#ls-quiz-p"), qbox = $(".x-quiz", qp);
+        var les = null, N = 0, cur = 0, mode = "read", rate = 1, charts = [], io = null, qi = 0, right = 0, awarded = false, seen = {}, qlog = [];
+        var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var ul = function (a, cls) { return '<ul' + (cls ? ' class="' + cls + '"' : '') + '>' + (a || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
+        var WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>';
+
+        /* reading mode */
+        function stepHTML(s, i) {
+          var h = '<section class="x-lr-sec x-lr-step" id="ls-s-' + i + '" data-step="' + i + '" aria-labelledby="ls-h-' + i + '">' +
+            '<p class="x-lr-step__n">Step ' + pad(i + 1) + '</p><h2 id="ls-h-' + i + '">' + esc(s.h) + '</h2>' +
+            (s.body || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+          if (s.specs && s.specs.length) h += '<div class="x-spec"><table><tbody>' + s.specs.map(function (r) { return '<tr><th scope="row">' + esc(r.k) + '</th><td>' + esc(r.v) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+          if (s.diagram && s.diagram.svg) h += '<figure class="x-fig"><div class="x-diag" role="img" aria-label="' + esc(s.diagram.caption || s.h) + '">' + s.diagram.svg + '</div>' + (s.diagram.caption ? '<figcaption>' + esc(s.diagram.caption) + '</figcaption>' : '') + '</figure>';
+          if (s.chart && s.chart.values) h += '<figure class="x-fig"><div class="x-chart-box"><canvas id="ls-ch-' + i + '" role="img" aria-label="' + esc(s.chart.caption || s.h) + '"></canvas></div>' + (s.chart.caption ? '<figcaption>' + esc(s.chart.caption) + '</figcaption>' : '') + '</figure>';
+          if (s.tip) h += '<div class="x-co"><p class="x-label">Pro tip</p><p>' + esc(s.tip) + '</p></div>';
+          if (s.mistake) h += '<div class="x-co x-co--no"><p class="x-label">Common mistake</p><p>' + esc(s.mistake) + '</p></div>';
+          return h + '</section>';
+        }
+        function sec(id, label, title, inner) { return '<section class="x-lr-sec" id="ls-' + id + '" aria-labelledby="ls-' + id + '-h"><p class="x-label">' + label + '</p><h2 id="ls-' + id + '-h">' + esc(title) + '</h2>' + inner + '</section>'; }
+        function renderRead() {
+          var l = les, h = '<div class="x-lr-over">';
+          if (l.objectives && l.objectives.length) h += '<div class="x-card"><p class="x-label">Objectives</p>' + ul(l.objectives) + '</div>';
+          if (l.tools && l.tools.length) h += '<div class="x-card"><p class="x-label">Tools</p>' + ul(l.tools) + '</div>';
+          h += '</div>' + l.steps.map(stepHTML).join("");
+          if (l.lab && l.lab.steps && l.lab.steps.length) h += sec("lab", "Hands-on lab", l.lab.title || "Hands-on lab", '<ol class="x-lab">' + l.lab.steps.map(function (x) { return "<li><span>" + esc(x) + "</span></li>"; }).join("") + '</ol>');
+          if (l.safety && l.safety.length) h += sec("safety", "Safety", "Before you start", '<ul class="x-safe">' + l.safety.map(function (x) { return "<li>" + WARN + "<span>" + esc(x) + "</span></li>"; }).join("") + '</ul>');
+          if (l.glossary && l.glossary.length) h += sec("gloss", "Glossary", "Terms in this lesson", '<dl class="x-gl">' + l.glossary.map(function (g) { return "<div><dt>" + esc(g.term) + "</dt><dd>" + esc(g.def) + "</dd></div>"; }).join("") + '</dl>');
+          if (l.videos && l.videos.length) h += sec("videos", "Videos", "Watch it done", '<div class="x-vids">' + l.videos.map(function (v) {
+            return '<article class="x-card x-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.youtubeId) + '" title="' + esc(v.title) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+              '<div><h3>' + esc(v.title) + '</h3><p class="x-meta"><span>' + esc(v.channel) + '</span></p><p class="x-muted">' + esc(v.why) + '</p></div></article>';
+          }).join("") + '</div>');
+          if (l.quiz && l.quiz.length) h += sec("check", "Check · " + l.quiz.length + " questions", "Test what you learned", '<div class="x-card"><p class="x-muted">' + l.quiz.length + ' questions, one at a time, with the answer explained after each.</p><div class="x-ctas"><button class="x-btn x-btn--primary" type="button" data-take-quiz>Take the quiz</button></div></div>');
+          read.innerHTML = h;
+          drawCharts(); watchSteps();
+        }
+        function drawCharts() {
+          charts.forEach(function (c) { c.destroy(); }); charts = [];
+          if (!window.Chart) return;
+          les.steps.forEach(function (s, i) {
+            var c = s.chart, cv = document.getElementById("ls-ch-" + i);
+            if (!c || !cv) return;
+            var line = c.type === "line", tick = { color: "#3A3F45", font: { family: "Inter", size: 12 } }, ttl = function (t) { return { display: !!t, text: t || "", color: "#6B6F76", font: { family: "JetBrains Mono", size: 12 } }; };
+            charts.push(new Chart(cv, {
+              type: line ? "line" : "bar",
+              data: { labels: c.labels, datasets: [{ label: c.yLabel || c.caption || s.h, data: c.values, borderColor: "#E85920", backgroundColor: line ? "rgba(232,89,32,.12)" : "#E85920",
+                borderWidth: line ? 2 : 0, fill: line, tension: 0.3, pointRadius: line ? 3 : 0, pointBackgroundColor: "#E85920", borderRadius: 3, maxBarThickness: 48 }] },
+              options: { responsive: true, maintainAspectRatio: false, animation: reduced ? false : { duration: 500 },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: "#16181B", titleFont: { family: "Inter", weight: "600" }, bodyFont: { family: "JetBrains Mono" } } },
+                scales: { x: { grid: { display: false }, ticks: tick, title: ttl(c.xLabel) }, y: { beginAtZero: !line, grid: { color: "#E4E1DB" }, border: { display: false }, ticks: tick, title: ttl(c.yLabel) } } }
+            }));
+          });
+        }
+        function watchSteps() {
+          if (io) io.disconnect();
+          if (!("IntersectionObserver" in window)) return;
+          io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting && mode === "read") { cur = +x.target.getAttribute("data-step"); bar(); } }); }, { rootMargin: "-35% 0px -60% 0px" });
+          $$(".x-lr-step", read).forEach(function (s) { io.observe(s); });
+        }
+
+        /* quiz: one question at a time, XP for each correct answer */
+        function quiz() {
+          var box = qbox, Q = les && les.quiz;
+          if (!box) return;
+          if (!Q || !Q.length) { box.innerHTML = ""; return; }
+          if (qi >= Q.length) {
+            var xp = right * 10;
+            if (!awarded) { awarded = true; if (G.progress) G.progress.quiz(curId, right, Q.length); }
+            var path = (G.progress && G.progress.path) || [], pi = -1;
+            path.forEach(function (p, k) { if (p.id === curId) pi = k; });
+            var nx = pi > -1 ? path[pi + 1] : null;
+            var passed = right / Q.length >= 0.8, prUrl = window.GDPPlayer ? GDPPlayer.practiceUrl(curId) : null, prW = window.GDPPlayer && GDPPlayer.PRACTICE[curId];
+            var miss = qlog.filter(function (x) { return !x.ok; });
+            box.innerHTML = '<div class="x-qdots" aria-hidden="true">' + qlog.map(function (x) { return '<i class="' + (x.ok ? 'is-ok' : 'is-no') + '"></i>'; }).join("") + '</div>' +
+              '<p class="x-mono x-muted">Result</p><h3>' + right + ' of ' + Q.length + ' correct</h3>' +
+              '<p><span class="x-pass ' + (passed ? 'is-ok">Passed · 80% needed' : 'is-no">Not yet · 80% (' + Math.ceil(Q.length * 0.8) + ' of ' + Q.length + ') passes') + '</span></p><p class="x-xp">+' + xp + ' XP</p>' +
+              (miss.length ? '<details open><summary class="x-mono">Review what you missed (' + miss.length + ')</summary><ul class="x-review">' + miss.map(function (x) { return '<li><b>' + esc(x.q) + '</b>Answer: ' + esc(x.a) + (x.why ? '<br><span class="x-muted">' + esc(x.why) + '</span>' : '') + '</li>'; }).join("") + '</ul></details>' : '') +
+              (prUrl && passed ? '<div class="x-card" style="margin-top:14px;box-shadow:none"><p class="x-label">Prove it</p><p>Now fix a real fault: ' + esc(prW.what) + ' in the Shop Bay. It completes this lesson\u2019s quest.</p></div>' : '') +
+              '<div class="x-ctas"><button class="x-btn x-btn--outline" type="button" data-q="retry">Retake</button>' +
+              (prUrl ? '<a class="x-btn ' + (passed ? 'x-btn--primary' : 'x-btn--outline') + '" href="' + esc(prUrl) + '">Prove it in the Shop Bay</a>' : '') +
+              (nx ? '<button class="x-btn ' + (prUrl && passed ? 'x-btn--outline' : 'x-btn--primary') + '" type="button" data-open-lesson="' + nx.i + '" aria-label="' + esc("Next lesson, " + nx.id + " " + nx.n) + '">Next lesson</button>'
+                  : '<a class="x-btn x-btn--primary" href="#learn">Back to Learn</a>') + '</div>';
+            return;
+          }
+          var q = Q[qi];
+          box.innerHTML = '<div class="x-qdots" aria-hidden="true">' + Q.map(function (_, k) { var x = qlog[k]; return '<i class="' + (x ? (x.ok ? 'is-ok' : 'is-no') : k === qi ? 'is-cur' : '') + '"></i>'; }).join("") + '</div><p class="x-mono x-muted">Question ' + (qi + 1) + ' of ' + Q.length + ' · 80% passes</p><fieldset class="x-q"><legend>' + esc(q.q) + '</legend>' +
+            q.options.map(function (o, k) { return '<button type="button" class="x-opt" data-k="' + k + '">' + esc(o) + '</button>'; }).join("") +
+            '<p class="x-fb" aria-live="polite"></p></fieldset><div class="x-ctas" hidden><button class="x-btn x-btn--primary" type="button" data-q="next">' + (qi === Q.length - 1 ? "See score" : "Next question") + '</button></div>';
+        }
+        qp.addEventListener("click", function (e) {
+          var o = e.target.closest(".x-opt"), b = e.target.closest("[data-q]");
+          if (!les || !les.quiz) return;
+          if (o && !o.disabled) {
+            var q = les.quiz[qi], k = +o.getAttribute("data-k"), ok = k === q.answer, box = qbox;
+            $$(".x-opt", box).forEach(function (x) { x.disabled = true; if (+x.getAttribute("data-k") === q.answer) x.classList.add("is-ok"); });
+            if (!ok) o.classList.add("is-no"); else right++;
+            qlog[qi] = { ok: ok, q: q.q, a: q.options[q.answer], why: q.why || "" };
+            var dts = $$(".x-qdots i", box); if (dts[qi]) dts[qi].className = ok ? "is-ok" : "is-no";
+            var fb = $(".x-fb", box); fb.className = "x-fb " + (ok ? "is-ok" : "is-no");
+            fb.innerHTML = "<b>" + (ok ? "Correct." : "Not quite.") + "</b> " + esc(q.why || "");
+            var nx = $(".x-ctas", box); nx.hidden = false; $("button", nx).focus({ preventScroll: true });
+          } else if (b) {
+            if (b.getAttribute("data-q") === "retry") { qi = 0; right = 0; awarded = false; qlog = []; } else qi++;
+            quiz(); var f = $(".x-opt, button", qbox); if (f) f.focus({ preventScroll: true });
+          }
+        });
+
+        /* progress + slides */
+        function bar() {
+          var b = $("#ls-bar"); b.setAttribute("aria-valuemax", N); b.setAttribute("aria-valuenow", cur + 1);
+          $("i", b).style.width = (N ? (cur + 1) / N * 100 : 0) + "%";
+          $("#ls-count").textContent = "Step " + (cur + 1) + " of " + N;
+        }
+        function slideHTML(i) {
+          var s = les.steps[i], b = (s.slide && s.slide.bullets && s.slide.bullets.length) ? s.slide.bullets : (s.body || []).slice(0, 1);
+          var qb = i === N - 1 && les.quiz && les.quiz.length ? '<div class="x-ctas"><button class="x-btn x-btn--primary" type="button" data-take-quiz>Take the quiz</button></div>' : '';
+          return '<div class="x-sl__copy"><p class="x-sl__n">Step ' + pad(i + 1) + '</p><h2>' + esc(s.h) + '</h2>' + ul(b, "x-sl__list") + qb + '</div>' +
+            (s.diagram && s.diagram.svg ? '<figure class="x-fig"><div class="x-diag" role="img" aria-label="' + esc(s.diagram.caption || s.h) + '">' + s.diagram.svg + '</div>' + (s.diagram.caption ? '<figcaption>' + esc(s.diagram.caption) + '</figcaption>' : '') + '</figure>' : '');
+        }
+        function set(i, auto) {
+          cur = Math.max(0, Math.min(N - 1, i));
+          if (mode === "slides") {
+            stage.innerHTML = slideHTML(cur);
+            stage.classList.toggle("has-fig", !!les.steps[cur].diagram);
+            stage.setAttribute("aria-label", "Slide " + (cur + 1) + " of " + N);
+            $("#ls-sc").textContent = (cur + 1) + " / " + N;
+            $("#ls-prev").disabled = cur === 0; $("#ls-next").disabled = cur === N - 1;
+            seen[cur] = true;
+            if (N && Object.keys(seen).length >= N && G.progress && !(G.progress.get(curId) || {}).slides) G.progress.mark(curId, "slides");
+          }
+          bar();
+          if (!auto) stop();
+        }
+        /* watch: Gidipea's own video per lesson (window.GDP_VIDEOS), a premiere countdown before release */
+        var V = window.GDP_VIDEOS || {}, watch = $("#ls-watch"), curId = null, wTimer = null;
+        var ts = function (t) { var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + pad(m) : m) + ":" + pad(s); };
+        var ytSrc = function (v) { var o = location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : ""; return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.youtubeId) + "?rel=0&modestbranding=1&enablejsapi=1" + o; };
+        /* a video counts as finished when the YouTube player reports it ended (state 0) */
+        function ytListen(f) {
+          f.addEventListener("load", function () {
+            try {
+              f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "ls-yt", channel: "widget" }), "*");
+              f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: "ls-yt", channel: "widget" }), "*");
+            } catch (e) {}
+          });
+        }
+        window.addEventListener("message", function (e) {
+          var f = $("#ls-yt"); if (!f || e.source !== f.contentWindow || !/youtube(-nocookie)?\.com$/.test(String(e.origin || "").replace(/^https?:\/\/(www\.)?/, ""))) return;
+          var d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+          if (!d) return;
+          var st = d.event === "onStateChange" ? d.info : (d.event === "infoDelivery" && d.info && typeof d.info.playerState === "number" ? d.info.playerState : null);
+          if (st === 0 && curId && G.progress) G.progress.mark(curId, "video");
+        });
+        function doneLine() {
+          var el = $("#ls-done"), l = curId && G.progress ? G.progress.get(curId) : null;
+          if (!el) return;
+          var a = []; if (l) { if (l.slides) a.push("Slides finished"); if (l.video) a.push("Video watched"); if (l.quiz) a.push("Quiz best " + (l.best || 0) + "/" + (l.total || 0)); }
+          el.hidden = !a.length;
+          el.innerHTML = a.length ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Complete · ' + esc(a.join(" · ")) : "";
+        }
+        if (G.progress) G.progress.on(doneLine);
+        function etDate(ms) {
+          try {
+            var o = { timeZone: "America/New_York" };
+            return new Intl.DateTimeFormat("en-US", Object.assign({ weekday: "short", month: "short", day: "numeric" }, o)).format(ms) + " · " +
+              new Intl.DateTimeFormat("en-US", Object.assign({ hour: "numeric", minute: "2-digit" }, o)).format(ms) + " ET";
+          } catch (e) { return new Date(ms).toLocaleString(); }
+        }
+        function clearWatch() { if (wTimer) { clearInterval(wTimer); wTimer = null; } watch.innerHTML = ""; }
+        function renderWatch() {
+          clearWatch();
+          var v = V[curId];
+          if (!v && !(window.GDP_FEATURES || {}).watchPlaceholder) { setMode("read"); return; }
+          if (!v) {
+            watch.className = "x-w";
+            watch.innerHTML = '<div class="x-card x-w__none"><p class="x-label">Video in production</p><h3>Torque is filming this one.</h3>' +
+              '<p class="x-muted">Every Gidipea lesson gets its own animated video. Read it now and check back.</p>' +
+              '<div><button class="x-btn x-btn--outline" type="button" data-w-read>Read the lesson now</button></div></div>';
+            return;
+          }
+          var live = Date.now() >= v.releaseMs, ch = v.chapters || [];
+          watch.className = "x-w" + (ch.length ? " has-ch" : "");
+          var main = live
+            ? '<div class="x-w__player"><iframe id="ls-yt" src="' + ytSrc(v) + '" title="' + esc(v.title) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+            : '<div class="x-w__pre x-dark x-blueprint"><img src="' + esc($("#torque-src").getAttribute("src")) + '" alt="Torque, the Gidipea mechanic mascot" width="96" height="96" />' +
+              '<p class="x-label">Premieres</p><h2>' + esc(v.title) + '</h2>' +
+              '<p class="x-mono">' + esc(etDate(v.releaseMs)) + (v.duration ? ' · ' + esc(v.duration) : '') + '</p>' +
+              '<p class="x-w__cd" id="ls-cd" role="timer" aria-live="off"></p>' +
+              '<button class="x-btn x-btn--primary" type="button" data-w-read>Read the lesson now</button></div>';
+          var list = ch.length ? '<div class="x-w__ch"><p class="x-label">Chapters</p><ol>' + ch.map(function (c) {
+            var inner = '<span class="x-mono">' + ts(c.t) + '</span><span>' + esc(c.label) + '</span>';
+            return '<li>' + (live ? '<button type="button" data-t="' + (+c.t) + '" aria-label="Play from ' + ts(c.t) + ', ' + esc(c.label) + '">' + inner + '</button>' : '<span class="x-w__wait">' + inner + '</span>') + '</li>';
+          }).join("") + '</ol></div>' : '';
+          watch.innerHTML = main + list;
+          if (live && $("#ls-yt")) ytListen($("#ls-yt"));
+          if (!live) {
+            var cd = $("#ls-cd");
+            var tick = function () {
+              var left = v.releaseMs - Date.now();
+              if (left <= 0) { renderWatch(); return; }
+              var s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+              cd.textContent = d + (d === 1 ? " day " : " days ") + pad(h) + ":" + pad(m) + ":" + pad(s % 60);
+              cd.setAttribute("aria-label", "Premieres in " + d + (d === 1 ? " day, " : " days, ") + h + " hours and " + m + " minutes");
+            };
+            tick(); wTimer = setInterval(tick, 1000);
+          }
+        }
+        watch.addEventListener("click", function (e) {
+          var r = e.target.closest("[data-w-read]");
+          if (r) { setMode("read"); var b = $('[data-mode="read"]', $("#ls-tools")); if (b) b.focus(); return; }
+          var c = e.target.closest("button[data-t]"), f = $("#ls-yt"), v = V[curId];
+          if (!c || !f || !v) return;
+          f.src = ytSrc(v) + "&start=" + c.getAttribute("data-t") + "&autoplay=1";
+          $$("button[data-t]", watch).forEach(function (x) { x.classList.toggle("is-cur", x === c); if (x === c) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+        });
+
+        function setMode(m, jump) {
+          mode = m;
+          $$("[data-mode]", $("#ls-tools")).forEach(function (x) { var on = x.getAttribute("data-mode") === m; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+          read.hidden = m !== "read"; slides.hidden = m !== "slides"; watch.hidden = m !== "watch"; qp.hidden = m !== "quiz"; $("#ls-audio").hidden = m !== "slides";
+          $("#ls-prog").hidden = m === "quiz";
+          if (m !== "watch") clearWatch();
+          if (m === "watch") { stop(); renderWatch(); }
+          else if (m === "slides") set(cur);
+          else if (m === "quiz") { stop(); if (!qbox.innerHTML.trim()) quiz(); }
+          else { stop(); if (jump) { var s = document.getElementById("ls-s-" + cur); if (s) s.scrollIntoView({ block: "start" }); } }
+        }
+        var tabs = $$("[data-mode]", $("#ls-tools"));
+        tabs.forEach(function (b) { b.addEventListener("click", function () { if (les) setMode(b.getAttribute("data-mode"), true); }); });
+        $('[role="tablist"]', $("#ls-tools")).addEventListener("keydown", function (e) {
+          var vt = tabs.filter(function (t) { return !t.hidden; });
+          var i = vt.indexOf(document.activeElement), j = -1;
+          if (i < 0) return;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % vt.length;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + vt.length) % vt.length;
+          else if (e.key === "Home") j = 0; else if (e.key === "End") j = vt.length - 1;
+          if (j < 0) return;
+          e.preventDefault(); e.stopPropagation();
+          vt[j].focus(); if (les) setMode(vt[j].getAttribute("data-mode"), true);
+        });
+        document.addEventListener("click", function (e) {
+          if (!les || !e.target.closest("[data-take-quiz]")) return;
+          setMode("quiz");
+          var tl = $("#ls-tools"); if (tl) tl.scrollIntoView({ block: "start" });
+          var f = $(".x-opt:not(:disabled), button", qbox); if (f) f.focus({ preventScroll: true }); else $("#tab-quiz").focus({ preventScroll: true });
+        });
+        $("#ls-prev").addEventListener("click", function () { set(cur - 1); });
+        $("#ls-next").addEventListener("click", function () { set(cur + 1); });
+        document.addEventListener("keydown", function (e) {
+          if (G.view !== "lesson" || mode !== "slides" || !les || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.getAttribute("role") === "tab" || document.querySelector("dialog[open]")) return;
+          if (e.key === "ArrowRight") { e.preventDefault(); set(cur + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); set(cur - 1); }
+        });
+        var tx = null, ty = 0;
+        stage.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+        stage.addEventListener("touchend", function (e) {
+          if (tx === null) return;
+          var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) set(cur + (dx < 0 ? 1 : -1));
+        });
+
+        /* narration: slide.notes, best available voice, auto-advance while playing */
+        var tts = window.speechSynthesis, lb = $("#ls-listen"), lbl = $("span", lb), voice = null, playing = false, uid = 0;
+        var ICON = { play: '<path d="M7 4.5v15l12-7.5z"/>', pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' };
+        function btn(state) {
+          $("svg", lb).innerHTML = state === "speaking" ? ICON.pause : ICON.play;
+          lbl.textContent = state === "speaking" ? "Pause" : state === "paused" ? "Resume" : "Listen";
+          lb.setAttribute("aria-label", lbl.textContent + (state ? "" : " to the current slide"));
+        }
+        function pickVoice() {
+          var vs = tts.getVoices(), en = vs.filter(function (v) { return /^en[-_]/i.test(v.lang); }), us = en.filter(function (v) { return /^en[-_]US/i.test(v.lang); });
+          var good = function (a) { return a.filter(function (v) { return /Natural|Premium|Enhanced|Siri/i.test(v.name); })[0]; };
+          voice = good(us) || good(en) || us.filter(function (v) { return v.default; })[0] || us[0] || null;
+        }
+        function stop() { uid++; playing = false; if (tts) tts.cancel(); btn(""); }
+        function speak() {
+          tts.cancel();
+          var id = ++uid, s = les.steps[cur], text = (s.slide && s.slide.notes) || (s.h + ". " + (s.body || []).join(" "));
+          var parts = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+          if (!voice) pickVoice();
+          parts.forEach(function (t, k) {
+            var u = new SpeechSynthesisUtterance(t.trim()); u.rate = rate; u.lang = "en-US"; if (voice) u.voice = voice;
+            if (k === parts.length - 1) u.onend = function () {
+              if (id !== uid || !playing) return;
+              if (cur < N - 1 && mode === "slides") { set(cur + 1, true); speak(); } else { playing = false; btn(""); }
+            };
+            tts.speak(u);
+          });
+          playing = true; btn("speaking");
+        }
+        if (!tts) { lb.disabled = true; $("#ls-tts-note").hidden = false; }
+        else {
+          pickVoice(); if ("onvoiceschanged" in tts) tts.addEventListener("voiceschanged", pickVoice);
+          lb.addEventListener("click", function () {
+            if (!les) return;
+            if (playing && tts.paused) { tts.resume(); btn("speaking"); }
+            else if (playing && tts.speaking) { tts.pause(); btn("paused"); }
+            else speak();
+          });
+        }
+        $$("[data-rate]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            rate = +b.getAttribute("data-rate");
+            $$("[data-rate]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+            if (tts && playing && !tts.paused) speak();
+          });
+        });
+        window.addEventListener("hashchange", function () {
+          if (!/^#lesson(\/|$)/.test(location.hash)) { stop(); clearWatch(); }
+          else if (les && mode === "watch" && !watch.innerHTML) renderWatch();
+        });
+
+        /* open a module by ID */
+        function render(id, name, track) {
+          if (tts) stop();
+          clearWatch(); curId = id;
+          les = L[id] || null; cur = 0; qi = 0; right = 0; awarded = false; seen = {}; qlog = []; doneLine();
+          var title = les ? les.title : (name || id);
+          $("#lesson-crumb").textContent = id; $("#h-lesson").textContent = name || title; $("#h-lesson-t").textContent = title;
+          $("#ls-track").textContent = (les ? les.track : track) || "Lesson";
+          $("#ls-tools").hidden = $("#ls-prog").hidden = !les; none.hidden = !!les;
+          if (!les) {
+            charts.forEach(function (c) { c.destroy(); }); charts = []; if (io) io.disconnect();
+            read.innerHTML = ""; qbox.innerHTML = ""; read.hidden = slides.hidden = watch.hidden = qp.hidden = true;
+            $("#ls-meta").innerHTML = '<span class="x-id">' + esc(id) + '</span>'; $("#ls-sum").textContent = ""; $("#ls-sum").hidden = true;
+            return;
+          }
+          N = les.steps.length;
+          $("#ls-meta").innerHTML = '<span class="x-diff" data-l="' + esc(les.difficulty) + '">' + esc(les.difficulty) + '</span><span>' + esc(les.minutes) + ' min</span><span>' + N + ' steps</span>' + (les.quiz && les.quiz.length ? '<span>' + les.quiz.length + '-question check</span>' : '');
+          $("#ls-sum").textContent = les.summary || ""; $("#ls-sum").hidden = !les.summary;
+          /* Watch tab only for lessons with their own video in GDP_VIDEOS (or when the placeholder flag is on) */
+          $("#tab-watch").hidden = !(V[id] || (window.GDP_FEATURES || {}).watchPlaceholder);
+          $("#tab-quiz").hidden = !(les.quiz && les.quiz.length);
+          renderRead(); quiz(); setMode(V[id] && Date.now() >= V[id].releaseMs ? "watch" : "read"); bar();
+          var tw = $("#tab-watch"); if (V[id] && Date.now() < V[id].releaseMs) tw.innerHTML = 'Watch<span class="x-soon">premieres ' + esc(etDate(V[id].releaseMs).split(" · ")[0]) + '</span>'; else tw.textContent = "Watch";
+          if (G.renderQuest) G.renderQuest(id);
+        }
+        G.openLessonQuiet = function (id) { if (curId === id || !L[id]) return; render(id); document.title = $("#h-lesson-t").textContent + " · GIDIPEA"; };
+        G.lessonId = function () { return curId; };
+        G.lessonData = function () { return les; };
+        G.openLesson = function (id, name, track) {
+          render(id, name, track);
+          G.go("lesson/" + id);
+          document.title = $("#h-lesson-t").textContent + " · GIDIPEA";
+        };
+        render(G.wantLesson && L[G.wantLesson] ? G.wantLesson : "GDP-ELEC-105", "Ignition Systems", "Electrical");
+        if (G.view === "lesson") document.title = $("#h-lesson-t").textContent + " · GIDIPEA";
+      })();
+    </script>
+    <script>
+      /* Knowledge Library: G.lib drives the grid, the filters and the header search. Guides open as lessons. */
+      (function () {
+        var $ = G.$, esc = G.esc, q = $("#lib-q"), c = $("#lib-c"), d = $("#lib-d"), grid = $("#lib-grid"), empty = $("#lib-empty"), count = $("#lib-count");
+        var opens = function (r) { return r.type === "Guide" || r.type === "Lesson"; };
+        /* same status words as the Learn roadmap: done, up next, or recommended after an earlier module (still opens) */
+        function libStatus(id) {
+          var P = G.progress; if (!P) return "";
+          var p = P.path.filter(function (x) { return x.id === id; })[0]; if (!p) return "";
+          var s = P.status(p.i), nx = P.next(), q = window.GDPPlayer ? GDPPlayer.quest(id) : null;
+          if (s === "c") return '<span class="x-libst" data-s="c">✓ Done' + (q && q.certified ? ' · quest' : '') + '</span>';
+          if (nx && nx.id === id) return '<span class="x-libst" data-s="n">Up next</span>';
+          return '<span class="x-libst">After ' + esc(P.path[p.i - 1].id) + '</span>';
+        }
+        G.lib.map(function (r) { return r.c; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }).forEach(function (n) { c.add(new Option(n, n)); });
+        function render() {
+          var s = q.value.trim().toLowerCase();
+          var hits = G.lib.filter(function (r) {
+            return (!c.value || r.c === c.value) && (!d.value || r.d === d.value) && (!s || (r.t + " " + r.c + " " + r.type + " " + r.id + " " + r.d).toLowerCase().indexOf(s) > -1);
+          });
+          grid.innerHTML = hits.map(function (r) {
+            return '<button class="x-card x-lib-card" type="button" id="lib-' + r.id + '" data-res="' + esc(r.id) + '"><div class="x-card__top"><span class="x-id">' + esc(r.id) + '</span><span class="x-mono x-muted">' + esc(r.type) + '</span></div>' +
+              '<h3>' + esc(r.t) + '</h3><p class="x-meta"><span>' + r.m + ' min</span><span>' + (opens(r) ? "Opens as lesson" : "Opens details") + '</span>' + libStatus(r.id) + '</p>' +
+              '<div class="x-card__foot"><span class="x-diff" data-l="' + r.d + '">' + r.d + '</span><span class="x-cat">' + esc(r.c) + '</span><span class="x-arrow" aria-hidden="true">→</span></div></button>';
+          }).join("");
+          grid.hidden = !hits.length; empty.hidden = !!hits.length;
+          count.textContent = hits.length + " of " + G.lib.length + " resources";
+        }
+        [q, c, d].forEach(function (el) { el.addEventListener("input", render); el.addEventListener("change", render); });
+        q.addEventListener("search", render);
+        document.addEventListener("click", function (e) { var a = e.target.closest('a[href="#library"]:not([data-res])'); if (a && G.view === "library") { q.value = c.value = d.value = ""; render(); } });
+        q.addEventListener("keyup", function () { if (!q.value) render(); });
+        $("#lib-reset").addEventListener("click", function () { q.value = c.value = d.value = ""; render(); q.focus(); });
+        var pending = null;
+        G.hooks.library = function () {
+          q.value = c.value = d.value = "";
+          render();
+          if (!pending) return;
+          var el = document.getElementById("lib-" + pending); pending = null;
+          if (el) { el.classList.add("is-hl"); el.scrollIntoView({ block: "center" }); setTimeout(function () { el.classList.remove("is-hl"); }, 3200); }
+        };
+        G.openRes = function (id) {
+          var r = G.lib.filter(function (x) { return x.id === id; })[0];
+          if (!r) return;
+          if (opens(r)) return G.openLesson(r.id, r.t, r.c);
+          if (G.view !== "library") { q.value = c.value = d.value = ""; pending = r.id; G.go("library"); }
+          G.dialog('<p class="x-label">' + esc(r.type) + ' · ' + esc(r.c) + '</p><h2>' + esc(r.t) + '</h2>' +
+            '<p class="x-meta"><span class="x-id">' + esc(r.id) + '</span><span>' + r.m + ' min</span><span class="x-diff" data-l="' + r.d + '">' + r.d + '</span></p>' +
+            '<button class="x-btn x-btn--primary" type="button" data-close-dlg>Done</button>');
+        };
+        render();
+      })();
+    </script>
+    <script>
+      /* 2026-12-05 human review: the shop floor. One rank across lessons and the Shop Bay (gdp-player.js), daily work orders,
+         learn-it -> prove-it quests, a goal on Home, a next step on Learn, a jump bar and tap-to-explain terms in lessons. Adds only. */
+      (function () {
+        var GP = window.GDPPlayer, P = G.progress, $ = G.$, $$ = G.$$, esc = G.esc;
+        if (!GP || !P) return;
+        GP.css();
+        var lastLvl = null;
+
+        /* header: level, rank, XP bar, day streak */
+        function hud() {
+          var S = GP.state(), h = $("#x-hud"); if (!h) return;
+          h.className = "x-hud gp-hud";
+          h.innerHTML = '<span class="gp-hud__n">' + S.level + '</span><span class="gp-hud__t"><b>' + esc(S.rank) + '</b><span class="gp-hud__bar"><i style="width:' + S.pct + '%"></i></span></span><span class="gp-hud__s">' + S.streak + 'd</span>';
+          h.setAttribute("aria-label", "Level " + S.level + ", " + S.rank + ", " + S.xp + " XP, " + S.streak + "-day streak. Open your garage.");
+          if (lastLvl !== null && S.level > lastLvl) GP.toast("Rank up! Level " + S.level + " \u00b7 " + S.rank, "\u2191");
+          lastLvl = S.level;
+        }
+
+        /* the quest to chase now: the first unlocked module whose quest is not finished */
+        function curQuest() {
+          var list = P.path.filter(function (p) { return P.status(p.i) !== "l"; });
+          for (var i = 0; i < list.length; i++) { var q = GP.quest(list[i].id); if (!q.certified) return { p: list[i], q: q }; }
+          return null;
+        }
+        function questButtons(p, q) {
+          var b = [], study = q.steps[0], check = q.steps[1], prove = q.steps[2];
+          if (!study.done) b.push('<button class="x-btn x-btn--primary" type="button" data-open-lesson="' + p.i + '">Study ' + esc(p.n) + '</button>');
+          else if (!check.done) b.push('<button class="x-btn x-btn--primary" type="button" data-quest-quiz="' + p.i + '">Take the check</button>');
+          else if (prove && !prove.done) b.push('<a class="x-btn x-btn--primary" href="' + esc(GP.practiceUrl(p.id)) + '">Prove it in the Shop Bay</a>');
+          if (study.done) b.push('<button class="x-btn x-btn--outline" type="button" data-open-lesson="' + p.i + '">Open the lesson</button>');
+          return '<div class="x-ctas">' + b.join("") + '</div>';
+        }
+        function hub() {
+          var d = $("#hub-daily"); if (d) d.innerHTML = GP.dailyHTML({ title: "Today\u2019s work orders" });
+          var hq = $("#hub-quest"), c = curQuest();
+          if (hq) hq.innerHTML = c ? '<div class="x-quest__h"><p class="x-label">Current quest \u00b7 ' + esc(c.p.id) + '</p><span class="x-mono x-muted">' + c.q.done + ' / ' + c.q.total + '</span></div><h3>' + esc(c.p.n) + '</h3>' + GP.questHTML(c.p.id) + questButtons(c.p, c.q)
+            : '<p class="x-label">Every quest done</p><h3>All unlocked lessons proved.</h3><p class="x-muted">Chase three-star Master fixes, or keep your streak alive with today\u2019s work orders.</p>';
+          var S = GP.state(), bs = $("#hub-bay-stats");
+          if (bs) bs.innerHTML = '<span>Level ' + S.level + ' \u00b7 ' + esc(S.rank) + '</span><span>' + S.fixed + ' cars fixed</span><span>' + S.stars + ' stars</span>' + (S.next ? '<span>' + (S.nextAt - S.xp) + ' XP to ' + esc(S.next[1]) + '</span>' : '');
+          var hg = $("#hero-go"), nx = P.next(), first = !P.done().length;
+          if (hg && nx) { hg.textContent = first ? "Start lesson 1 \u00b7 " + nx.n : "Continue \u00b7 " + nx.n; hg.setAttribute("data-open-lesson", nx.i); hg.setAttribute("href", "#lesson/" + nx.id); }
+          letters();
+        }
+        /* home section labels lettered A, B, C... in the order they are actually shown (no more A -> E jumps) */
+        function letters() {
+          var n = 0;
+          $$("[data-view=home] [data-seclbl]").forEach(function (el) {
+            var sec = el.closest(".x-sec"); if (!sec || getComputedStyle(sec).display === "none") return;
+            el.textContent = String.fromCharCode(65 + n++) + " \u00b7 " + el.getAttribute("data-seclbl");
+          });
+        }
+        document.addEventListener("click", function (e) {
+          var h = e.target.closest("#hero-go[data-open-lesson]"); if (h) { e.preventDefault(); return; } /* the shared [data-open-lesson] handler opens it */
+          var qz = e.target.closest("[data-quest-quiz]");
+          if (qz) { var p = P.path[+qz.getAttribute("data-quest-quiz")]; G.openLesson(p.id, p.n, p.t.n); setTimeout(function () { var t = $("#tab-quiz"); if (t && !t.hidden) t.click(); }, 30); }
+          var tc = e.target.closest("a[data-track]");
+          if (tc) { var id = ($(".x-id", tc) || {}).textContent || ""; setTimeout(function () { var el = document.getElementById("tr-" + id.replace("GDP-", "")); if (el) el.closest(".x-track").scrollIntoView({ block: "start", behavior: "smooth" }); }, 120); }
+        });
+
+        /* garage (profile): rank path, today, every quest */
+        function garage() {
+          var box = $("#profile-prog"); if (!box) return;
+          var old = $("#garage-x"); if (old) old.remove();
+          var S = GP.state(), certified = P.path.filter(function (p) { return GP.quest(p.id).certified; }).length;
+          var h = '<div id="garage-x" style="display:grid;gap:22px;margin-top:22px">' +
+            '<div class="x-pstats"><div><b>' + S.level + '</b><span>Level \u00b7 ' + esc(S.rank) + '</span></div><div><b>' + S.xp + '</b><span>Total XP (lessons + Shop Bay + challenges)</span></div><div><b>' + certified + ' / ' + P.path.length + '</b><span>Quests proved</span></div><div><b>' + S.fixed + '</b><span>Cars fixed</span></div></div>' +
+            '<div class="x-card">' + GP.dailyHTML({ title: "Today\u2019s work orders" }) + '</div>' +
+            '<div class="x-card"><p class="x-label">Rank path</p><p class="x-muted">One rank for everything you do here: lessons, quizzes, Shop Bay jobs and daily work orders.</p>' + GP.rankPathHTML() + '</div>' +
+            '<div class="x-card"><p class="x-label">Quest board</p><p class="x-muted">Each lesson is a quest: study it, pass the check, then prove it on a broken car.</p><ul class="x-plist">' +
+            P.path.map(function (p) { var q = GP.quest(p.id); return '<li><span class="x-libst" data-s="' + (q.certified ? "c" : q.done ? "n" : "") + '">' + (q.certified ? "\u2713 Proved" : q.done + " / " + q.total) + '</span><span class="x-id">' + p.id + '</span><b>' + esc(p.n) + '</b><button class="x-btn x-btn--ghost" type="button" data-open-lesson="' + p.i + '" aria-label="Open ' + esc(p.id + " " + p.n) + '">Open</button></li>'; }).join("") + '</ul></div></div>';
+          box.insertAdjacentHTML("beforeend", h);
+        }
+
+        /* lesson: quest card, jump bar, tap-to-explain terms */
+        var TERMS = {
+          "OSHA": "Occupational Safety and Health Administration: the U.S. agency that sets and enforces workplace safety rules.",
+          "NIOSH": "National Institute for Occupational Safety and Health: researches hazards and recommends exposure limits.",
+          "PEL": "Permissible exposure limit: OSHA's legal maximum exposure to a hazard, usually averaged over a shift.",
+          "TWA": "Time-weighted average: an exposure averaged over a work shift, usually 8 hours.",
+          "IDLH": "Immediately dangerous to life or health: a level that can kill, cause lasting harm, or stop you escaping.",
+          "dBA": "Decibels, A-weighted: sound level measured the way human hearing responds.",
+          "SDS": "Safety data sheet: the maker's sheet on a chemical's hazards, PPE, first aid and disposal.",
+          "PPE": "Personal protective equipment: glasses, gloves, hearing protection and the like.",
+          "ANSI": "American National Standards Institute: publishes consensus standards (for example Z87.1 for eye protection).",
+          "ASME": "American Society of Mechanical Engineers: publishes standards such as PASE for jacks and jack stands.",
+          "PASE": "ASME's standard for portable automotive service equipment: jacks, jack stands and similar gear.",
+          "ALI": "Automotive Lift Institute: certifies vehicle lifts and publishes lift safety standards.",
+          "CAT III": "A meter safety category for building wiring and distribution circuits. The CAT rating says which circuits a meter can safely measure.",
+          "GFCI": "Ground-fault circuit interrupter: cuts power fast if current leaks to ground.",
+          "OBD-II": "On-board diagnostics, second generation: the standard self-test and code system on U.S. cars since the 1996 model year.",
+          "DTC": "Diagnostic trouble code, like P0562. It points to a circuit or system, not a part.",
+          "MIL": "Malfunction indicator lamp: the check engine light.",
+          "PID": "Parameter ID: one live-data value a module reports, like rpm or coolant temperature.",
+          "ECM": "Engine control module: the engine's computer.",
+          "PCM": "Powertrain control module: one computer running engine and transmission.",
+          "BCM": "Body control module: runs lights, locks, wipers and other body features.",
+          "CAN": "Controller Area Network: the two-wire network the car's modules use to share data.",
+          "KOEO": "Key on, engine off.",
+          "KOER": "Key on, engine running.",
+          "DMM": "Digital multimeter: measures volts, ohms and amps.",
+          "BMS": "Battery management system: watches and balances the cells of a battery pack.",
+          "HV": "High voltage. In vehicles it generally means above 60 V DC: lethal, and only for trained, equipped techs.",
+          "COP": "Coil-on-plug: one ignition coil sits directly on each spark plug.",
+          "TDC": "Top dead center: the piston at the very top of its stroke.",
+          "RPM": "Revolutions per minute.",
+          "MAF": "Mass airflow sensor: measures the air entering the engine.",
+          "MAP": "Manifold absolute pressure sensor: reads intake manifold pressure (engine load).",
+          "TPS": "Throttle position sensor.",
+          "ECT": "Engine coolant temperature sensor.",
+          "IAT": "Intake air temperature sensor.",
+          "EVAP": "Evaporative emission system: traps fuel vapor so it does not escape the tank.",
+          "PWM": "Pulse-width modulation: switching on and off fast, varying the on-time to control a part.",
+          "ABS": "Anti-lock braking system.",
+          "CVT": "Continuously variable transmission.",
+          "DCT": "Dual-clutch transmission.",
+          "ATF": "Automatic transmission fluid.",
+          "voltage drop": "Volts lost across a wire, switch or connection while current flows. Small is good; a big drop means resistance."
+        };
+        var tip = null;
+        function closeTip() { if (tip) { tip.remove(); tip = null; } $$(".x-term[aria-expanded=true]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); }); }
+        document.addEventListener("click", function (e) {
+          var t = e.target.closest(".x-term");
+          if (!t) { if (!e.target.closest(".x-tip")) closeTip(); return; }
+          var was = t.getAttribute("aria-expanded") === "true"; closeTip(); if (was) return;
+          tip = document.createElement("div"); tip.className = "x-tip"; tip.setAttribute("role", "tooltip");
+          tip.innerHTML = "<b>" + esc(t.getAttribute("data-term")) + "</b>" + esc(t.getAttribute("data-def"));
+          document.body.appendChild(tip);
+          var r = t.getBoundingClientRect(), w = tip.offsetWidth;
+          tip.style.left = Math.max(12, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 12)) + "px";
+          tip.style.top = (window.scrollY + r.bottom + 8) + "px";
+          t.setAttribute("aria-expanded", "true");
+        });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeTip(); });
+        window.addEventListener("hashchange", closeTip);
+
+        function reEsc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+        function terms(read, les) {
+          var dict = {}, own = {};
+          (les.glossary || []).forEach(function (g) { dict[g.term] = g.def; own[g.term.toLowerCase()] = 1; });
+          for (var k in TERMS) if (!own[k.toLowerCase()]) dict[k] = TERMS[k];
+          var keys = Object.keys(dict).sort(function (a, b) { return b.length - a.length; }), used = {}, extra = [];
+          var nodes = [], walker = document.createTreeWalker(read, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+            var p = n.parentNode; if (!p || p.closest(".x-gl, h2, h3, .x-label, .x-term, button, figure, .x-jump, .x-lr-step__n, a")) return NodeFilter.FILTER_REJECT;
+            return n.nodeValue.trim().length > 2 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          keys.forEach(function (k) {
+            var cs = (k.match(/[A-Z]/g) || []).length >= 2, re = new RegExp("(^|[^A-Za-z0-9])(" + reEsc(k) + ")(?![A-Za-z0-9])", cs ? "" : "i");
+            for (var i = 0; i < nodes.length; i++) {
+              var n = nodes[i], m = re.exec(n.nodeValue); if (!m) continue;
+              var at = m.index + m[1].length, mid = n.splitText(at), rest = mid.splitText(m[2].length);
+              var b = document.createElement("button"); b.type = "button"; b.className = "x-term"; b.textContent = mid.nodeValue;
+              b.setAttribute("data-term", k); b.setAttribute("data-def", dict[k]); b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", mid.nodeValue + ": tap for the meaning");
+              mid.parentNode.replaceChild(b, mid); nodes.splice(i, 1, n, rest); used[k] = 1; if (!own[k.toLowerCase()]) extra.push(k);
+              break;
+            }
+          });
+          var gl = $("#ls-gloss", read);
+          if (extra.length) {
+            var html = '<p class="x-label" style="margin-top:22px">More shop words used in this lesson</p><dl class="x-gl">' + extra.map(function (k) { return "<div><dt>" + esc(k) + "</dt><dd>" + esc(dict[k]) + "</dd></div>"; }).join("") + "</dl>";
+            if (gl) gl.insertAdjacentHTML("beforeend", html);
+            else { var chk = $("#ls-check", read); var sec = '<section class="x-lr-sec" id="ls-gloss"><p class="x-label">Glossary</p><h2>Terms in this lesson</h2>' + html + '</section>'; if (chk) chk.insertAdjacentHTML("beforebegin", sec); else read.insertAdjacentHTML("beforeend", sec); }
+          }
+        }
+        var jio = null;
+        function jumpBar(read, les) {
+          var items = les.steps.map(function (s, i) { return ['ls-s-' + i, 'Step ' + (i + 1), s.h]; });
+          if ($("#ls-lab", read)) items.push(["ls-lab", "Lab", "Hands-on lab"]);
+          if ($("#ls-safety", read)) items.push(["ls-safety", "Safety", "Before you start"]);
+          if ($("#ls-gloss", read)) items.push(["ls-gloss", "Terms", "Glossary"]);
+          var bar = document.createElement("nav"); bar.className = "x-jump"; bar.setAttribute("aria-label", "Jump to a part of this lesson");
+          bar.innerHTML = items.map(function (x) { return '<button type="button" data-jump="' + x[0] + '" title="' + esc(x[2]) + '">' + esc(x[1]) + '</button>'; }).join("") +
+            ($("#ls-check", read) ? '<button type="button" class="x-jump__q" data-take-quiz>Quiz \u2192</button>' : '');
+          read.insertBefore(bar, read.firstChild);
+          bar.addEventListener("click", function (e) { var b = e.target.closest("[data-jump]"); if (!b) return; var el = document.getElementById(b.getAttribute("data-jump")); if (el) { var y = el.getBoundingClientRect().top + window.scrollY - 140; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } });
+          if (jio) jio.disconnect();
+          if ("IntersectionObserver" in window) {
+            jio = new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var id = x.target.id; $$("button[data-jump]", bar).forEach(function (b) { var on = b.getAttribute("data-jump") === id; b.classList.toggle("is-cur", on); if (on && b.scrollIntoView && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - 40; }); }); }, { rootMargin: "-30% 0px -60% 0px" });
+            items.forEach(function (x) { var el = document.getElementById(x[0]); if (el) jio.observe(el); });
+          }
+        }
+        G.renderQuest = function (id) {
+          var box = $("#ls-quest"), les = G.lessonData && G.lessonData(), read = $("#ls-read");
+          if (les && read && !$(".x-jump", read)) { jumpBar(read, les); terms(read, les); }
+          if (!box) return;
+          if (!les) { box.hidden = true; return; }
+          var q = GP.quest(id), url = GP.practiceUrl(id);
+          box.hidden = false;
+          box.innerHTML = '<div class="x-lsq__h"><p class="x-label">Lesson quest \u00b7 ' + q.done + ' / ' + q.total + (q.certified ? ' \u00b7 proved' : '') + '</p>' + (url ? '<a class="x-btn x-btn--outline" href="' + esc(url) + '">Practice in the Shop Bay</a>' : '<span class="x-mono x-muted">Shop Bay jobs for this track are coming</span>') + '</div>' + GP.questHTML(id);
+        };
+        function refresh() { hud(); hub(); if (G.view === "profile") garage(); var id = G.lessonId && G.lessonId(); if (id && G.renderQuest && $("#ls-quest") && !$("#ls-quest").hidden) G.renderQuest(id); }
+        P.on(refresh);
+        var oh = G.hooks.home; G.hooks.home = function () { if (oh) oh(); hub(); };
+        var op = G.hooks.profile; G.hooks.profile = function () { if (op) op(); garage(); };
+        /* re-render after a trip to the Shop Bay in another tab */
+        window.addEventListener("storage", function (e) { if (e.key === "gdp-player" || e.key === "gdp-sim-xp" || (e.key || "").indexOf("gdp-progress-") === 0) refresh(); });
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+        refresh(); GP.check();
+        var id0 = G.lessonId && G.lessonId(); if (id0) G.renderQuest(id0);
+      })();
+    </script>
+    <script src="firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script>
+      /* Google sign-in via Firebase Authentication, with a guest-mode fallback. */
+      (function () {
+        try {
+          var gBtn = document.getElementById("g-signin"), note = document.getElementById("g-note");
+          var userBtn = document.getElementById("user-btn"), menu = document.getElementById("user-menu");
+          var origBtn = userBtn ? userBtn.innerHTML : "", googleOn = false, auth = null;
+          var showNote = function (msg) { if (note && msg) { note.textContent = msg; note.hidden = false; } };
+          var esc = function (s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+          var sandboxed = false;
+          try { if (window.origin === "null") sandboxed = true; var k = "__gdp_t"; window.localStorage.setItem(k, "1"); window.localStorage.removeItem(k); } catch (e) { sandboxed = true; }
+
+          if (sandboxed || typeof firebase === "undefined" || !window.GDP_FIREBASE_CONFIG) { showNote(); return; }
+
+          try {
+            var app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(window.GDP_FIREBASE_CONFIG);
+            auth = firebase.auth(app);
+          } catch (e) { showNote(); return; }
+
+          function showUser(u) {
+            var name = (u.displayName || u.email || "Member").trim(), first = name.split(/\s+/)[0];
+            var initial = esc(first.charAt(0).toUpperCase() || "G");
+            var av = u.photoURL
+              ? '<span class="x-av x-av--g"><img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + initial + '\'" /></span>'
+              : '<span class="x-av x-av--g">' + initial + "</span>";
+            userBtn.innerHTML = av + "<span>" + esc(first) + '</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+            userBtn.setAttribute("aria-label", "Account menu for " + name);
+            var em = menu.querySelector(".x-menu__email");
+            if (!em) { em = document.createElement("p"); em.className = "x-menu__email"; menu.insertBefore(em, menu.firstChild); }
+            em.textContent = u.email || "";
+            em.hidden = !u.email;
+            var ph = document.getElementById("h-profile"); if (ph) ph.textContent = name;
+          }
+          function clearUser() {
+            userBtn.innerHTML = origBtn; userBtn.setAttribute("aria-label", "Account menu");
+            var ph = document.getElementById("h-profile"); if (ph) ph.textContent = "Your profile";
+            var em = menu.querySelector(".x-menu__email"); if (em) em.parentNode.removeChild(em);
+          }
+
+          auth.onAuthStateChanged(function (u) {
+            try {
+              if (u) {
+                googleOn = true; showUser(u);
+                if (window.G) G.uid = u.uid || null;
+                if (window.G && G.setUser) G.setUser(true);
+                var d = document.getElementById("signin"); if (d && d.open) d.close();
+              } else if (googleOn) {
+                googleOn = false; clearUser();
+                if (window.G) G.uid = null;
+                if (window.G && G.setUser) G.setUser(false);
+              }
+            } catch (e) {}
+          }, function () {});
+
+          auth.getRedirectResult().catch(function (e) { if (e && e.code === "auth/unauthorized-domain") showNote(); });
+
+          gBtn.addEventListener("click", function () {
+            try {
+              gBtn.disabled = true;
+              var provider = new firebase.auth.GoogleAuthProvider();
+              auth.signInWithPopup(provider).catch(function (e) {
+                var c = e && e.code;
+                if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") {
+                  return auth.signInWithRedirect(provider).catch(function () { showNote(); });
+                }
+                if (c === "auth/unauthorized-domain") showNote();
+                else if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") showNote("Google sign-in didn't finish. Please try again.");
+              }).then(function () { gBtn.disabled = false; }, function () { gBtn.disabled = false; });
+            } catch (e) { gBtn.disabled = false; showNote(); }
+          });
+
+          document.addEventListener("click", function (e) {
+            try { if (googleOn && e.target.closest && e.target.closest("[data-signout]")) auth.signOut().catch(function () {}); } catch (err) {}
+          });
+        } catch (e) {
+
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+# Gidipea team checklist
+
+Shared task list for the founder and every AI working on Gidipea. Paths are relative to the source root.
+Read AGENTS.md first. Step-by-step notes for each task are in HANDOFF-INSTRUCTIONS.md under the same ID.
+
+## How to claim a task
+
+1. Pick a task whose status is `todo` and whose dependencies are `done`. Prefer the lowest priority number.
+2. **Before editing any file**, set `Status: in progress` and `Owner: <your name/tool>` here (and return this file with your work).
+3. One task per branch / commit / returned zip. Don't bundle unrelated changes.
+4. Run the tests listed in AGENTS.md ("How to test"). Everything must pass; 0 console errors; no overflow at 375 / 820 / 1280; tap targets >= 44 px.
+5. When done: tick the box, set `Status: done`, add a one-line note (date, what shipped, deploy ID if deployed), and add a CHANGELOG.md entry.
+6. If you stop part-way: leave `Status: in progress`, write what is finished and what is not in the task's notes and in HANDOFF-INSTRUCTIONS.md, so the next agent can continue.
+
+Statuses: `todo`, `in progress`, `done`, `blocked` (say on what), `deferred` (founder decision).
+Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
+
+---
+
+## Process
+
+- [ ] **CP-01 · Progress checkpoints** · Status: in progress (standing rule) · Owner: everyone · P0
+  - What: after each finished milestone, back up, commit, update CHANGELOG + this checklist, run all tests, and (founder or authorised agent only) do a checkpoint deploy. Never deploy a half-broken state.
+  - Files: CHANGELOG.md, TEAM-CHECKLIST.md
+  - Acceptance: every milestone has a CHANGELOG entry with test results; every production deploy has its deploy ID recorded.
+  - Depends on: none
+
+- [x] **DOC-01 · Collaboration handoff docs** · Status: done · Owner: Hark · P0
+  - What: AGENTS.md (+ README.md copy), TEAM-CHECKLIST.md, HANDOFF-INSTRUCTIONS.md, CHANGELOG.md, scripts/, tests/ with repo-relative paths, engine source inside the zip, git repo.
+  - Notes: 2026-12-05. No site code changed; public/ equals live deploy 6b13c9efa29de118126bada7.
+
+## Shop Bay: tools and realism (founder priority, 2026-12-05)
+
+- [ ] **PP-01 · BUG: Power Probe can't read voltage** · Status: todo · Owner: · P0
+  - What: when the Power Probe tip touches a point it must show that point's voltage on its display (like a real Power Probe), with polarity LEDs: red = positive voltage present, green = ground, both off = open/floating. Power-feed and ground-feed (the rocker) keep working as now, with the breaker trip on a short.
+  - Files: public/sim-preview/sim.js (`boardHTML`, `placePoint`, `ppApply`, Power Probe section), public/sim-preview/sim.css (`.pp-*`), public/sim-preview/index.html (#p-pprobe) if markup changes. Engine not needed (`Scenario.probe(point, 'BAT/NEG', 'V', key)` already returns volts).
+  - Acceptance: tip on Battery + reads about battery voltage with the red LED; tip on chassis ground reads 0.0 V with the green LED; tip on an open/floating wire shows no LED and "OPEN"/"----"; reading follows the key position and unplugged connectors; the existing power/ground apply results, warnings and -10 penalty are unchanged; a new test in tests/test_game.py (or a new tests/test_pprobe.py) covers these cases; 0 console errors.
+  - Depends on: none
+
+- [ ] **SCN-01 · Realistic scan tool (Topdon / Thinkcar / Autel style)** · Status: todo · Owner: · P0
+  - What: the scan tool should look and behave like a pro tablet scanner: boot screen, vehicle ID screen (VIN-style build, config words), "Auto scan" system list with per-module status (OK / codes / no comm) and a progress sweep, DTC list per module with status (current / pending / history) and a freeze-frame view, live data with PID list and line graphs over time, clear codes with confirm, and the existing DRIVE action. **Keep gold for the scan tool** (it is the only gold in the product).
+  - Files: public/sim-preview/sim.js (scan section: `renderScan`, `doScan`, `doClear`, `doDrive`, `readLive`), sim.css (`.scantool`, `.st-*`), index.html (#p-scan). Possibly a new file public/sim-preview/scantool.js.
+  - Acceptance: all data still comes from the engine (`scanCodes`, `freezeFrame`, `clearCodes`, `drive`, live PIDs); no invented PID values; codes/titles unchanged; existing hint and scoring flow unchanged; works at 375 / 820 / 1280; reduced motion respected; tests/test_game.py passes (update selectors only if needed, keep the checks' intent).
+  - Depends on: none
+
+- [ ] **DMM-01 · Realistic multimeter with rotary dial** · Status: todo · Owner: · P0
+  - What: a realistic DMM face: rotary dial (V DC, V AC, Ω, continuity with beep, A), auto-range readout with unit annunciators, readout settling animation, probe leads that visibly clip/touch on, RED/BLACK jacks. Readings must come from the circuit being probed.
+  - Files: public/sim-preview/sim.js (multimeter section: `resetDmm`, `dial`, `showOnDmm`, `pbRead`, `boardHTML`), sim.css (`.dmm`, `.lcd`, `.dial`, `.knob`), index.html (#p-meter).
+  - Acceptance: V DC and Ω behave as today (same numbers, same spec judging and citations); continuity beeps (WebAudio, muted when the user prefers, never auto-plays before a tap) under a stated threshold that is cited or labelled design; V AC and A positions exist but only show a reading where the engine supplies one; otherwise the display explains why (no invented numbers); dial is keyboard and touch operable, targets >= 44 px.
+  - Depends on: none. (Real amps/AC readings need ENG-02.)
+
+- [ ] **PP-02 · Realistic Power Probe look** · Status: todo · Owner: · P1
+  - What: Power Probe body with tip, rocker switch, LCD and polarity LEDs; tip touching animation; breaker reset button. Replace the current yellow accent with the product palette (gold is reserved for the scan tool).
+  - Files: sim.js (Power Probe section), sim.css (`--c-pprobe`, `.pp-*`).
+  - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
+  - Depends on: PP-01
+
+- [ ] **FUS-01 · Interactive fuse boxes** · Status: todo · Owner: · P0
+  - What: an under-hood box (PDC-U) and interior panel (PDC-I) drawn from the car data (`fuses[].box`, `relays[].box`, ratings, descriptions) with a lid diagram (legend), labelled fuses coloured by rating, top test points on each fuse (test with the meter or a test light), and pull / inspect a fuse with an animation where a blown link is visible. Ties into existing fuse faults (template T-FUSE-OPEN and T-FEED-SHORT-GND).
+  - Files: new public/sim-preview/fusebox.js (+ styles in sim.css or a new fusebox.css), small hooks in sim.js (tool tray / part picker / repair "replace fuse"), index.html (panel markup). Uses existing test points `FUSE:<id>/in`, `FUSE:<id>/out`, `FUSE:<id>`.
+  - Acceptance: every fuse and relay in the car data appears in the right box; meter readings across the top test points come from the engine; pulling a fuse shows intact vs blown from the engine state (not from a random roll); pulling/inspecting costs shop time like other checks and is logged in work notes; replacing a fuse goes through the existing repair flow (comeback if the short is still there); a blown-fuse job can be solved fully from the fuse box; animation respects reduced motion; tests cover one blown-fuse job end to end.
+  - Depends on: none (nicer after DMM-01)
+
+- [ ] **CAR-01 · Visible car with zoom-to-test-point** · Status: todo · Owner: · P1
+  - What: a stylized 2D / 2.5D car illustration (technical-illustration quality, not clip art) as the job screen's stage. Picking a test point or part pans/zooms the "camera" smoothly to that spot (fuse box, battery, starter, a connector, a sensor). Not VR.
+  - Files: new public/sim-preview/car-stage.js + SVG art in public/sim-preview/img/ or svg/, hooks in sim.js (`showPart`, `syncBoardTo`, `jumpToProbe`), sim.css.
+  - Acceptance: every part kind in `partList()` maps to a location on the car; zoom animation <= 600 ms, reduced-motion = instant; works at 375 / 820 / 1280 without overflow; no performance jank on a mid phone (no layout thrash, use transforms).
+  - Depends on: none (works best with FUS-01)
+
+- [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
+  - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
+  - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
+  - Acceptance: all honour `prefers-reduced-motion`; 0 console errors; no test regressions.
+  - Depends on: SCN-01, DMM-01, FUS-01, CAR-01 (do each tool's animation inside its own task where possible)
+
+## Game layer (gdp-player.js)
+
+- [ ] **GAM-01 · Weekly challenges** · Status: todo · Owner: · P1
+  - What: 3 weekly challenges (one learn, one Shop Bay, one wild), same set for everyone in a week, reset Monday 00:00 local time, bigger XP than daily (about 100-150) plus a weekly sweep bonus; shown with progress (for example 2 / 5) on Your garage (quest board area) and optionally the Shop Bay start screen.
+  - Files: public/gdp-player.js (new WEEKLY list, `weekKey`, `weeklyTally`, `weekly()`, `weeklyHTML()`, award inside `check()`), public/index.html (garage block), sim.js (`renderHud` if shown in the Shop Bay).
+  - Acceptance: computed only from logged events (no new store); claimed once per week; XP lands in the one shared rank; toasts on completion; tests for week rollover (fake dates).
+  - Depends on: none
+
+- [ ] **GAM-02 · Badges with unlock pop-up** · Status: todo · Owner: · P1
+  - What: earned achievements (first lesson, first quiz pass, perfect quiz, first fix, 5 / 25 fixes, three-star fix, no-hint fix, first Tech / Master fix, 3- and 7-day streaks, 5-fix streak, first quest proved, track complete, daily sweep, weekly sweep, rank reached). Shown on Your garage (earned + locked with "how to earn"), with an accessible unlock pop-up (one summary pop-up when several unlock at once, for example for existing players).
+  - Files: public/gdp-player.js (BADGES list, `badges()`, `badgeCheck()` called from `check()`, pop-up UI), public/index.html (garage block), sim.js (call after a job; don't cover the results card awkwardly).
+  - Acceptance: badges derive from existing stores so they are retroactive; store only the earned date (`gdp-player.badges`); pop-up is a dialog with focus on its button and Escape to close; no gold (gold is the scan tool's); emblem art is technical/industrial.
+  - Depends on: GAM-01 for the weekly-sweep badge (others independent)
+
+- [ ] **GAM-03 · "One more job" nudge** · Status: todo · Owner: · P1
+  - What: a short nudge on the Shop Bay start screen and on the results card that names the nearest goal: an unfinished daily/weekly challenge one fix away, XP to the next level/rank, a badge one fix away, or keeping the fix streak alive.
+  - Files: public/gdp-player.js (`nudge()`), sim.js (`renderHud`, `finish`), sim.css, index.html (#scr-bay, #win-card).
+  - Acceptance: always truthful (computed from state), never more than one line + one button, tap target >= 44 px, sits next to the Next customer button.
+  - Depends on: nicer after GAM-01 and GAM-02
+
+## Shop Bay content and engine
+
+- [ ] **JOB-01 · Drivetrain Shop Bay jobs (ABS wheel-speed sensor)** · Status: todo · Owner: · P2
+  - What: Shop Bay jobs so the Drivetrain lesson quests (GDP-DRV-101..103) get a "Prove it" step. Most realistic first job: an ABS wheel-speed sensor circuit fault (car data already has WSS-LF/RF/LR/RR components, BRK circuits, and the sourced WSS-1 expected values).
+  - Files: vehicle/gen_car.py (test points for BRK), vehicle/engine/fault-templates.json and gdp-fault-engine.js (template + monitor + codes), vehicle/gen_svg.py (BRK sheet, see SVG-03), then scripts/sync-engine.sh; public/gdp-player.js (PRACTICE entries for GDP-DRV-*); sim.js (system names).
+  - Acceptance: only sourced specs (WSS-1 and cited sources) or values labelled design; DTCs only from data/obdex (no maker-specific codes invented); `node vehicle/engine/test.js` and `python3 vehicle/validate.py` pass; check-sync OK; the DRV quests show 3 steps and can be completed.
+  - Depends on: ENG-01 (engine lock), SVG-03
+
+- [ ] **JOB-02 · EV / hybrid Shop Bay jobs** · Status: todo · Owner: · P2
+  - What: jobs for GDP-EVH-101..104 (for example a loss-of-isolation fault judged against the sourced HV-5 threshold, or a 12 V-side contactor/interlock feed fault). HV configs are currently future stubs. Safety first: the game must enforce the de-energize / prove-dead procedure before any HV measurement, and keep every HV safety note.
+  - Files: as JOB-01 plus the HV configs in gen_car.py.
+  - Acceptance: as JOB-01; HV values only from HV-1..HV-5 sources (HV-4 pack voltages are design values and must be labelled so).
+  - Depends on: ENG-01, SVG-05
+
+- [ ] **ENG-01 · Engine lock / single editor** · Status: todo (standing) · Owner: · P2
+  - What: only one agent changes vehicle/engine/ at a time. Claim this task while you do; release it when tests pass and copies are synced.
+
+- [ ] **ENG-02 · Amps and AC volts from the engine** · Status: todo · Owner: · P3
+  - What: engine support for current (amp clamp / inline) and AC voltage readings so the DMM's A and V AC positions can show real values. Only sourced or physics-derived numbers.
+  - Files: vehicle/engine/gdp-fault-engine.js, test.js. Depends on: ENG-01.
+
+- [ ] **SPEC-01 · Unsourced signal specs** · Status: todo · Owner: · P2
+  - What: close the remaining unsourced or generated values: CAN pin voltages and other sensor signal pins that still return "TBD-unsourced", high-resistance voltage drops that are generated numbers, scope waveforms for pulsed drivers, MAP / fuel-trim / ECT effects of vacuum leak, misfire and dead fan, lamp-outage B-codes (maker-specific). See vehicle/engine/README.md "gaps".
+  - Files: vehicle/SOURCED-SPECS-*.md (add sources), vehicle/gen_car.py (expected_values), engine.
+  - Acceptance: each new number has a cited source in `sources` with URL; validate.py PASS; engine tests pass.
+
+- [ ] **SVG-01 · Wiring sheet: lighting** · Status: todo · Owner: · P2 · Files: vehicle/gen_svg.py → public/sim-preview/svg/ · Acceptance: 0 label overlaps (gen_svg's check), clickable test points (g.tp with data-tp), all 18 v1 configs render.
+- [ ] **SVG-02 · Wiring sheet: body / BCM** · Status: todo · Owner: · P2 · same files and acceptance as SVG-01
+- [ ] **SVG-03 · Wiring sheet: brakes / ABS** · Status: todo · Owner: · P2 · same; needed by JOB-01
+- [ ] **SVG-04 · Wiring sheet: SRS (restraints)** · Status: todo · Owner: · P3 · same; must carry SRS safety notes (no probing airbag circuits with a test light/Power Probe)
+- [ ] **SVG-05 · Wiring sheet: high voltage** · Status: todo · Owner: · P2 · same; needed by JOB-02; orange HV cabling per HV-3
+- [ ] **SVG-06 · Wiring sheets: steering and driveline** · Status: todo · Owner: · P3 · same
+
+## Site and platform
+
+- [ ] **SYNC-01 · Cross-device progress (Firestore)** · Status: todo · Owner: · P2
+  - What: signed-in Google users keep lessons progress, `gdp-player` and `gdp-sim-xp` across devices via Firestore (free Spark plan), guests stay on localStorage, with a merge on first sign-in (never lose local progress).
+  - Files: public/index.html (sign-in block), new public/gdp-sync.js, sim-preview/index.html (load it), Firestore security rules (per-user documents only).
+  - Acceptance: works on gidipea.netlify.app; offline-safe; security rules reviewed; no secrets in the repo.
+  - Depends on: none (needs founder access to the Firebase console)
+
+- [ ] **DOM-01 · Domain move (gidipea.netlify.app → own domain)** · Status: todo · Owner: founder · P2
+  - Checklist: links are already relative; add the new domain (and www) to Firebase Authorized domains before switching; Netlify custom domain + HTTPS; optional 301 from netlify.app after sign-in works; add canonical + Open Graph tags with the new absolute domain at move time; decide whether /sim-preview/ stays noindex (_headers); localStorage progress is per origin, so plan SYNC-01 or a one-time export/import link first; YouTube embeds use location.origin (no change).
+
+- [ ] **UI-01 · Gold-only-for-scan-tool consistency** · Status: todo · Owner: · P3
+  - What: audit sim.css for yellow/gold outside the scan tool (Power Probe `--c-pprobe`, tip marker `#FFC531`) and move them to the palette. Covered by PP-02 for the probe.
+
+- [ ] **LEG-01 · Legal pages** · Status: todo · Owner: founder · P2 · terms, privacy, disclaimer ("educational only, follow the manufacturer's procedures and specs").
+- [ ] **COM-01 · Community view** · Status: todo · Owner: · P3 · threads, filters, ask/share, thread detail with accepted answer (placeholder view exists in index.html, data-view="community").
+- [ ] **PRJ-01 · Projects view** · Status: todo · Owner: · P3 · placeholder exists (data-view="projects").
+- [ ] **LES-01 · Lesson depth expansion** · Status: todo · Owner: · P2 · split each module into several deep lessons; curriculum stays data-driven in gidipea-lessons.js. Every fact cited.
+- [ ] **ILL-01 · Illustration overhaul** · Status: todo · Owner: · P2 · technical-illustration-grade diagrams per lesson (FND-101 first), 2x PNG review, no label overlaps.
+
+## Deferred / founder-only
+
+- [ ] **TTS-01 · Narration voice quality** · Status: deferred · Owner: founder · Do not work on TTS or narration voice until the founder reopens it.
+- [ ] **VID-01 · Lesson videos and YouTube** · Status: founder-only · Do not change video visibility or anything on YouTube. Video data for the Watch tab lives in public/gidipea-videos.js.

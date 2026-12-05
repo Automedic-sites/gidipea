@@ -1,0 +1,204 @@
+/* Gidipea player layer (2026-12-05 human review): ONE rank, XP, streak, daily challenges and learn-it -> prove-it quests
+   shared by the lesson site (index.html) and the Shop Bay game (sim-preview/). Pure localStorage, same origin, no backend.
+   Reads:  lesson progress  "gdp-progress-<uid|guest>" (key of the signed-in user is stored in "gdp-progress-key")
+           Shop Bay profile "gdp-sim-xp"
+   Writes: "gdp-player" { v, ev:[{d,k,...}], claimed:{ "YYYY-MM-DD": [challengeId] }, bonus }
+   Removes nothing from either app: both keep their own stores; this file only adds a layer on top. */
+(function (root) {
+  'use strict';
+  var KEY = 'gdp-player';
+  var RANKS = [[1, 'Shop Rookie', 'Your first work orders. Learn the safety rules, then fix your first car.'],
+    [2, 'Lube Tech', 'You can find your way around a battery and a meter. Try your first Tech job.'],
+    [4, 'Junior Tech', 'Relays, drivers and sensor feeds. Tech jobs are your bread and butter now.'],
+    [6, 'Line Tech', 'You prove before you replace. Try a Master job: CAN networks and modules.'],
+    [9, 'Senior Tech', 'Customers ask for you by name. Chase three-star Master fixes.'],
+    [12, 'Master Tech', 'You read wiring diagrams like a map. Help the next rookie.'],
+    [16, 'Shop Legend', 'Every track, every bay. The shop runs on your word.']];
+  /* learn it -> prove it: which Shop Bay jobs prove each lesson. sys = fault systems (engine ids); null = any job at that level or above */
+  var PRACTICE = {
+    'GDP-FND-101': { lvl: 'apprentice', sys: null, what: 'any Apprentice job (work safe, prove before you fix)' },
+    'GDP-FND-102': { lvl: 'apprentice', sys: null, what: 'any Apprentice job with the multimeter' },
+    'GDP-FND-103': { lvl: 'apprentice', sys: ['IGN', 'FUE'], what: 'an ignition or fuel injection job' },
+    'GDP-FND-104': { lvl: 'tech', sys: ['COL'], what: 'a cooling system job' },
+    'GDP-ELEC-101': { lvl: 'apprentice', sys: null, what: 'any Apprentice job (volts, ohms, voltage drop)' },
+    'GDP-ELEC-102': { lvl: 'apprentice', sys: null, what: 'any job, using the wiring diagram' },
+    'GDP-ELEC-103': { lvl: 'apprentice', sys: ['CHG', 'STR'], what: 'a battery, cable or charging job' },
+    'GDP-ELEC-104': { lvl: 'apprentice', sys: ['STR'], what: 'a starting system job' },
+    'GDP-ELEC-105': { lvl: 'apprentice', sys: ['IGN'], what: 'an ignition coil job' },
+    'GDP-DIAG-101': { lvl: 'apprentice', sys: null, what: 'any job that starts with a scan' },
+    'GDP-DIAG-102': { lvl: 'tech', sys: null, what: 'any Tech job (sensor feeds, drivers)' },
+    'GDP-DIAG-103': { lvl: 'tech', sys: null, what: 'any Tech job' },
+    'GDP-DIAG-104': { lvl: 'master', sys: ['NET'], what: 'a Master CAN network job' }
+  };
+  var LVL_RANK = { apprentice: 0, tech: 1, master: 2 };
+  var SYS_NAME = { STR: 'starting', CHG: 'charging', IGN: 'ignition', FUE: 'fuel injection', AIR: 'intake', EVP: 'EVAP', EXH: 'exhaust', COL: 'cooling', LGT: 'lighting', BDY: 'body', NET: 'CAN network', FUSE: 'fuse & relay' };
+
+  /* daily challenges: 3 a day (one learn, one Shop Bay, one wild card), same set for everyone on a given date */
+  var CH = [
+    { id: 'l-study', g: 'learn', xp: 25, t: 'Study a lesson', s: 'Finish the slides (or the video) of any lesson.', ok: function (x) { return x.study >= 1; } },
+    { id: 'l-pass', g: 'learn', xp: 30, t: 'Pass a quiz', s: 'Score 80% or better on any lesson quiz.', ok: function (x) { return x.pass >= 1; } },
+    { id: 'l-ace', g: 'learn', xp: 40, t: 'Ace a quiz', s: 'Get every question right on a lesson quiz.', ok: function (x) { return x.ace >= 1; } },
+    { id: 's-fix', g: 'bay', xp: 30, t: 'Fix a customer\u2019s car', s: 'Close one Shop Bay job with the right repair.', ok: function (x) { return x.fix >= 1; } },
+    { id: 's-nohint', g: 'bay', xp: 35, t: 'No whispers', s: 'Fix a Shop Bay job without asking Torque.', ok: function (x) { return x.nohint >= 1; } },
+    { id: 's-book', g: 'bay', xp: 35, t: 'Beat the book', s: 'Fix a job at or under book time.', ok: function (x) { return x.book >= 1; } },
+    { id: 's-clean', g: 'bay', xp: 35, t: 'Right first time', s: 'Fix a job with no comeback.', ok: function (x) { return x.clean >= 1; } },
+    { id: 'w-tech', g: 'wild', xp: 45, t: 'Step up to Tech', s: 'Fix a Tech or Master level job.', ok: function (x) { return x.tech >= 1; } },
+    { id: 'w-two', g: 'wild', xp: 40, t: 'Double shift', s: 'Fix two Shop Bay jobs today.', ok: function (x) { return x.fix >= 2; } },
+    { id: 'w-loop', g: 'wild', xp: 50, t: 'Learn it, prove it', s: 'Pass a quiz AND fix a car on the same day.', ok: function (x) { return x.pass >= 1 && x.fix >= 1; } },
+    { id: 'w-two-lessons', g: 'wild', xp: 40, t: 'Two-lesson night', s: 'Study two different lessons today.', ok: function (x) { return x.studyIds >= 2; } }
+  ];
+  var SWEEP = 50;
+
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function json(k, d) { try { var r = ls(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function day(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function xpFor(n) { return 100 * (n - 1) * n; }
+  function levelOf(xp) { var n = 1; while (xp >= xpFor(n + 1)) n++; return n; }
+  function rankOf(n) { var r = RANKS[0]; RANKS.forEach(function (x) { if (n >= x[0]) r = x; }); return r; }
+  function nextRankOf(n) { for (var i = 0; i < RANKS.length; i++) if (RANKS[i][0] > n) return RANKS[i]; return null; }
+
+  function store() { var s = json(KEY, null); if (!s || typeof s !== 'object') s = {}; s.v = 1; s.ev = Array.isArray(s.ev) ? s.ev : []; s.claimed = s.claimed || {}; s.bonus = +s.bonus || 0; return s; }
+  function save(s) { if (s.ev.length > 600) s.ev = s.ev.slice(-600); ls(KEY, JSON.stringify(s)); }
+  function lessons() { var k = ls('gdp-progress-key') || 'gdp-progress-guest'; var d = json(k, null); return d && d.lessons ? d : { lessons: {}, days: [] }; }
+  function sim() { var p = json('gdp-sim-xp', null); return p && typeof p === 'object' ? p : { xp: 0, jobs: 0, fixed: 0, streak: 0, best: 0, stars: 0 }; }
+  function lessonXp(d) { var s = 0; for (var id in d.lessons) { var l = d.lessons[id]; s += (l.slides ? 20 : 0) + (l.video ? 20 : 0) + (l.best || 0) * 10; } return s; }
+
+  var GP = {
+    RANKS: RANKS, PRACTICE: PRACTICE, xpFor: xpFor, levelOf: levelOf, rankOf: rankOf, day: day,
+    sysName: function (s) { return SYS_NAME[s] || s; },
+    /* the lesson site logs study and quiz events; the Shop Bay logs finished jobs */
+    log: function (e) { var s = store(); e.d = e.d || day(); e.t = Date.now(); s.ev.push(e); save(s); return GP.check(); },
+    events: function (d) { return store().ev.filter(function (e) { return !d || e.d === d; }); },
+    /* xp: 'ext' = everything except the Shop Bay's own profile XP (the game adds its live number itself) */
+    state: function (simXpOverride) {
+      var L = lessons(), P = sim(), s = store(), lx = lessonXp(L), sx = simXpOverride == null ? (+P.xp || 0) : simXpOverride;
+      var xp = lx + sx + s.bonus, n = levelOf(xp), r = rankOf(n), nr = nextRankOf(n);
+      return { xp: xp, lessonXp: lx, simXp: sx, bonus: s.bonus, ext: lx + s.bonus, level: n, rank: r[1], rankLine: r[2], next: nr, nextAt: nr ? xpFor(nr[0]) : null,
+        pct: Math.round(100 * (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n))), toNextLevel: xpFor(n + 1) - xp, streak: GP.streak(), fixed: +P.fixed || 0, jobs: +P.jobs || 0, stars: +P.stars || 0 };
+    },
+    streak: function () {
+      var days = {}; (lessons().days || []).forEach(function (d) { days[d] = 1; }); store().ev.forEach(function (e) { days[e.d] = 1; });
+      var d = new Date(), n = 0; if (!days[day(d)]) d.setDate(d.getDate() - 1);
+      while (days[day(d)]) { n++; d.setDate(d.getDate() - 1); }
+      return n;
+    },
+    tally: function (d) {
+      var x = { study: 0, studyIds: 0, pass: 0, ace: 0, fix: 0, nohint: 0, book: 0, clean: 0, tech: 0 }, ids = {};
+      GP.events(d || day()).forEach(function (e) {
+        if (e.k === 'study') { x.study++; ids[e.id] = 1; }
+        if (e.k === 'quiz' && e.n) { if (e.s / e.n >= 0.8) x.pass++; if (e.s === e.n) x.ace++; }
+        if (e.k === 'job' && e.won) { x.fix++; if (!e.hints) x.nohint++; if (e.under) x.book++; if (!e.cb) x.clean++; if (e.lvl === 'tech' || e.lvl === 'master') x.tech++; }
+      });
+      x.studyIds = Object.keys(ids).length; return x;
+    },
+    challenges: function (d) {
+      d = d || day();
+      var seed = 0; for (var i = 0; i < d.length; i++) seed = (seed * 31 + d.charCodeAt(i)) >>> 0;
+      var g = function (k) { return CH.filter(function (c) { return c.g === k; }); };
+      var a = g('learn'), b = g('bay'), w = g('wild');
+      var pick = [a[seed % a.length], b[(seed >>> 3) % b.length], w[(seed >>> 6) % w.length]];
+      var x = GP.tally(d), cl = store().claimed[d] || [];
+      return pick.map(function (c) { return { id: c.id, g: c.g, xp: c.xp, t: c.t, s: c.s, done: c.ok(x), claimed: cl.indexOf(c.id) >= 0 }; });
+    },
+    /* award XP for newly finished challenges (and the 3-of-3 sweep). Returns what was just earned, for a toast. */
+    check: function () {
+      var d = day(), cs = GP.challenges(d), s = store(), cl = s.claimed[d] = s.claimed[d] || [], got = [];
+      cs.forEach(function (c) { if (c.done && cl.indexOf(c.id) < 0) { cl.push(c.id); s.bonus += c.xp; got.push({ t: c.t, xp: c.xp }); } });
+      if (cs.every(function (c) { return c.done; }) && cl.indexOf('sweep') < 0) { cl.push('sweep'); s.bonus += SWEEP; got.push({ t: 'Daily sweep: all three done', xp: SWEEP }); }
+      if (got.length) { save(s); got.forEach(function (g) { GP.toast('Challenge complete \u00b7 ' + g.t, '+' + g.xp + ' XP'); }); }
+      return got;
+    },
+    /* learn it -> prove it quest for one lesson */
+    quest: function (id) {
+      var l = lessons().lessons[id] || {}, pr = PRACTICE[id] || null, steps = [];
+      steps.push({ k: 'study', t: 'Study it', s: 'Slides or video', done: !!(l.slides || l.video) });
+      steps.push({ k: 'check', t: 'Pass the check', s: '80% or better on the quiz', done: !!(l.total && l.best / l.total >= 0.8) });
+      if (pr) steps.push({ k: 'prove', t: 'Prove it in the Shop Bay', s: 'Fix ' + pr.what, done: GP.proved(id) });
+      var n = steps.filter(function (x) { return x.done; }).length;
+      return { id: id, steps: steps, done: n, total: steps.length, certified: n === steps.length, practice: pr };
+    },
+    proved: function (id) {
+      var pr = PRACTICE[id]; if (!pr) return false;
+      return store().ev.some(function (e) { return e.k === 'job' && e.won && LVL_RANK[e.lvl] >= LVL_RANK[pr.lvl] && (!pr.sys || pr.sys.indexOf(e.sys) >= 0); });
+    },
+    practiceUrl: function (id, base) {
+      var pr = PRACTICE[id]; if (!pr) return null;
+      return (base || 'sim-preview/') + '?level=' + pr.lvl + (pr.sys ? '&sys=' + pr.sys.join(',') : '') + '&from=' + encodeURIComponent(id);
+    },
+    /* lesson that teaches a Shop Bay fault system (for "learn it" links from the game) */
+    lessonFor: function (sys, lvl) {
+      var m = { STR: 'GDP-ELEC-104', CHG: 'GDP-ELEC-103', IGN: 'GDP-ELEC-105', FUE: 'GDP-FND-103', COL: 'GDP-FND-104', NET: 'GDP-DIAG-104', AIR: 'GDP-DIAG-102', EVP: 'GDP-DIAG-102', EXH: 'GDP-DIAG-102', LGT: 'GDP-ELEC-102', BDY: 'GDP-ELEC-102', FUSE: 'GDP-ELEC-102' };
+      return m[sys] || (lvl === 'master' ? 'GDP-DIAG-104' : 'GDP-ELEC-101');
+    },
+
+    /* ---------- shared UI (self-styled, gp-* classes) ---------- */
+    css: function () {
+      if (document.getElementById('gp-css')) return;
+      var c = document.createElement('style'); c.id = 'gp-css';
+      c.textContent = [
+        '.gp-daily{display:grid;gap:10px}',
+        '.gp-daily__h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}',
+        '.gp-daily__h b{font-size:18px}.gp-daily__h small{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.7}',
+        '.gp-chs{display:grid;gap:8px;grid-template-columns:1fr}@media(min-width:760px){.gp-chs{grid-template-columns:repeat(3,1fr)}}',
+        '.gp-ch{position:relative;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:12px 14px;border:1.5px solid rgba(127,127,127,.35);border-radius:12px;background:rgba(255,255,255,.04);min-height:44px}',
+        '.gp-ch i{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:800 13px/1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;border:2px solid currentColor;opacity:.85}',
+        '.gp-ch>div{padding-right:34px;min-width:0}',
+        '.gp-ch b{display:block;font-size:15px;line-height:1.25}.gp-ch span{display:block;font-size:13px;opacity:.75;line-height:1.35;margin-top:2px}',
+        '.gp-ch em{position:absolute;top:10px;right:12px;font:700 12px "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:#E85920}',
+        '.gp-ch.is-done{border-color:#2F7D4F;background:rgba(47,125,79,.10)}.gp-ch.is-done i{background:#2F7D4F;border-color:#2F7D4F;color:#fff;opacity:1}.gp-ch.is-done em{color:#2F7D4F}',
+        '.gp-ch[data-g="bay"]:not(.is-done) i{color:#E85920}',
+        '.gp-hud{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;min-height:44px;padding:4px 10px 4px 4px;border-radius:999px;border:1.5px solid rgba(127,127,127,.35)}',
+        '.gp-hud__n{width:32px;height:32px;border-radius:50%;background:#E85920;color:#fff;display:grid;place-items:center;font:800 14px/1 Inter,system-ui,sans-serif;flex:0 0 auto}',
+        '.gp-hud__t{display:flex;flex-direction:column;min-width:0;line-height:1.1}.gp-hud__t b{font-size:13px;white-space:nowrap}',
+        '.gp-hud__bar{display:block;width:72px;height:5px;border-radius:5px;background:rgba(127,127,127,.3);overflow:hidden;margin-top:3px}.gp-hud__bar i{display:block;height:100%;background:#E85920}',
+        '.gp-hud__s{font:700 12px "JetBrains Mono",ui-monospace,monospace;color:#E85920;white-space:nowrap}',
+        '.gp-toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:grid;gap:8px;width:min(420px,calc(100vw - 24px));pointer-events:none}',
+        '.gp-toast{background:#16181B;color:#F6F3EE;border-left:5px solid #E85920;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;justify-content:space-between;gap:12px;font:600 14px/1.35 Inter,system-ui,sans-serif;animation:gpIn .35s ease}',
+        '.gp-toast b{color:#FF9A66;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}',
+        '@keyframes gpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}',
+        '.gp-quest{display:grid;gap:8px}.gp-steps{display:grid;gap:6px;grid-template-columns:1fr;list-style:none;margin:0;padding:0}@media(min-width:640px){.gp-steps{grid-template-columns:repeat(3,1fr)}}',
+        '.gp-steps li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(127,127,127,.45);font-size:14px;line-height:1.3}',
+        '.gp-steps li i{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:800 12px/1 Inter,system-ui,sans-serif;font-style:normal;opacity:.7}',
+        '.gp-steps li small{display:block;opacity:.7;font-size:12.5px}',
+        '.gp-steps li.is-done{border-style:solid;border-color:#2F7D4F;background:rgba(47,125,79,.08)}.gp-steps li.is-done i{background:#2F7D4F;border-color:#2F7D4F;color:#fff;opacity:1}',
+        '.gp-cert{display:inline-flex;align-items:center;gap:6px;font:700 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#2F7D4F}',
+        '.gp-ranks{display:grid;gap:6px;list-style:none;margin:0;padding:0}',
+        '.gp-ranks li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.3;opacity:.55}',
+        '.gp-ranks li b{display:block}.gp-ranks li small{display:block;opacity:.85}',
+        '.gp-ranks li span{font:700 12px "JetBrains Mono",ui-monospace,monospace}',
+        '.gp-ranks li i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font:800 13px/1 Inter,system-ui,sans-serif;font-style:normal}',
+        '.gp-ranks li.is-got{opacity:1}.gp-ranks li.is-got i{background:#16181B;color:#F6F3EE;border-color:#16181B}',
+        '.gp-ranks li.is-now{opacity:1;background:rgba(232,89,32,.10);outline:2px solid #E85920}.gp-ranks li.is-now i{background:#E85920;border-color:#E85920;color:#fff}'
+      ].join('\n');
+      document.head.appendChild(c);
+    },
+    toast: function (msg, tail) {
+      if (typeof document === 'undefined' || !document.body) return;
+      GP.css();
+      var box = document.getElementById('gp-toasts'); if (!box) { box = document.createElement('div'); box.id = 'gp-toasts'; box.className = 'gp-toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+      var t = document.createElement('div'); t.className = 'gp-toast'; t.innerHTML = '<span>' + esc(msg) + '</span>' + (tail ? '<b>' + esc(tail) + '</b>' : '');
+      box.appendChild(t); setTimeout(function () { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function () { t.remove(); }, 450); }, 4200);
+    },
+    dailyHTML: function (opts) {
+      GP.css(); opts = opts || {};
+      var cs = GP.challenges(), n = cs.filter(function (c) { return c.done; }).length;
+      var mid = new Date(); mid.setHours(24, 0, 0, 0); var left = Math.max(0, mid - Date.now()), h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000);
+      return '<div class="gp-daily"><div class="gp-daily__h"><b>' + esc(opts.title || 'Today\u2019s work orders') + ' \u00b7 ' + n + ' / 3</b><small>New set in ' + h + ' h ' + pad(m) + ' m \u00b7 all 3 = +' + SWEEP + ' XP</small></div><div class="gp-chs">' +
+        cs.map(function (c) { return '<div class="gp-ch' + (c.done ? ' is-done' : '') + '" data-g="' + c.g + '"><i aria-hidden="true">' + (c.done ? '\u2713' : c.g === 'learn' ? 'LRN' : c.g === 'bay' ? 'BAY' : 'XTR') + '</i><div><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></div><em>+' + c.xp + '</em></div>'; }).join('') + '</div></div>';
+    },
+    questHTML: function (id) {
+      GP.css(); var q = GP.quest(id);
+      return '<div class="gp-quest"><ol class="gp-steps">' + q.steps.map(function (s, i) { return '<li class="' + (s.done ? 'is-done' : '') + '"><i aria-hidden="true">' + (s.done ? '\u2713' : i + 1) + '</i><span><b>' + esc(s.t) + '</b><small>' + esc(s.s) + '</small></span></li>'; }).join('') + '</ol></div>';
+    },
+    rankPathHTML: function () {
+      GP.css(); var S = GP.state();
+      return '<ol class="gp-ranks">' + RANKS.map(function (r, i) {
+        var nx = RANKS[i + 1], now = S.level >= r[0] && (!nx || S.level < nx[0]), got = S.level >= r[0];
+        return '<li class="' + (now ? 'is-now' : got ? 'is-got' : '') + '"><i aria-hidden="true">' + r[0] + '</i><div><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></div><span>' + (now ? 'YOU' : got ? '\u2713' : xpFor(r[0]) + ' XP') + '</span></li>';
+      }).join('') + '</ol>';
+    }
+  };
+  root.GDPPlayer = GP;
+})(typeof window !== 'undefined' ? window : this);

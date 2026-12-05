@@ -1,0 +1,3034 @@
+{
+ "meta": {
+  "name": "Gidipea fault-engine data (templates, monitors, behaviour tables)",
+  "version": "0.1.3",
+  "written": "2026-12-02",
+  "car": "vehicle/gidipea-car.json",
+  "disclaimer": "Educational model. Real vehicles differ: follow the manufacturer's procedure and specs.",
+  "notation": "Gidipea notation only. Monitor thresholds, driver schedules, comm expectations, start logic and module symptom text are design choices for the simulator, not claims about any real car. DTC codes and titles come from OBDex (data/obdex/gidipea-dtc-en.json).",
+  "basis_vocab": {
+   "sourced": "the value is an expected_values entry (cited)",
+   "derived": "arithmetic on sourced values (midpoint, Ohm's law, unit conversion)",
+   "generated": "a scenario number chosen by Gidipea and judged against a cited ref",
+   "physics": "follows from the circuit state (0 V on an open, OL across a break, no drop without current)",
+   "design": "a Gidipea design choice (meter noise, wire continuity, shop ambient 20 C)",
+   "qualitative": "text, no number",
+   "TBD-unsourced": "no public source yet; the engine refuses to invent it"
+  }
+ },
+ "conditions": {
+  "key_off": {
+   "key": "off",
+   "label": "Key off"
+  },
+  "KOEO": {
+   "key": "run",
+   "label": "Key on, engine off"
+  },
+  "cranking": {
+   "key": "start",
+   "label": "Cranking"
+  },
+  "KOER": {
+   "key": "run",
+   "engine": "running",
+   "label": "Key on, engine running (fully warm idle)"
+  },
+  "load_test": {
+   "key": "off",
+   "label": "Key off, battery on a load tester (15 s at half CCA)"
+  }
+ },
+ "supply_voltage": {
+  "rest": {
+   "value": 12.6,
+   "basis": "sourced",
+   "ref": "BAT-1"
+  },
+  "rest_weak": {
+   "value": 12.2,
+   "basis": "sourced",
+   "ref": "BAT-2",
+   "note": "50 % state of charge point"
+  },
+  "cranking": {
+   "value": 10.4,
+   "basis": "generated",
+   "ref": "BAT-4",
+   "note": "battery terminal voltage while cranking; generated, kept above the 9.6 V load-test floor"
+  },
+  "cranking_weak": {
+   "value": 8.8,
+   "basis": "generated",
+   "ref": "BAT-4",
+   "note": "below the 9.6 V floor"
+  },
+  "load_test": {
+   "value": 10.2,
+   "basis": "generated",
+   "ref": "BAT-4",
+   "note": "generated pass value above the 9.6 V floor"
+  },
+  "charging": {
+   "value": 14.2,
+   "basis": "derived",
+   "ref": "CHG-1",
+   "note": "midpoint of the CHG-1 healthy band"
+  },
+  "five_volt_ref": {
+   "value": 5.0,
+   "basis": "sourced",
+   "ref": "SEN-1",
+   "band": [
+    4.75,
+    5.25
+   ],
+   "note": "ECM regulated 5 V sensor reference (5VREF-A/B); sourced band 4.75-5.25 V (SEN-1)"
+  }
+ },
+ "generated_healthy": {
+  "TP-STR-03": {
+   "value": 0.15,
+   "unit": "V",
+   "basis": "generated",
+   "ref": "STR-1",
+   "note": "below the 0.3 V guideline"
+  },
+  "TP-STR-04": {
+   "value": 0.1,
+   "unit": "V",
+   "basis": "generated",
+   "ref": "STR-2",
+   "note": "same 0.1 V the F-STR-BPLUS-HR-01 fault uses for a fine ground side"
+  },
+  "TP-STR-05": {
+   "value": 25,
+   "unit": "mA",
+   "basis": "generated",
+   "ref": "BAT-5",
+   "note": "below the 50 mA rule of thumb"
+  },
+  "continuity": {
+   "value": 0.2,
+   "unit": "ohm",
+   "basis": "design",
+   "note": "good wire + meter leads; low-ohm readings are dominated by the meter, use voltage drop for small resistances"
+  },
+  "short_to_ground_ohm": {
+   "value": 0.3,
+   "unit": "ohm",
+   "basis": "design",
+   "note": "dead short to chassis"
+  },
+  "bus_short_ohm": {
+   "value": 1.5,
+   "unit": "ohm",
+   "basis": "generated",
+   "ref": "NET-7",
+   "note": "below the 5 ohm short signature"
+  },
+  "stuck_open_tstat_margin_f": {
+   "value": 5,
+   "basis": "generated",
+   "note": "ECT settles this far under the fault's per-engine max"
+  },
+  "idle_rpm": {
+   "unit": "rpm",
+   "basis": "generated",
+   "ref": "IDLE-1",
+   "per_engine": {
+    "I4P": 800,
+    "V6D": 875,
+    "V8G": 700,
+    "HEV": 800
+   },
+   "note": "design pick inside the sourced 600-1000 rpm warm-idle band (IDLE-1); the per-engine split is not sourced. V6D sits in the ASE composite V6 850-900 rpm no-load idle"
+  },
+  "ambient_c": {
+   "value": 20,
+   "basis": "design",
+   "note": "the Gidipea car sits in a 20 C (68 F) shop: cold-engine ECT, IAT and R:ECT readings use the 20 C point of THERM-1"
+  }
+ },
+ "noise": {
+  "basis": "design",
+  "V": 0.015,
+  "mV": 0.5,
+  "mA": 1.0,
+  "ohm_rel": 0.015,
+  "can_ohm": 0.6,
+  "g/s": 0.04,
+  "%": 1.2,
+  "degF": 1.0,
+  "bar_rel": 0.01,
+  "kPa": 0.4,
+  "inHg": 0.2,
+  "psi": 0.1,
+  "rpm": 6
+ },
+ "drivers": {
+  "STR004": {
+   "active_in": [
+    "cranking"
+   ],
+   "logic": "start_request"
+  },
+  "FUE500": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ]
+  },
+  "COL010": {
+   "active_in": [
+    "KOER"
+   ],
+   "note": "design choice: fans commanded on at fully warm idle"
+  },
+  "COL020": {
+   "active_in": [
+    "KOER"
+   ],
+   "note": "design choice: fans commanded on at fully warm idle"
+  },
+  "EXH011": {
+   "active_in": [
+    "KOER"
+   ]
+  },
+  "EXH021": {
+   "active_in": [
+    "KOER"
+   ]
+  },
+  "EXH031": {
+   "active_in": [
+    "KOER"
+   ]
+  },
+  "EXH041": {
+   "active_in": [
+    "KOER"
+   ]
+  },
+  "EVP002": {
+   "active_in": []
+  },
+  "EVP004": {
+   "active_in": []
+  },
+  "STR017": {
+   "active_in": [
+    "KOEO",
+    "cranking",
+    "KOER"
+   ],
+   "logic": "run_sense"
+  },
+  "BDY001": {
+   "active_in": []
+  },
+  "LGT050": {
+   "active_in": []
+  },
+  "IGN101": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN102": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN103": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN104": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN105": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN106": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN107": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "IGN108": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE201": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE202": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE203": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE204": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE205": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "FUE206": {
+   "active_in": [
+    "cranking",
+    "KOER"
+   ],
+   "pulsed": true
+  },
+  "LGT001": {
+   "active_in": []
+  },
+  "LGT002": {
+   "active_in": []
+  },
+  "LGT003": {
+   "active_in": []
+  },
+  "LGT004": {
+   "active_in": []
+  },
+  "LGT010": {
+   "active_in": []
+  },
+  "LGT030": {
+   "active_in": []
+  },
+  "LGT031": {
+   "active_in": []
+  },
+  "LGT032": {
+   "active_in": []
+  },
+  "LGT033": {
+   "active_in": []
+  },
+  "LGT040": {
+   "active_in": []
+  }
+ },
+ "loads": [
+  {
+   "component": "INJ1",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 1,
+   "label": "Injector 1"
+  },
+  {
+   "component": "INJ2",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 2,
+   "label": "Injector 2"
+  },
+  {
+   "component": "INJ3",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 3,
+   "label": "Injector 3"
+  },
+  {
+   "component": "INJ4",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 4,
+   "label": "Injector 4"
+  },
+  {
+   "component": "INJ5",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 5,
+   "label": "Injector 5"
+  },
+  {
+   "component": "INJ6",
+   "a": "1",
+   "b": "2",
+   "kind": "injector_pfi",
+   "cyl": 6,
+   "label": "Injector 6"
+  },
+  {
+   "component": "COIL1",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 1,
+   "label": "Ignition coil 1 primary"
+  },
+  {
+   "component": "COIL2",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 2,
+   "label": "Ignition coil 2 primary"
+  },
+  {
+   "component": "COIL3",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 3,
+   "label": "Ignition coil 3 primary"
+  },
+  {
+   "component": "COIL4",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 4,
+   "label": "Ignition coil 4 primary"
+  },
+  {
+   "component": "COIL5",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 5,
+   "label": "Ignition coil 5 primary"
+  },
+  {
+   "component": "COIL6",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 6,
+   "label": "Ignition coil 6 primary"
+  },
+  {
+   "component": "COIL7",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 7,
+   "label": "Ignition coil 7 primary"
+  },
+  {
+   "component": "COIL8",
+   "a": "1",
+   "b": "2",
+   "kind": "coil",
+   "cyl": 8,
+   "label": "Ignition coil 8 primary"
+  },
+  {
+   "component": "FP",
+   "a": "1",
+   "b": "2",
+   "kind": "motor",
+   "label": "Fuel pump"
+  },
+  {
+   "component": "FAN1",
+   "a": "1",
+   "b": "2",
+   "kind": "motor",
+   "label": "Cooling fan 1"
+  },
+  {
+   "component": "FAN2",
+   "a": "1",
+   "b": "2",
+   "kind": "motor",
+   "label": "Cooling fan 2"
+  },
+  {
+   "component": "STARTER",
+   "a": "S",
+   "b": "@BLOCK",
+   "kind": "solenoid",
+   "label": "Starter solenoid"
+  },
+  {
+   "component": "STARTER",
+   "a": "B",
+   "b": "@BLOCK",
+   "kind": "starter_motor",
+   "label": "Starter motor"
+  },
+  {
+   "component": "PURGE_V",
+   "a": "1",
+   "b": "2",
+   "kind": "solenoid",
+   "label": "EVAP purge valve"
+  },
+  {
+   "component": "VENT_V",
+   "a": "1",
+   "b": "2",
+   "kind": "solenoid",
+   "label": "EVAP vent valve"
+  },
+  {
+   "component": "HORN",
+   "a": "1",
+   "b": "2",
+   "kind": "horn",
+   "label": "Horn"
+  },
+  {
+   "component": "MAF",
+   "a": "1",
+   "b": "3",
+   "kind": "sensor_power",
+   "label": "MAF sensor electronics"
+  },
+  {
+   "component": "O2-B1S1",
+   "a": "1",
+   "b": "2",
+   "kind": "heater",
+   "label": "O2 heater B1S1"
+  },
+  {
+   "component": "O2-B1S2",
+   "a": "1",
+   "b": "2",
+   "kind": "heater",
+   "label": "O2 heater B1S2"
+  },
+  {
+   "component": "O2-B2S1",
+   "a": "1",
+   "b": "2",
+   "kind": "heater",
+   "label": "O2 heater B2S1"
+  },
+  {
+   "component": "O2-B2S2",
+   "a": "1",
+   "b": "2",
+   "kind": "heater",
+   "label": "O2 heater B2S2"
+  },
+  {
+   "component": "K01",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K01 relay coil"
+  },
+  {
+   "component": "K02",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K02 relay coil"
+  },
+  {
+   "component": "K03",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K03 relay coil"
+  },
+  {
+   "component": "K04",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K04 relay coil"
+  },
+  {
+   "component": "K06",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K06 relay coil"
+  },
+  {
+   "component": "K08",
+   "a": "86",
+   "b": "85",
+   "kind": "relay_coil",
+   "label": "K08 relay coil"
+  },
+  {
+   "component": "HL-L",
+   "a": "1",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Left low beam",
+   "driver": "LGT001"
+  },
+  {
+   "component": "HL-L",
+   "a": "2",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Left high beam",
+   "driver": "LGT003"
+  },
+  {
+   "component": "HL-R",
+   "a": "1",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Right low beam",
+   "driver": "LGT002"
+  },
+  {
+   "component": "HL-R",
+   "a": "2",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Right high beam",
+   "driver": "LGT004"
+  },
+  {
+   "component": "PL-LF",
+   "a": "1",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Left front park lamp",
+   "driver": "LGT010"
+  },
+  {
+   "component": "PL-LF",
+   "a": "2",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Left front turn signal",
+   "driver": "LGT030"
+  },
+  {
+   "component": "PL-RF",
+   "a": "1",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Right front park lamp",
+   "driver": "LGT010"
+  },
+  {
+   "component": "PL-RF",
+   "a": "2",
+   "b": "3",
+   "kind": "lamp",
+   "label": "Right front turn signal",
+   "driver": "LGT031"
+  },
+  {
+   "component": "TL-L",
+   "a": "1",
+   "b": "4",
+   "kind": "lamp",
+   "label": "Left tail lamp",
+   "driver": "LGT010"
+  },
+  {
+   "component": "TL-L",
+   "a": "3",
+   "b": "4",
+   "kind": "lamp",
+   "label": "Left rear turn signal",
+   "driver": "LGT032"
+  },
+  {
+   "component": "TL-R",
+   "a": "1",
+   "b": "4",
+   "kind": "lamp",
+   "label": "Right tail lamp",
+   "driver": "LGT010"
+  },
+  {
+   "component": "TL-R",
+   "a": "3",
+   "b": "4",
+   "kind": "lamp",
+   "label": "Right rear turn signal",
+   "driver": "LGT033"
+  },
+  {
+   "component": "RVL",
+   "a": "1",
+   "b": "2",
+   "kind": "lamp",
+   "label": "Reverse lamp",
+   "driver": "LGT040"
+  },
+  {
+   "component": "DOME",
+   "a": "2",
+   "b": "1",
+   "kind": "lamp",
+   "label": "Dome lamp",
+   "driver": "LGT050"
+  }
+ ],
+ "monitors": [
+  {
+   "id": "MON-INJ1",
+   "module": "ECM",
+   "circuit": "FUE201",
+   "load": "INJ1",
+   "kind": "injector_pfi",
+   "cyl": 1,
+   "codes": {
+    "open": "P0201",
+    "low": "P0261",
+    "high": "P0262"
+   }
+  },
+  {
+   "id": "MON-INJ2",
+   "module": "ECM",
+   "circuit": "FUE202",
+   "load": "INJ2",
+   "kind": "injector_pfi",
+   "cyl": 2,
+   "codes": {
+    "open": "P0202",
+    "low": "P0264",
+    "high": "P0265"
+   }
+  },
+  {
+   "id": "MON-INJ3",
+   "module": "ECM",
+   "circuit": "FUE203",
+   "load": "INJ3",
+   "kind": "injector_pfi",
+   "cyl": 3,
+   "codes": {
+    "open": "P0203",
+    "low": "P0267",
+    "high": "P0268"
+   }
+  },
+  {
+   "id": "MON-INJ4",
+   "module": "ECM",
+   "circuit": "FUE204",
+   "load": "INJ4",
+   "kind": "injector_pfi",
+   "cyl": 4,
+   "codes": {
+    "open": "P0204",
+    "low": "P0270",
+    "high": "P0271"
+   }
+  },
+  {
+   "id": "MON-INJ5",
+   "module": "ECM",
+   "circuit": "FUE205",
+   "load": "INJ5",
+   "kind": "injector_pfi",
+   "cyl": 5,
+   "codes": {
+    "open": "P0205",
+    "low": "P0273",
+    "high": "P0274"
+   }
+  },
+  {
+   "id": "MON-INJ6",
+   "module": "ECM",
+   "circuit": "FUE206",
+   "load": "INJ6",
+   "kind": "injector_pfi",
+   "cyl": 6,
+   "codes": {
+    "open": "P0206",
+    "low": "P0276",
+    "high": "P0277"
+   }
+  },
+  {
+   "id": "MON-COIL1",
+   "module": "ECM",
+   "circuit": "IGN101",
+   "load": "COIL1",
+   "kind": "coil",
+   "cyl": 1,
+   "codes": {
+    "open": "P0351",
+    "low": "P2300",
+    "high": "P2301"
+   }
+  },
+  {
+   "id": "MON-COIL2",
+   "module": "ECM",
+   "circuit": "IGN102",
+   "load": "COIL2",
+   "kind": "coil",
+   "cyl": 2,
+   "codes": {
+    "open": "P0352",
+    "low": "P2303",
+    "high": "P2304"
+   }
+  },
+  {
+   "id": "MON-COIL3",
+   "module": "ECM",
+   "circuit": "IGN103",
+   "load": "COIL3",
+   "kind": "coil",
+   "cyl": 3,
+   "codes": {
+    "open": "P0353",
+    "low": "P2306",
+    "high": "P2307"
+   }
+  },
+  {
+   "id": "MON-COIL4",
+   "module": "ECM",
+   "circuit": "IGN104",
+   "load": "COIL4",
+   "kind": "coil",
+   "cyl": 4,
+   "codes": {
+    "open": "P0354",
+    "low": "P2309",
+    "high": "P2310"
+   }
+  },
+  {
+   "id": "MON-COIL5",
+   "module": "ECM",
+   "circuit": "IGN105",
+   "load": "COIL5",
+   "kind": "coil",
+   "cyl": 5,
+   "codes": {
+    "open": "P0355",
+    "low": "P2312",
+    "high": "P2313"
+   }
+  },
+  {
+   "id": "MON-COIL6",
+   "module": "ECM",
+   "circuit": "IGN106",
+   "load": "COIL6",
+   "kind": "coil",
+   "cyl": 6,
+   "codes": {
+    "open": "P0356",
+    "low": "P2315",
+    "high": "P2316"
+   }
+  },
+  {
+   "id": "MON-COIL7",
+   "module": "ECM",
+   "circuit": "IGN107",
+   "load": "COIL7",
+   "kind": "coil",
+   "cyl": 7,
+   "codes": {
+    "open": "P0357",
+    "low": "P2318",
+    "high": "P2319"
+   }
+  },
+  {
+   "id": "MON-COIL8",
+   "module": "ECM",
+   "circuit": "IGN108",
+   "load": "COIL8",
+   "kind": "coil",
+   "cyl": 8,
+   "codes": {
+    "open": "P0358",
+    "low": "P2321",
+    "high": "P2322"
+   }
+  },
+  {
+   "id": "MON-K01",
+   "module": "ECM",
+   "circuit": "STR004",
+   "load": "K01",
+   "kind": "relay_ctrl",
+   "drives": "STARTER",
+   "codes": {
+    "open": "P0615",
+    "low": "P0616",
+    "high": "P0617"
+   }
+  },
+  {
+   "id": "MON-K02",
+   "module": "ECM",
+   "circuit": "FUE500",
+   "load": "K02",
+   "kind": "relay_ctrl",
+   "drives": "FP",
+   "codes": {
+    "open": "P0627",
+    "low": "P0628",
+    "high": "P0629"
+   }
+  },
+  {
+   "id": "MON-K03",
+   "module": "ECM",
+   "circuit": "COL010",
+   "load": "K03",
+   "kind": "relay_ctrl",
+   "drives": "FAN1",
+   "codes": {
+    "open": "P0480",
+    "low": "P0691",
+    "high": "P0692"
+   }
+  },
+  {
+   "id": "MON-K04",
+   "module": "ECM",
+   "circuit": "COL020",
+   "load": "K04",
+   "kind": "relay_ctrl",
+   "drives": "FAN2",
+   "codes": {
+    "open": "P0481",
+    "low": "P0693",
+    "high": "P0694"
+   }
+  },
+  {
+   "id": "MON-PURGE",
+   "module": "ECM",
+   "circuit": "EVP002",
+   "load": "PURGE_V",
+   "kind": "evap_valve",
+   "codes": {
+    "open": "P0444",
+    "low": "P0458",
+    "high": "P0459"
+   }
+  },
+  {
+   "id": "MON-VENT",
+   "module": "ECM",
+   "circuit": "EVP004",
+   "load": "VENT_V",
+   "kind": "evap_valve",
+   "codes": {
+    "open": "P0447",
+    "low": "P0498",
+    "high": "P0499"
+   }
+  },
+  {
+   "id": "MON-O2H-B1S1",
+   "module": "ECM",
+   "circuit": "EXH011",
+   "load": "O2-B1S1",
+   "kind": "o2_heater",
+   "codes": {
+    "open": "P0030",
+    "low": "P0031",
+    "high": "P0032"
+   }
+  },
+  {
+   "id": "MON-O2H-B1S2",
+   "module": "ECM",
+   "circuit": "EXH021",
+   "load": "O2-B1S2",
+   "kind": "o2_heater",
+   "codes": {
+    "open": "P0036",
+    "low": "P0037",
+    "high": "P0038"
+   }
+  },
+  {
+   "id": "MON-O2H-B2S1",
+   "module": "ECM",
+   "circuit": "EXH031",
+   "load": "O2-B2S1",
+   "kind": "o2_heater",
+   "codes": {
+    "open": "P0050",
+    "low": "P0051",
+    "high": "P0052"
+   }
+  },
+  {
+   "id": "MON-O2H-B2S2",
+   "module": "ECM",
+   "circuit": "EXH041",
+   "load": "O2-B2S2",
+   "kind": "o2_heater",
+   "codes": {
+    "open": "P0056",
+    "low": "P0057",
+    "high": "P0058"
+   }
+  }
+ ],
+ "sensor_monitors": [
+  {
+   "component": "MAF",
+   "supply_pin": "1",
+   "return_pin": "3",
+   "supply": "IGN",
+   "code_supply_lost": "P0102",
+   "code_return_lost": "P0102",
+   "effect": "maf_dead"
+  },
+  {
+   "component": "MAP",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0107",
+   "code_return_lost": "P0108"
+  },
+  {
+   "component": "ETB",
+   "supply_pin": "5",
+   "return_pin": "6",
+   "supply": "5V",
+   "code_supply_lost": [
+    "P0122",
+    "P0222"
+   ],
+   "code_return_lost": [
+    "P0123"
+   ],
+   "effect": "reduced_power"
+  },
+  {
+   "component": "FRP",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0192",
+   "code_return_lost": "P0193"
+  },
+  {
+   "component": "FTP",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0452",
+   "code_return_lost": "P0453"
+  },
+  {
+   "component": "APP",
+   "supply_pin": "3",
+   "return_pin": "4",
+   "supply": "5V",
+   "code_supply_lost": "P2122",
+   "code_return_lost": "P2123",
+   "effect": "reduced_power"
+  },
+  {
+   "component": "APP",
+   "supply_pin": "5",
+   "return_pin": "6",
+   "supply": "5V",
+   "code_supply_lost": "P2127",
+   "code_return_lost": "P2128",
+   "effect": "reduced_power"
+  },
+  {
+   "component": "CKP",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0335",
+   "code_return_lost": "P0335",
+   "effect": "no_ckp"
+  },
+  {
+   "component": "CMP1",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0340",
+   "code_return_lost": "P0340"
+  },
+  {
+   "component": "CMP2",
+   "supply_pin": "2",
+   "return_pin": "3",
+   "supply": "5V",
+   "code_supply_lost": "P0345",
+   "code_return_lost": "P0345"
+  }
+ ],
+ "comm_expects": {
+  "ECM": [
+   "TCM",
+   "EBCM",
+   "BCM",
+   "GWM"
+  ],
+  "TCM": [
+   "ECM",
+   "EBCM"
+  ],
+  "EBCM": [
+   "ECM",
+   "PSCM"
+  ],
+  "PSCM": [
+   "EBCM",
+   "ECM"
+  ],
+  "RCM": [
+   "BCM",
+   "IPC"
+  ],
+  "AWDM": [
+   "ECM",
+   "EBCM",
+   "TCM"
+  ],
+  "TCCM": [
+   "ECM",
+   "EBCM",
+   "TCM"
+  ],
+  "GWM": [
+   "ECM",
+   "BCM",
+   "TCM",
+   "EBCM",
+   "PSCM",
+   "RCM",
+   "AWDM",
+   "TCCM",
+   "IPC",
+   "HVAC",
+   "DDM",
+   "PDM",
+   "ACM"
+  ],
+  "BCM": [
+   "ECM",
+   "GWM",
+   "IPC",
+   "DDM",
+   "PDM"
+  ],
+  "IPC": [
+   "ECM",
+   "EBCM",
+   "BCM",
+   "TCM",
+   "RCM"
+  ],
+  "HVAC": [
+   "ECM",
+   "BCM"
+  ],
+  "DDM": [
+   "BCM"
+  ],
+  "PDM": [
+   "BCM"
+  ],
+  "ACM": [
+   "BCM",
+   "IPC"
+  ]
+ },
+ "bus_codes": {
+  "HS": {
+   "bus_off": "U0073",
+   "bus": "U0001",
+   "performance": "U0002"
+  },
+  "MS": {
+   "bus": "U0010"
+  }
+ },
+ "start_logic": {
+  "note": "design choice: the ignition switch START signal goes to the BCM; the BCM sends a start request over MS-CAN -> GWM -> HS-CAN to the ECM, which drives K01. So a dead BCM, GWM, ECM or a dead bus means no crank.",
+  "needs": [
+   "ECM awake",
+   "BCM awake and sees START",
+   "ECM <-> BCM messages (via GWM)"
+  ]
+ },
+ "run_logic": {
+  "note": "design choice: the engine starts when it cranks, the fuel pump runs, the CKP sensor has 5 V and a return, the ECM is awake, and fewer than half the cylinders are dead. V6D keeps running on its GDI injectors when a PFI injector dies (misfire code then only possible)."
+ },
+ "module_symptoms": {
+  "ECM": [
+   "No crank (the ECM drives the start relay)",
+   "Scan tool gets no response from the ECM"
+  ],
+  "TCM": [
+   "Transmission stuck in one gear (fail-safe)",
+   "Shift indicator blank"
+  ],
+  "EBCM": [
+   "ABS and traction warning lamps on",
+   "Speedometer may read zero"
+  ],
+  "PSCM": [
+   "Heavy steering (no electric assist)",
+   "Steering warning lamp on"
+  ],
+  "RCM": [
+   "Airbag warning lamp on"
+  ],
+  "AWDM": [
+   "AWD warning lamp on; car drives in front-wheel drive only"
+  ],
+  "TCCM": [
+   "4WD will not engage; 4WD warning lamp on"
+  ],
+  "BCM": [
+   "No crank (start request never reaches the ECM)",
+   "Lights, wipers and horn inoperative",
+   "Scan tool gets no response from the BCM"
+  ],
+  "IPC": [
+   "Instrument cluster dark, gauges dead"
+  ],
+  "HVAC": [
+   "Climate controls inoperative"
+  ],
+  "DDM": [
+   "Driver window and lock switches inoperative"
+  ],
+  "PDM": [
+   "Passenger window and lock switches inoperative"
+  ],
+  "ACM": [
+   "Radio / screen dead"
+  ],
+  "GWM": [
+   "Several warning lamps on at once"
+  ]
+ },
+ "power_probe": {
+  "note": "Power Probe model (v0.1.3). breaker_a and current_a are design values for the game (typical sizes), not sourced specs. Injector current uses Ohm's law on the sourced injector resistance bands (FUE-1 port, FUE-7 GDI). Starter motor current uses the typical on-vehicle draw by cylinder count (STR-3).",
+  "basis": "design",
+  "breaker_a": 20,
+  "current_a": {
+   "FP": 5.0,
+   "FAN1": 12.0,
+   "FAN2": 12.0,
+   "motor": 6.0,
+   "injector_pfi": 0.9,
+   "coil": 6.0,
+   "relay_coil": 0.15,
+   "heater": 1.5,
+   "solenoid": 0.8,
+   "STARTER": 12.0,
+   "starter_motor": 150.0,
+   "horn": 4.0,
+   "lamp": 0.4,
+   "HL-L": 4.6,
+   "HL-R": 4.6,
+   "RVL": 1.75,
+   "DOME": 0.8
+  }
+ },
+ "templates": [
+  {
+   "id": "T-INJ-WINDING-OPEN",
+   "name": "{component} winding open",
+   "type": "component_internal",
+   "mode": "open_winding",
+   "system": "FUE",
+   "over": {
+    "components": {
+     "type": "injector_pfi"
+    }
+   },
+   "library_equivalent": {
+    "F-FUE-INJ1-OPEN-01": {
+     "component": "INJ1"
+    }
+   },
+   "target": {
+    "component": "{component}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "R:{component}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "{component}"
+    }
+   ],
+   "repair": "Replace {component}; clear codes; confirm no misfire."
+  },
+  {
+   "id": "T-INJ-CTRL-OPEN",
+   "name": "{component} control circuit {circuit} open",
+   "type": "open",
+   "system": "FUE",
+   "over": {
+    "monitors": {
+     "kind": "injector_pfi"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "R:{component}",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit}; clear codes."
+  },
+  {
+   "id": "T-INJ-CTRL-SHORT-GND",
+   "name": "{component} control circuit {circuit} shorted to ground",
+   "type": "short_to_ground",
+   "system": "FUE",
+   "over": {
+    "monitors": {
+     "kind": "injector_pfi"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_low}"
+   ],
+   "symptoms": [
+    "Misfire, rough running",
+    "Fuel smell / cylinder flooding (injector held open)"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "R:{component}",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "GND:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the chafed wire {circuit}; clear codes."
+  },
+  {
+   "id": "T-INJ-CTRL-SHORT-PWR",
+   "name": "{component} control circuit {circuit} shorted to power",
+   "type": "short_to_power",
+   "system": "FUE",
+   "over": {
+    "monitors": {
+     "kind": "injector_pfi"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_high}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{load_conn}",
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the wire {circuit} rubbing a power feed; clear codes."
+  },
+  {
+   "id": "T-COIL-PRI-OPEN",
+   "name": "{component} primary winding open",
+   "type": "component_internal",
+   "mode": "open_winding",
+   "system": "IGN",
+   "over": {
+    "components": {
+     "type": "coil_cop"
+    }
+   },
+   "target": {
+    "component": "{component}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "R:{component}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "{component}"
+    }
+   ],
+   "repair": "Replace {component}; clear codes."
+  },
+  {
+   "id": "T-COIL-CTRL-OPEN",
+   "name": "{component} control circuit {circuit} open",
+   "type": "open",
+   "system": "IGN",
+   "over": {
+    "monitors": {
+     "kind": "coil"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "R:{component}",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit}; clear codes."
+  },
+  {
+   "id": "T-COIL-CTRL-SHORT-GND",
+   "name": "{component} control circuit {circuit} shorted to ground",
+   "type": "short_to_ground",
+   "system": "IGN",
+   "over": {
+    "monitors": {
+     "kind": "coil"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_low}"
+   ],
+   "symptoms": [
+    "Misfire, rough running"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "GND:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the chafed wire {circuit}; clear codes."
+  },
+  {
+   "id": "T-RELAY-CTRL-OPEN",
+   "name": "{component} relay control circuit {circuit} open",
+   "type": "open",
+   "system": "{system}",
+   "over": {
+    "monitors": {
+     "kind": "relay_ctrl"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit}; clear codes; confirm {drives} operates."
+  },
+  {
+   "id": "T-RELAY-CTRL-SHORT-GND",
+   "name": "{component} relay control circuit {circuit} shorted to ground",
+   "type": "short_to_ground",
+   "system": "{system}",
+   "over": {
+    "monitors": {
+     "kind": "relay_ctrl",
+     "exclude_loads": [
+      "K01"
+     ]
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_low}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "GND:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the chafed wire {circuit}; clear codes."
+  },
+  {
+   "id": "T-RELAY-OUTPUT-OPEN",
+   "name": "{circuit} relay output to {load_component} open at {segment}",
+   "type": "open",
+   "system": "{system}",
+   "over": {
+    "circuits": {
+     "ids": [
+      "STR003",
+      "FUE501",
+      "COL011",
+      "COL021"
+     ]
+    },
+    "segments": "each"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "PIN:{load_pin}",
+     "condition": "{active_condition}",
+     "command": [
+      "{command}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit} at {segment}."
+  },
+  {
+   "id": "T-LOAD-GROUND-OPEN",
+   "name": "{circuit} ground for {load_component} open",
+   "type": "open",
+   "system": "{system}",
+   "over": {
+    "circuits": {
+     "ids": [
+      "FUE502",
+      "COL012",
+      "COL022",
+      "LGT060",
+      "LGT061",
+      "LGT062",
+      "LGT063",
+      "LGT064",
+      "LGT065",
+      "LGT066"
+     ]
+    },
+    "segments": "each"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "PIN:{load_pin}",
+     "condition": "{active_condition}",
+     "command": [
+      "{command}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Clean / repair ground {circuit}."
+  },
+  {
+   "id": "T-LAMP-FEED-OPEN",
+   "name": "{circuit} ({function}) open at {segment}",
+   "type": "open",
+   "system": "LGT",
+   "over": {
+    "circuits": {
+     "ids": [
+      "LGT001",
+      "LGT002",
+      "LGT003",
+      "LGT004",
+      "LGT030",
+      "LGT031",
+      "LGT032",
+      "LGT033",
+      "LGT040"
+     ]
+    },
+    "segments": "each"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "PIN:{load_pin}",
+     "condition": "KOEO",
+     "command": [
+      "{circuit}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit} at {segment}.",
+   "notes": "Lamp-outage B-codes are maker-specific; none are set (gap)."
+  },
+  {
+   "id": "T-O2HTR-CTRL-OPEN",
+   "name": "{component} heater control {circuit} open",
+   "type": "open",
+   "system": "EXH",
+   "over": {
+    "monitors": {
+     "kind": "o2_heater"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Check engine light only; drives normally"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit}; clear codes."
+  },
+  {
+   "id": "T-EVAP-VALVE-CTRL-OPEN",
+   "name": "{component} control {circuit} open at {segment}",
+   "type": "open",
+   "system": "EVP",
+   "over": {
+    "monitors": {
+     "kind": "evap_valve"
+    },
+    "segments": "each"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [
+    "Check engine light only; drives normally"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-EVP-03",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{module_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open in {circuit}; clear codes; run the EVAP monitor."
+  },
+  {
+   "id": "T-FEED-OPEN",
+   "name": "IGN-RUN feed {circuit} open at {segment}",
+   "type": "open",
+   "system": "{system}",
+   "over": {
+    "circuits": {
+     "ids": [
+      "IGN100",
+      "FUE100",
+      "EXH000",
+      "AIR001"
+     ]
+    },
+    "segments": "trunk"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "@derived"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{seg_to_pin}",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open feed {circuit}; clear codes.",
+   "notes": "One open feed takes out every load on the splice: a multi-code scenario."
+  },
+  {
+   "id": "T-5VREF-SHORT-GND",
+   "name": "{circuit} (5 V reference) shorted to ground",
+   "type": "short_to_ground",
+   "system": "AIR",
+   "over": {
+    "circuits": {
+     "ids": [
+      "AIR090",
+      "AIR092"
+     ]
+    },
+    "segments": "first"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "@derived"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{seg_to_pin}",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "GND:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Find the shorted branch by unplugging sensors on the rail one at a time; repair; clear codes."
+  },
+  {
+   "id": "T-5VREF-BRANCH-OPEN",
+   "name": "{circuit} branch to {load_component} open",
+   "type": "open",
+   "system": "AIR",
+   "over": {
+    "circuits": {
+     "ids": [
+      "AIR090",
+      "AIR092"
+     ]
+    },
+    "segments": "leaf"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "@derived"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{seg_to}",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open 5 V branch {segment}; clear codes."
+  },
+  {
+   "id": "T-MODULE-UNPLUGGED",
+   "name": "{module} connector unplugged",
+   "type": "module_offline",
+   "mode": "unplugged",
+   "system": "NET",
+   "over": {
+    "modules": {
+     "exclude": [
+      "GWM"
+     ]
+    }
+   },
+   "library_equivalent": {
+    "F-NET-GWM-01": {
+     "module": "GWM"
+    }
+   },
+   "target": {
+    "module": "{module}"
+   },
+   "expect_required": [
+    "{lost_comm_dtc}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "{bus_tp}",
+     "condition": "key_off",
+     "expect": "{bus_tp_expect}"
+    },
+    {
+     "tp": "INSPECT:{module_conn}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "reconnect",
+     "target": "{module_conn}"
+    }
+   ],
+   "repair": "Reconnect {module_conn}; clear codes in all modules."
+  },
+  {
+   "id": "T-MODULE-POWER-OPEN",
+   "name": "{module} battery feed {circuit} open",
+   "type": "open",
+   "system": "NET",
+   "over": {
+    "modules": {
+     "feed": "supply"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{lost_comm_dtc}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{supply_pin}",
+     "condition": "KOEO",
+     "unplug": [
+      "{module_conn}"
+     ],
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open feed {circuit}; clear codes in all modules."
+  },
+  {
+   "id": "T-MODULE-GROUND-OPEN",
+   "name": "{module} ground {circuit} open",
+   "type": "open",
+   "system": "NET",
+   "over": {
+    "modules": {
+     "feed": "ground"
+    }
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "{lost_comm_dtc}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:{ground_pin}",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair ground {circuit}; clear codes in all modules."
+  },
+  {
+   "id": "T-CAN-HL-SHORT",
+   "name": "{bus}-CAN H shorted to L",
+   "type": "bus_short",
+   "system": "NET",
+   "over": {
+    "buses": {
+     "exclude": [
+      "HS"
+     ]
+    }
+   },
+   "library_equivalent": {
+    "F-NET-HSSHORT-01": {
+     "bus": "HS"
+    }
+   },
+   "target": {
+    "bus": "{bus}"
+   },
+   "expect_required": [
+    "@derived"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "{bus_tp}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{bus}"
+    }
+   ],
+   "repair": "Split the bus at the splice packs to find the chafed pair; repair; clear codes."
+  },
+  {
+   "id": "T-CAN-BACKBONE-OPEN",
+   "name": "{bus}-CAN {wire} open at {segment}",
+   "type": "open",
+   "system": "NET",
+   "over": {
+    "bus_backbone": {}
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [
+    "@derived"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "{bus_tp}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "CONT:{seg_from}~{seg_to}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Repair the open CAN wire {circuit} at {segment}; clear codes."
+  },
+  {
+   "id": "T-DLC-POWER-OPEN",
+   "name": "DLC pin 16 feed NET010 open",
+   "type": "open",
+   "system": "NET",
+   "over": {
+    "list": [
+     {
+      "circuit": "NET010",
+      "segment": "NET010.1"
+     }
+    ]
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [
+    "Scan tool does not power up at the DLC; the car runs normally"
+   ],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "PIN:DLC/16",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "FUSE:F52",
+     "condition": "key_off",
+     "expect": "normal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "NET010"
+    }
+   ],
+   "repair": "Fuse F52 tests good (and the GWM it also feeds still talks), so the open is in the DLC pin 16 wire NET010: repair it and confirm the scan tool powers up. A new fuse would change nothing."
+  },
+  {
+   "id": "T-BAT-WEAK",
+   "name": "Battery discharged / weak",
+   "type": "component_internal",
+   "mode": "weak",
+   "system": "STR",
+   "over": {
+    "list": [
+     {
+      "component": "BAT"
+     }
+    ]
+   },
+   "target": {
+    "component": "BAT"
+   },
+   "expect_required": [],
+   "symptoms": [
+    "Slow crank, worse when cold"
+   ],
+   "effects": [
+    {
+     "tp": "TP-STR-01",
+     "condition": "key_off",
+     "reading": {
+      "value": 12.2,
+      "unit": "V"
+     },
+     "basis": "sourced",
+     "ref": "BAT-2",
+     "note": "about 50 % state of charge"
+    },
+    {
+     "tp": "TP-STR-02",
+     "condition": "load_test",
+     "reading": {
+      "value": 8.9,
+      "unit": "V"
+     },
+     "basis": "generated",
+     "ref": "BAT-4",
+     "note": "below the 9.6 V load-test floor"
+    }
+   ],
+   "solution_path": [
+    {
+     "tp": "TP-STR-01",
+     "condition": "key_off",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-STR-02",
+     "condition": "load_test",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "BAT"
+    }
+   ],
+   "repair": "Charge and re-test; replace the battery if it fails the load test again."
+  },
+  {
+   "id": "T-GEN-NO-OUTPUT",
+   "name": "Generator not charging",
+   "type": "component_internal",
+   "mode": "no_output",
+   "system": "CHG",
+   "over": {
+    "list": [
+     {
+      "component": "GEN"
+     }
+    ]
+   },
+   "target": {
+    "component": "GEN"
+   },
+   "dtcs": [
+    {
+     "code": "P0562",
+     "set": "possible"
+    }
+   ],
+   "expect_required": [],
+   "symptoms": [
+    "Battery warning lamp on",
+    "Battery runs flat after driving; eventual no-start"
+   ],
+   "effects": [
+    {
+     "tp": "TP-CHG-01",
+     "condition": "KOER",
+     "reading": {
+      "value": 12.3,
+      "unit": "V"
+     },
+     "basis": "generated",
+     "ref": "CHG-1",
+     "note": "below the 13.5 V borderline floor: battery is discharging while running"
+    }
+   ],
+   "solution_path": [
+    {
+     "tp": "TP-STR-01",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "TP-CHG-01",
+     "condition": "KOER",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "GEN"
+    }
+   ],
+   "repair": "Replace the generator; re-test charging voltage."
+  },
+  {
+   "id": "T-GROUND-STRAP-HR",
+   "name": "Engine ground strap STR011 corroded (high resistance)",
+   "type": "high_resistance",
+   "system": "STR",
+   "over": {
+    "list": [
+     {
+      "circuit": "STR011",
+      "segment": "STR011.2"
+     }
+    ]
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [
+    "Slow crank",
+    "Click or hesitation when starting",
+    "Battery tests good"
+   ],
+   "effects": [
+    {
+     "tp": "TP-STR-04",
+     "condition": "cranking",
+     "reading": {
+      "value": 0.9,
+      "unit": "V"
+     },
+     "basis": "generated",
+     "ref": "STR-2",
+     "note": "well above the 0.2 V ground-side guideline"
+    }
+   ],
+   "solution_path": [
+    {
+     "tp": "TP-STR-01",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "TP-STR-03",
+     "condition": "cranking",
+     "expect": "normal"
+    },
+    {
+     "tp": "TP-STR-04",
+     "condition": "cranking",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "STR011"
+    }
+   ],
+   "repair": "Clean or replace the engine-to-body ground strap; re-test the ground-side drop."
+  },
+  {
+   "id": "T-FUSE-OPEN",
+   "name": "Fuse {fuse} ({fuse_rating} A, {fuse_desc}) open, no short",
+   "type": "open",
+   "mode": "fuse",
+   "system": "{system}",
+   "over": {
+    "fuses": {
+     "ids": [
+      "MF4",
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14",
+      "F15",
+      "F16",
+      "F18",
+      "F19",
+      "F20",
+      "F51",
+      "F52",
+      "F53",
+      "F54",
+      "F55",
+      "F56",
+      "F57",
+      "F58",
+      "F59",
+      "F61"
+     ]
+    }
+   },
+   "target": {
+    "fuse": "{fuse}"
+   },
+   "expect_required": [],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "FUSE:{fuse}/in",
+     "condition": "KOEO",
+     "expect": "normal"
+    },
+    {
+     "tp": "FUSE:{fuse}/out",
+     "condition": "KOEO",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "FUSE:{fuse}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "{fuse}"
+    }
+   ],
+   "repair": "Replace fuse {fuse} with a new {fuse_rating} A fuse; nothing behind it is shorted, so it holds. Clear codes and confirm the circuit works.",
+   "notes": "A fuse that failed on its own (age, vibration, a one-off surge): voltage on the input side, none on the load side, OL across the pulled fuse, and no short to ground on its circuit."
+  },
+  {
+   "id": "T-FEED-SHORT-GND",
+   "name": "Fused feed {circuit} shorted to ground (blows {fuse})",
+   "type": "short_to_ground",
+   "system": "{system}",
+   "over": {
+    "circuits": {
+     "ids": [
+      "STE901",
+      "COL013",
+      "COL023",
+      "STR005",
+      "BRK901",
+      "FUE505",
+      "FUE901",
+      "IGN100",
+      "FUE100",
+      "EXH000",
+      "AIR001",
+      "EVP003",
+      "STR009",
+      "FUE506",
+      "COL014",
+      "COL024",
+      "DRV901",
+      "FUE902",
+      "DRV902",
+      "BRK902",
+      "STE902",
+      "DRV905",
+      "DRV908",
+      "DRV904",
+      "DRV907",
+      "STR016",
+      "BDY901",
+      "STR018",
+      "NET901",
+      "NET010",
+      "BDY903",
+      "BDY906",
+      "BDY913",
+      "BDY909",
+      "BDY911",
+      "SRS901",
+      "NET902",
+      "BDY904",
+      "BDY907",
+      "BDY914",
+      "LGT051"
+     ]
+    },
+    "segments": "first"
+   },
+   "target": {
+    "circuit": "{circuit}",
+    "segment": "{segment}"
+   },
+   "expect_required": [],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "FUSE:{fuse}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "GND:{circuit}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "{circuit}"
+    }
+   ],
+   "repair": "Fuse {fuse} is blown because {circuit} is chafed through to ground. Repair the wire first, then fit a new {fuse_rating} A fuse; clear codes. A new fuse alone blows again.",
+   "notes": "The classic fuse trap: replacing the fuse without finding the short is a comeback."
+  },
+  {
+   "id": "T-RELAY-COIL-OPEN",
+   "name": "{component} relay coil open",
+   "type": "component_internal",
+   "mode": "open_winding",
+   "system": "{system}",
+   "over": {
+    "monitors": {
+     "kind": "relay_ctrl"
+    }
+   },
+   "target": {
+    "component": "{component}"
+   },
+   "expect_required": [
+    "{code_open}"
+   ],
+   "symptoms": [],
+   "solution_path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "RELAY:{component}",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "fix": [
+    {
+     "action": "replace",
+     "target": "{component}"
+    }
+   ],
+   "repair": "Replace relay {component}; clear codes; confirm {drives} operates.",
+   "notes": "Sets the same control-circuit open code as a broken control wire: the bench test on the pulled relay tells them apart."
+  }
+ ],
+ "library_overlays": {
+  "F-AIR-VACLEAK-01": {
+   "fix": [
+    {
+     "action": "repair",
+     "target": "INT-MAN"
+    }
+   ],
+   "path": [
+    {
+     "tp": "TP-AIR-01",
+     "condition": "KOER",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-FUE-06",
+     "condition": "KOER",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-AIR-05",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ],
+   "below_band_factor": {
+    "value": 0.85,
+    "basis": "generated",
+    "note": "generated: 15 % under the AIR-1 band floor, mirroring the I4P 1.4 vs 1.6 g/s gap"
+   }
+  },
+  "F-NET-GWM-01": {
+   "default_params": {
+    "mode": "unplugged"
+   },
+   "fix_by_param": {
+    "mode=unplugged": [
+     {
+      "action": "reconnect",
+      "target": "GWM-A"
+     }
+    ],
+    "mode=internal_failure": [
+     {
+      "action": "replace",
+      "target": "GWM"
+     }
+    ]
+   },
+   "path_by_param": {
+    "mode=unplugged": [
+     {
+      "tp": "SCAN",
+      "expect": "abnormal"
+     },
+     {
+      "tp": "TP-NET-01",
+      "condition": "key_off",
+      "expect": "abnormal"
+     },
+     {
+      "tp": "TP-NET-02",
+      "condition": "key_off",
+      "expect": "abnormal"
+     }
+    ],
+    "mode=internal_failure": [
+     {
+      "tp": "SCAN",
+      "expect": "abnormal"
+     },
+     {
+      "tp": "TP-NET-01",
+      "condition": "key_off",
+      "expect": "normal"
+     },
+     {
+      "tp": "PIN:GWM-A/1",
+      "condition": "KOEO",
+      "unplug": [
+       "GWM-A"
+      ],
+      "expect": "normal"
+     },
+     {
+      "tp": "PIN:GWM-A/3",
+      "condition": "KOEO",
+      "unplug": [
+       "GWM-A"
+      ],
+      "expect": "normal"
+     }
+    ]
+   }
+  },
+  "F-COL-TSTAT-01": {
+   "fix": [
+    {
+     "action": "replace",
+     "target": "TSTAT"
+    }
+   ],
+   "path": [
+    {
+     "tp": "TP-COL-01",
+     "condition": "KOER",
+     "expect": "abnormal"
+    }
+   ]
+  },
+  "F-STR-BPLUS-HR-01": {
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "STR002"
+    },
+    {
+     "action": "clean_terminal",
+     "target": "STR002"
+    }
+   ],
+   "segment": "STR002.1",
+   "path": [
+    {
+     "tp": "TP-STR-01",
+     "condition": "key_off",
+     "expect": "normal"
+    },
+    {
+     "tp": "TP-STR-03",
+     "condition": "cranking",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-STR-04",
+     "condition": "cranking",
+     "expect": "normal"
+    }
+   ]
+  },
+  "F-EVP-VENTHOSE-01": {
+   "fix": [
+    {
+     "action": "replace",
+     "target": "VENT_HOSE"
+    }
+   ],
+   "path": [
+    {
+     "tp": "TP-EVP-03",
+     "condition": "KOEO",
+     "expect": "normal"
+    },
+    {
+     "tp": "TP-EVP-01",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ]
+  },
+  "F-NET-HSSHORT-01": {
+   "fix": [
+    {
+     "action": "repair_wire",
+     "target": "HS"
+    },
+    {
+     "action": "repair_wire",
+     "target": "NET001"
+    },
+    {
+     "action": "repair_wire",
+     "target": "NET002"
+    }
+   ],
+   "location_param": "segment",
+   "path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-NET-01",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ]
+  },
+  "F-NET-EXTRATERM-01": {
+   "location_param": "module",
+   "fix_param": "replace_module",
+   "path": [
+    {
+     "tp": "TP-NET-01",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ]
+  },
+  "F-FUE-INJ1-OPEN-01": {
+   "fix": [
+    {
+     "action": "replace",
+     "target": "INJ1"
+    }
+   ],
+   "path": [
+    {
+     "tp": "SCAN",
+     "expect": "abnormal"
+    },
+    {
+     "tp": "TP-FUE-05",
+     "condition": "key_off",
+     "expect": "abnormal"
+    }
+   ]
+  }
+ },
+ "comm_expects_note": "design choice: the GWM supervises every node it routes for, the BCM supervises the door modules",
+ "sensor_signals": {
+  "note": "Sensor signal voltages a DMM reads at a powered, intact sensor circuit (key on, ECM awake, sensor plugged in, supply and return good). Throttle/pedal values are the sourced TPS-1 teaching values; ECT/IAT use the THERM-1 Halderman 5 V pull-up points. Anything else (open signal wire, sensor unplugged) stays TBD-unsourced: the ECM pull-up/pull-down level is maker-specific.",
+  "AIR022": {
+   "component": "ETB",
+   "pin": "3",
+   "supply_pin": "5",
+   "return_pin": "6",
+   "label": "TP1",
+   "ref": "TPS-1",
+   "kind": "tp",
+   "closed": 4.5,
+   "wot": 0.5,
+   "range": [
+    0.5,
+    4.5
+   ]
+  },
+  "AIR023": {
+   "component": "ETB",
+   "pin": "4",
+   "supply_pin": "5",
+   "return_pin": "6",
+   "label": "TP2",
+   "ref": "TPS-1",
+   "kind": "tp",
+   "closed": 0.5,
+   "wot": 4.5,
+   "range": [
+    0.5,
+    4.5
+   ]
+  },
+  "AIR030": {
+   "component": "APP",
+   "pin": "1",
+   "supply_pin": "3",
+   "return_pin": "4",
+   "label": "APP1",
+   "ref": "TPS-1",
+   "kind": "app",
+   "released": 0.5,
+   "range": [
+    0.5,
+    3.5
+   ]
+  },
+  "AIR031": {
+   "component": "APP",
+   "pin": "2",
+   "supply_pin": "5",
+   "return_pin": "6",
+   "label": "APP2",
+   "ref": "TPS-1",
+   "kind": "app",
+   "released": 1.5,
+   "range": [
+    1.5,
+    4.5
+   ]
+  },
+  "COL001": {
+   "component": "ECT",
+   "pin": "1",
+   "return_pin": "2",
+   "label": "ECT",
+   "ref": "THERM-1",
+   "kind": "ntc",
+   "warm_when_running": true,
+   "cold_band": [
+    3.7,
+    4.1
+   ],
+   "warm_band": [
+    0.75,
+    1.25
+   ],
+   "cold_band_note": "design tolerance around the sourced 3.89 V at 20 C",
+   "warm_band_note": "sourced points: 1.25 V at 80 C to 0.75 V at 100 C"
+  },
+  "AIR004": {
+   "component": "MAF",
+   "pin": "4",
+   "return_pin": "5",
+   "label": "IAT",
+   "ref": "THERM-1",
+   "kind": "ntc",
+   "warm_when_running": false,
+   "cold_band": [
+    3.7,
+    4.1
+   ],
+   "cold_band_note": "design tolerance around the sourced 3.89 V at 20 C (intake air at shop ambient)"
+  }
+ }
+}

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="theme-color" content="#16181B">
+<title>Gidipea · Shop Bay</title>
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<header class="hud" id="hud">
+  <button type="button" class="hud-home" id="b-home" aria-label="Back to the Shop Bay"><img src="gidipea-script-logo.png" alt="Gidipea" class="logo" width="120" height="51"></button>
+  <div class="hud-lvl" id="hud-lvl" title="Your level and XP">
+    <span class="lvl-num" id="lvl-num">1</span>
+    <span class="lvl-txt"><b id="lvl-rank">Shop Rookie</b><span class="xpbar"><i id="xp-fill"></i></span><small id="xp-txt">0 XP</small></span>
+  </div>
+  <div class="hud-streak" id="hud-streak" title="Fixes in a row with no comeback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5z" fill="currentColor"/></svg><span id="streak-n">0</span></div>
+  <div class="hud-clock hidden" id="clock" title="Shop clock: billed hours on this job">
+    <svg class="clk" id="clk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><line id="clk-hand" x1="12" y1="12" x2="12" y2="5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span class="clk-txt"><b id="clk-h">0.0 h</b><small>book <span id="clk-book">0.0</span> h</small></span>
+  </div>
+  <button type="button" class="hud-qv" id="b-qv" aria-label="Wiring diagram quick view" aria-expanded="false" title="Wiring diagram quick view"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 11h6v10h12M13 16h7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="16" r="2.4" fill="currentColor"/></svg><span>Diagram</span></button>
+  <button type="button" class="hud-help" id="b-help" aria-label="Quick help" aria-expanded="false">?</button>
+</header>
+<div class="qh hidden" id="qh" role="dialog" aria-label="Quick help">
+  <h3>Quick help</h3>
+  <ol>
+    <li><b>Read the ticket.</b> What does the customer say is wrong?</li>
+    <li><b>Scan</b> for codes. A code points to a circuit, not a part.</li>
+    <li><b>Probe.</b> Multimeter: tap a pin for the RED lead, then a pin or ground for the BLACK lead. I set the key for you.</li>
+    <li><b>Power Probe</b> runs a part (pump, fan, relay, lamp). Never on module pins or sensor wires.</li>
+    <li><b>Diagram</b> (top right) is one tap away. Tap a part or pin on it to probe it.</li>
+    <li><b>Repair</b> only what you proved. A wrong guess is a comeback.</li>
+  </ol>
+  <details class="qh-words"><summary>Shop words, explained</summary><dl>
+    <dt>RO</dt><dd>Repair order: the ticket with the customer, the car and the complaint.</dd>
+    <dt>DTC / code</dt><dd>Diagnostic trouble code (like P0562). It points to a circuit, not a part.</dd>
+    <dt>MIL</dt><dd>The check engine light.</dd>
+    <dt>KOEO / KOER</dt><dd>Key on, engine off / key on, engine running.</dd>
+    <dt>PID / live data</dt><dd>A value the computer reports right now (rpm, volts, temperature).</dd>
+    <dt>Freeze frame</dt><dd>A snapshot of live data saved the moment a code set.</dd>
+    <dt>Voltage drop</dt><dd>Volts lost across a wire or connection while current flows. Small is good (about 0.2 to 0.3 V on a cable).</dd>
+    <dt>Open / short / high resistance</dt><dd>Broken path / path touching ground or power where it should not / a bad, corroded connection.</dd>
+    <dt>Continuity</dt><dd>Is there an unbroken path end to end? Checked with the meter in ohms, power off.</dd>
+    <dt>Back-probing</dt><dd>Touching a pin from the wire side with the connector still plugged in.</dd>
+    <dt>Feed / ground</dt><dd>The wire bringing power to a part / the path back to the battery negative.</dd>
+    <dt>Relay 85, 86, 30, 87</dt><dd>85/86 = the coil that clicks it; 30 = power in; 87 = power out to the load.</dd>
+    <dt>HS-CAN / MS-CAN</dt><dd>High-speed and medium-speed computer networks. Two 120 Ω terminators read about 60 Ω across the bus.</dd>
+    <dt>Tracer / mm²</dt><dd>The stripe color on a wire / wire size (cross-section).</dd>
+    <dt>Book time</dt><dd>The hours a job should take. Beat it for stars.</dd>
+    <dt>Comeback</dt><dd>The car returns with the same problem because the wrong thing was fixed.</dd>
+  </dl></details>
+  <p class="hint">Want the theory? <a href="../#learn">Open the lessons</a>.</p>
+  <div class="row wrap"><button type="button" class="btn ghost" id="qh-tut">Replay the tour</button><button type="button" class="btn go" id="qh-close">Got it</button></div>
+</div>
+
+<!-- ============ SHOP BAY (start screen) ============ -->
+<main class="screen" id="scr-bay">
+  <section class="bay-hero">
+    <img src="torque.webp" alt="Torque, the shop cat mechanic" class="bay-torque" width="308" height="440">
+    <div class="bay-copy">
+      <p class="eyebrow">Gidipea diagnostic game</p>
+      <h1>Shop Bay</h1>
+      <div class="bubble big" id="bay-bubble">Cars are lining up. Pick your level, then grab the next customer.</div>
+    </div>
+  </section>
+
+  <section class="bay-want hidden" id="bay-want" aria-live="polite"></section>
+
+  <section class="bay-card">
+    <div class="bay-card__h"><h2>Pick your level</h2><span class="row wrap"><button type="button" class="btn ghost sm" id="b-howto">How to play</button><a class="btn ghost sm" href="../#learn">Lessons</a></span></div>
+    <div class="levels" id="levels" role="radiogroup" aria-label="Difficulty">
+      <button type="button" class="lvl-card" data-lvl="apprentice" role="radio"><b>Apprentice <em class="lvl-tag">Start here</em></b><span>Batteries, cables, lamps, fuses, injectors and coils. Torque's hints are on.</span></button>
+      <button type="button" class="lvl-card" data-lvl="tech" role="radio"><b>Tech</b><span>Driver circuits, relays, sensor feeds, module power. Hints cost more.</span></button>
+      <button type="button" class="lvl-card" data-lvl="master" role="radio"><b>Master</b><span>CAN network and module faults. No hints, no in-spec labels.</span></button>
+    </div>
+    <button type="button" class="btn go huge" id="b-next" disabled>Loading the shop…</button>
+    <p class="load-msg" id="load-msg"></p>
+    <div class="bay-stats" id="bay-stats"></div>
+  </section>
+
+  <section class="bay-card bay-daily" id="bay-daily" aria-live="polite"></section>
+
+  <section class="founder">
+    <button type="button" class="link-btn" id="b-founder" aria-expanded="false">Founder tools</button>
+    <div class="founder-box hidden" id="founder-box">
+      <div class="grid3">
+        <label>Vehicle<select id="f-cfg"></select></label>
+        <label>Fault<select id="f-fault"></select></label>
+        <label>Seed<input id="f-seed" type="number" inputmode="numeric" value="1" min="1"></label>
+      </div>
+      <div class="row wrap">
+        <button type="button" class="btn dark" id="f-start">Start this job</button>
+        <button type="button" class="btn ghost" id="f-reset">Reset XP &amp; tutorial</button>
+      </div>
+      <p class="hint" id="f-msg">Fault engine <span id="ver"></span>. Jobs started here use the level picked above for hints.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ JOB ============ -->
+<main class="screen hidden" id="scr-job">
+  <div class="job-grid">
+    <div class="col-left">
+      <article class="ticket" id="ticket">
+        <div class="tk-head"><span class="tk-ro" id="tk-ro">RO 1001</span><span class="tk-lvl" id="tk-lvl">Apprentice</span></div>
+        <div class="tk-row">
+          <div class="tk-cust"><span class="tk-lbl">Customer</span><b id="tk-name">-</b></div>
+          <div class="tk-car"><span class="tk-carico" id="tk-carico" aria-hidden="true"></span><span class="tk-cartx"><span class="tk-lbl">Vehicle</span><b id="tk-car">-</b><small id="tk-car2"></small></span></div>
+        </div>
+        <blockquote class="tk-quote" id="tk-quote"></blockquote>
+        <ul class="tk-noticed" id="tk-noticed" aria-label="What the customer noticed"></ul>
+        <details class="tk-notes" id="tk-notes-wrap"><summary>Work notes&nbsp;<span id="tk-count">(0)</span></summary><ol class="notes" id="notes"></ol></details>
+        <div class="tk-closed hidden" id="tk-closed"><span id="tk-closed-txt">Job closed.</span><button type="button" class="btn go" id="b-next2">Next customer</button></div>
+        <button type="button" class="link-btn danger" id="b-giveup">Hand the keys back (give up)</button>
+      </article>
+
+      <div class="torque-row" id="torque-row">
+        <div class="t-pose" id="t-pose" data-pose="pointing"><img id="t-pose-img" src="img/torque-waiting-pointing.webp" alt="Torque" width="178" height="256"></div>
+        <div class="bubble" id="bubble" aria-live="polite">Read the complaint, then grab a tool.</div>
+      </div>
+      <button type="button" class="btn ask" id="b-ask">Ask Torque <span class="ask-what" id="ask-what">Hint 1: where to look</span> <small id="ask-cost">-5 pts</small></button>
+    </div>
+
+    <div class="col-right">
+      <div class="keybar" id="keybar">
+        <div class="ign" id="ign" data-pos="key_off" aria-hidden="true"><span class="ign-ring"><i class="ign-tick t0"></i><i class="ign-tick t1"></i><i class="ign-tick t2"></i><i class="ign-tick t3"></i></span><span class="ign-key"><i></i></span></div><span class="kb-lbl">Key</span>
+        <div class="keyseg" id="keyseg" role="radiogroup" aria-label="Key position">
+          <button type="button" data-c="key_off" title="Key off: ignition off, nothing powered up"><i class="kic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12h10M18 12v3.5M21 12v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i>Off<small>Key off</small></button>
+          <button type="button" data-c="KOEO" title="KOEO: key on, engine off"><i class="kic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6z" fill="currentColor"/></svg></i>On<small>Engine off</small></button>
+          <button type="button" data-c="cranking" title="Cranking: the starter is turning the engine"><i class="kic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 3v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></i>Crank<small>Starter turning</small></button>
+          <button type="button" data-c="KOER" title="KOER: key on, engine running"><i class="kic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h2V8h4V6h5v2h3l2 2h2v6h-2l-2 2H9l-2-2H5v-2H3z" fill="currentColor"/></svg></i>Run<small>Engine running</small></button>
+          <button type="button" data-c="load_test" title="Battery load test: key off, carbon-pile load on the battery"><i class="kic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 4.5h3M15 4.5h3M6 13.5h4M16 11.5v4M14 13.5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i>Load<small>Battery load test</small></button>
+        </div>
+        <button type="button" class="kb-q" id="b-keyhelp" aria-expanded="false" aria-label="What do the key positions mean?">?</button>
+        <div class="kb-help hidden" id="kb-help">
+          <p><b>Off</b>: key off. Use it for resistance and continuity, with the part unplugged.</p>
+          <p><b>On (KOEO)</b>: key on, engine off. Modules wake up, so you can check power feeds.</p>
+          <p><b>Crank</b>: starter turning the engine. Use it for voltage drop on the starting circuit.</p>
+          <p><b>Run (KOER)</b>: key on, engine running. Live data, charging voltage.</p>
+          <p><b>Load</b>: a load tester pulls current from the battery to see if it holds voltage.</p>
+        </div>
+      </div>
+
+      <div class="panel-host" id="panel-host">
+        <!-- empty -->
+        <section class="panel" id="p-empty">
+          <div class="empty-state"><img src="img/torque-waiting-pointing-lg.webp" alt="Torque pointing at the tool tray" width="318" height="480" class="es-torque"><div class="es-copy"><p class="es-kicker">Your move</p><p class="es-title">Grab a tool from the tray</p><p class="es-sub">Most techs start with the <b>Scan Tool</b>.</p><span class="es-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+        </section>
+
+        <!-- MULTIMETER -->
+        <section class="panel hidden" id="p-meter" aria-label="Multimeter">
+          <div class="dmm" id="dmm">
+            <div class="dmm-face">
+              <div class="dmm-brand"><span>GDP</span> DIGITAL MULTIMETER</div>
+              <div class="lcd" id="lcd">
+                <div class="lcd-ann"><span id="ann-mode">DC V</span><span id="ann-cond">KEY OFF</span><span id="ann-auto">AUTO</span></div>
+                <div class="lcd-digits"><span id="lcd-v">----</span></div>
+                <div class="lcd-unit" id="lcd-u"></div>
+              </div>
+              <div class="dmm-mid">
+                <div class="dial" id="dial" aria-hidden="true">
+                  <span class="dl off">OFF</span><span class="dl v">DCV</span><span class="dl r">Ω</span><span class="dl c">•)))</span>
+                  <div class="knob"><i id="knob-ptr"></i></div>
+                </div>
+                <div class="dmm-info">
+                  <div class="dmm-where" id="dmm-where">Pick a test below.</div>
+                  <div class="dmm-leads" id="dmm-leads"></div>
+                  <div class="dmm-judge"><span class="pill" id="dmm-j"></span></div>
+                </div>
+              </div>
+              <div class="jacks" aria-hidden="true"><span class="jack black">COM</span><span class="jack red">VΩ</span></div>
+            </div>
+            <div class="dmm-spec" id="dmm-spec"></div>
+            <div class="dmm-note" id="dmm-note"></div>
+          </div>
+
+          <div class="pb" id="pb" aria-label="Probe a part with the meter leads"></div>
+
+          <div class="probe-pick">
+            <div class="pp-head"><h3>Or pick a test from the list</h3><span class="cost-tag">0.1 to 0.3 h per test</span></div>
+            <p class="hint m-legend">V volts · Ω ohms (key off) · •)) continuity · ⏚ ground · EYE look/inspect · LD load test</p>
+            <input type="search" id="m-search" class="search" placeholder="Search: battery, injector 2, BCM, CAN…" autocomplete="off" spellcheck="false">
+            <div class="chips sys-chips" id="m-sys"></div>
+            <div class="check-list" id="m-list"></div>
+          </div>
+        </section>
+
+        <!-- SCAN TOOL (gold) -->
+        <section class="panel hidden" id="p-scan" aria-label="Scan tool">
+          <div class="scantool" id="scantool">
+            <span class="st-stripe l" aria-hidden="true"></span><span class="st-stripe r" aria-hidden="true"></span>
+            <div class="st-head">
+              <img src="gidipea-logo-gold.png" alt="Gidipea" class="st-logo" width="120" height="50">
+              <span class="st-mil" id="st-mil" title="Check engine light (MIL)"><span class="led"></span><svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path d="M5 6h4l2-3h8l2 3h6v12h-5l-2 3H11l-2-3H5z" fill="currentColor"/></svg><span>MIL</span></span>
+            </div>
+            <div class="st-bezel">
+              <div class="st-screen">
+                <div class="st-status" id="st-status">Connected · press SCAN</div>
+                <div class="st-tabs" role="tablist">
+                  <button type="button" class="st-tab on" data-st="codes">Codes</button>
+                  <button type="button" class="st-tab" data-st="mods">Modules</button>
+                  <button type="button" class="st-tab" data-st="ff">Freeze</button>
+                  <button type="button" class="st-tab" data-st="live">Live data</button>
+                </div>
+                <div class="st-body" id="st-body"><div class="st-empty">Press SCAN to read every module.</div></div>
+                <div class="st-msg" id="st-msg"></div>
+              </div>
+            </div>
+            <div class="st-model">GDP SCAN · OBD-II / CAN · GOLD</div>
+            <div class="st-keys">
+              <button type="button" class="st-key go" id="b-scan">SCAN<small>0.2 h</small></button>
+              <button type="button" class="st-key" id="b-clear">CLEAR<small>0.1 h</small></button>
+              <button type="button" class="st-key" id="b-drive">DRIVE<small>0.3 h</small></button>
+            </div>
+            <div class="st-vents" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="explain"><b>SCAN</b> reads trouble codes from every module. <b>CLEAR</b> erases them. <b>DRIVE</b> is a test drive: the computer re-runs its self-tests, so real faults set their codes again.</p>
+        </section>
+
+        <!-- WIRING DIAGRAMS -->
+        <section class="panel hidden" id="p-diagram" aria-label="Wiring diagrams">
+          <div class="chips sheet-chips" id="sheet-tabs"></div>
+          <div class="mini-read" id="mini-read"><span>Tap a numbered test point, or a chip under the diagram, to measure it with the key where it is now.</span></div>
+          <div class="zoom"><span id="sheet-title"></span><span class="zb"><button type="button" class="btn ghost sq" id="z-out" aria-label="Zoom out">−</button><button type="button" class="btn ghost sq" id="z-fit">Fit</button><button type="button" class="btn ghost sq" id="z-in" aria-label="Zoom in">+</button></span></div>
+          <div class="sheet-wrap" id="sheet-wrap"><div id="sheet"></div></div>
+          <h3 class="sub-h">Test points on this sheet</h3>
+          <div class="chips tp-chips" id="tp-chips"></div>
+          <p class="hint">Pin-by-pin checks (voltage at a pin, continuity, resistance) are in the Multimeter list.</p>
+        </section>
+
+        <!-- POWER PROBE -->
+        <section class="panel hidden" id="p-pprobe" aria-label="Power Probe">
+          <div class="pp-tool" aria-hidden="true"><span class="pp-body"><i></i>GDP POWER PROBE</span><span class="pp-clip r">+</span><span class="pp-clip b">−</span></div>
+          <div class="pb" id="pp" aria-label="Apply power or ground with the Power Probe"></div>
+          <p class="explain"><b>Power</b> puts 12 V on the tip; <b>Ground</b> puts ground on it. If the part runs, the part and the rest of its circuit are good. A dead short trips the probe's breaker. Never use it on module pins, sensor signal wires or airbag circuits. Each use: 0.1 h.</p>
+        </section>
+
+        <!-- REPAIR -->
+        <section class="panel hidden" id="p-repair" aria-label="Repair">
+          <h3>1 · What's broken?</h3>
+          <div class="cat-grid" id="r-cats">
+            <button type="button" class="cat" data-cat="part"><b>A part</b><span>Battery, injector, coil, sensor…</span></button>
+            <button type="button" class="cat" data-cat="wire"><b>A wire</b><span>Open, shorted or corroded circuit</span></button>
+            <button type="button" class="cat" data-cat="fuse"><b>Fuse / relay</b><span>Replace a blown fuse or a dead relay</span></button>
+            <button type="button" class="cat" data-cat="ground"><b>A ground</b><span>Clean and tighten a ground point</span></button>
+            <button type="button" class="cat" data-cat="battery"><b>Battery &amp; cables</b><span>Charge, replace, clean the terminals</span></button>
+            <button type="button" class="cat" data-cat="module"><b>A module</b><span>Computer that controls a system</span></button>
+            <button type="button" class="cat" data-cat="conn"><b>A connector</b><span>Unplugged or dirty terminals</span></button>
+          </div>
+          <div class="hidden" id="r-step2">
+            <h3>2 · Which one?</h3>
+            <input type="search" id="r-search" class="search" placeholder="Search by name or code" autocomplete="off" spellcheck="false">
+            <div class="chips sys-chips" id="r-sys"></div>
+            <div class="check-list short" id="r-list"></div>
+          </div>
+          <div class="hidden" id="r-step3">
+            <h3>3 · What will you do?</h3>
+            <div class="chips act-chips" id="r-acts"></div>
+            <div class="r-summary" id="r-summary"></div>
+            <button type="button" class="btn go huge" id="b-repair" disabled>Do the repair · 0.5 h</button>
+            <p class="hint">Only repair what you have proved. A wrong repair is a comeback: −10 points, extra time and your streak resets.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tray" id="tray" aria-label="Tool tray">
+    <button type="button" class="tool" data-tool="meter" id="t-meter"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="5" width="12" height="7" rx="1.5" fill="currentColor"/><circle cx="16" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16" y1="19" x2="18.5" y2="16.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="26.5" r="1.3" fill="currentColor"/><circle cx="20" cy="26.5" r="1.3" fill="currentColor"/></svg></span><span class="tl">Multimeter</span></button>
+    <button type="button" class="tool" data-tool="scan" id="t-scan"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 2h16a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6" width="16" height="12" rx="1.5" fill="currentColor"/><circle cx="11" cy="24" r="1.6" fill="currentColor"/><circle cx="16" cy="24" r="1.6" fill="currentColor"/><circle cx="21" cy="24" r="1.6" fill="currentColor"/></svg></span><span class="tl">Scan Tool</span></button>
+    <button type="button" class="tool" data-tool="pprobe" id="t-pprobe"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28l7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="7" width="9" height="17" rx="3" transform="rotate(45 14.5 15.5)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 4l-3 6h4l-3 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 18l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="tl">Power Probe</span></button>
+    <button type="button" class="tool" data-tool="diagram" id="t-diagram"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11h6v10h12M13 16h7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16" r="2" fill="currentColor"/><rect x="21" y="8" width="5" height="5" fill="currentColor"/></svg></span><span class="tl">Wiring Diagrams</span></button>
+    <button type="button" class="tool" data-tool="repair" id="t-repair"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 3a7 7 0 0 0-6.6 9.3L4 22.7 9.3 28l10.4-10.4A7 7 0 0 0 29 11l-4.3 4.3-4.6-1.4-1.4-4.6L23 5a7 7 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="tl">Repair</span></button>
+  </nav>
+</main>
+
+<div class="t-corner hidden" id="t-corner" aria-hidden="true"><span class="tc-say" id="tc-say"></span><img id="tc-img" src="img/torque-thumbs-up.webp" alt="" width="174" height="256"></div>
+<div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+<footer class="foot" id="foot">
+  <span>Founder preview · educational model</span>
+  <span>Real vehicles differ: follow the manufacturer's procedure and specs.</span>
+</footer>
+
+<!-- ============ WIRING DIAGRAM QUICK VIEW ============ -->
+<aside class="qv hidden" id="qv" aria-label="Wiring diagram quick view">
+  <div class="qv-head"><b id="qv-title">Wiring diagram</b><span class="zb"><button type="button" class="btn ghost sm" id="qv-zoom">Fit</button><button type="button" class="btn ghost sq" id="qv-close" aria-label="Close the diagram">✕</button></span></div>
+  <div class="chips qv-tabs" id="qv-tabs"></div>
+  <div class="qv-read" id="qv-read"></div>
+  <div class="qv-sheet" id="qv-sheet"></div>
+</aside>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="ov hidden" id="ov-tut" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="spot" id="tut-spot"></div>
+  <div class="tut-card" id="tut-card">
+    <img src="torque-head.webp" alt="" width="56" height="56">
+    <div><div class="tut-step" id="tut-step">1 of 4</div><h3 id="tut-title">Read the ticket</h3><p id="tut-text"></p>
+    <div class="row"><button type="button" class="btn ghost" id="tut-skip">Skip</button><button type="button" class="btn go" id="tut-next">Next</button></div></div>
+  </div>
+</div>
+
+<div class="ov dim hidden" id="ov-comeback" role="dialog" aria-modal="true" aria-labelledby="cb-title">
+  <div class="cb-card" id="cb-card">
+    <img src="img/torque-facepalm.webp" alt="Torque facepalms" class="cb-torque" width="181" height="256">
+    <div class="stamp" id="cb-title">COMEBACK!</div>
+    <p class="cb-quote" id="cb-quote"></p>
+    <ul class="cb-pen"><li>−10 points</li><li>+0.5 h rework</li><li>Streak reset</li></ul>
+    <p class="hint" id="cb-note"></p>
+    <button type="button" class="btn go huge" id="cb-ok">Back to the car</button>
+  </div>
+</div>
+
+<div class="ov dim hidden" id="ov-giveup" role="dialog" aria-modal="true" aria-labelledby="gu-title">
+  <div class="cb-card calm">
+    <h3 id="gu-title">Hand the keys back?</h3>
+    <p>You'll see what was wrong, but this job earns no XP and your streak resets.</p>
+    <div class="row wrap center"><button type="button" class="btn ghost" id="gu-no">Keep working</button><button type="button" class="btn dark" id="gu-yes">Give up and show me</button></div>
+  </div>
+</div>
+
+<div class="ov dim hidden" id="ov-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="win-card" id="win-card">
+    <div class="win-top">
+      <img src="img/torque-celebrate.webp" alt="Torque celebrates" class="win-torque" id="win-torque" width="201" height="256">
+      <div class="win-head">
+        <h2 id="win-title">Fixed!</h2>
+        <p class="win-quote" id="win-quote"></p>
+        <div class="stars" id="stars" aria-label="Stars"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="win-say" id="win-say"></div>
+    <div class="win-nums">
+      <div class="wn time"><span class="wl">Time vs book</span><b id="w-hrs">0.0 h</b><span class="wbar"><i id="w-tbar"></i><em id="w-tbook"></em></span><span class="ws" id="w-book">book 0.0 h</span></div>
+      <div class="wn tests"><span class="wl">Tests used</span><b id="w-tests">0</b><span class="ws" id="w-tests2">path 0</span></div>
+      <div class="wn score"><span class="wl">Score</span><b id="w-pts">0</b><span class="ws">of 100</span></div>
+      <div class="wn xp"><span class="wl">XP earned</span><b id="w-xp">+0</b><span class="ws">streak <span id="w-streak">0</span></span></div>
+    </div>
+    <div class="win-lvl"><span class="wl-n" id="w-lvl">Level 1</span><span class="xpbar big"><i id="w-xpfill"></i></span><span class="wl-x" id="w-xpnum"></span><span class="lvlup hidden" id="w-lvlup">Level up!</span></div>
+    <div class="win-btns">
+      <div class="w-lvlpick" id="w-lvlpick" role="radiogroup" aria-label="Level for the next job"><span>Next job:</span><button type="button" data-lvl="apprentice" role="radio">Apprentice</button><button type="button" data-lvl="tech" role="radio">Tech</button><button type="button" data-lvl="master" role="radio">Master</button></div>
+      <button type="button" class="btn go huge" id="w-next">Next customer <span aria-hidden="true">→</span></button>
+      <div class="row wrap center">
+        <button type="button" class="btn ghost" id="w-diagram">Review job</button>
+        <button type="button" class="btn ghost" id="w-bay">Shop Bay</button>
+      </div>
+    </div>
+    <section class="what">
+      <h3>What was wrong</h3>
+      <p id="w-what"></p>
+      <p class="hint" id="w-fix"></p>
+      <p class="w-learn" id="w-learn"></p>
+    </section>
+    <section class="what" id="w-daily"></section>
+    <section class="what">
+      <h3>How you did</h3>
+      <ul class="didlist" id="w-did"></ul>
+      <dl class="breakdown" id="w-break"></dl>
+    </section>
+  </div>
+</div>
+
+<div class="ov dim hidden" id="ov-lvlup" role="dialog" aria-modal="true" aria-labelledby="lu-title">
+  <div class="lu-card" id="lu-card">
+    <div class="lu-rays" aria-hidden="true"></div>
+    <img src="img/torque-level-up-lg.webp" alt="Torque holds up a gold wrench trophy" class="lu-torque" width="324" height="480">
+    <p class="lu-kick">Level up!</p>
+    <h2 id="lu-title"><span>Level</span> <b id="lu-num">2</b></h2>
+    <p class="lu-rank">New rank: <b id="lu-rank">Lube Tech</b></p>
+    <p class="lu-say" id="lu-say">You earned it. The shop trusts you with tougher cars now.</p>
+    <button type="button" class="btn go huge" id="lu-ok">Keep going</button>
+  </div>
+</div>
+
+<script src="../gdp-player.js"></script>
+<script>window.GDP_LESSON_NAMES={"GDP-FND-101":"Shop Safety","GDP-FND-102":"Tools & Measurement","GDP-FND-103":"How Engines Work","GDP-FND-104":"Fluids & Maintenance","GDP-ELEC-101":"DC Basics & Ohm's Law","GDP-ELEC-102":"Reading Wiring Diagrams","GDP-ELEC-103":"Batteries & Charging","GDP-ELEC-104":"Starting Systems","GDP-ELEC-105":"Ignition Systems","GDP-DIAG-101":"OBD-II & Scan Tools","GDP-DIAG-102":"Sensors & Actuators","GDP-DIAG-103":"Oscilloscope Basics","GDP-DIAG-104":"CAN Bus Networks"};</script>
+<script src="gdp-fault-engine.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>

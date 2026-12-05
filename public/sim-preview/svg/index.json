@@ -1,0 +1,238 @@
+{
+"sheets": {
+"STR-01": "Starting & charging",
+"IGN-01": "Ignition: coil power & control",
+"IGN-02": "Ignition: crank, cam & knock sensors",
+"FUE-01": "Fuel injection: injectors",
+"FUE-02": "Fuel delivery: pump, level, high-pressure pump",
+"AIR-01": "Intake air metering & throttle",
+"EVP-01": "EVAP purge, vent & tank pressure",
+"EXH-01": "Oxygen sensors & heaters",
+"COL-01": "Cooling fans & coolant temperature",
+"NET-00": "Network overview: modules, buses & gateway",
+"NET-01": "CAN topology: backbones, stubs, terminators & DLC"
+},
+"configs": [
+"GDP-I4P-FWD-AT",
+"GDP-V6D-AWD-AT",
+"GDP-V8G-RWD-MT"
+],
+"files": [
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "STR-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/STR-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "IGN-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/IGN-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "IGN-02",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/IGN-02.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "FUE-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/FUE-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "FUE-02",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/FUE-02.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "AIR-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/AIR-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "EVP-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/EVP-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "EXH-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/EXH-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "COL-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/COL-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "NET-00",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/NET-00.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "NET-01",
+"fault": null,
+"file": "GDP-I4P-FWD-AT/NET-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "STR-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/STR-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "IGN-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/IGN-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "IGN-02",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/IGN-02.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "FUE-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/FUE-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "FUE-02",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/FUE-02.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "AIR-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/AIR-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "EVP-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/EVP-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "EXH-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/EXH-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "COL-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/COL-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "NET-00",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/NET-00.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "NET-01",
+"fault": null,
+"file": "GDP-V6D-AWD-AT/NET-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "STR-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/STR-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "IGN-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/IGN-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "IGN-02",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/IGN-02.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "FUE-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/FUE-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "FUE-02",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/FUE-02.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "AIR-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/AIR-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "EVP-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/EVP-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "EXH-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/EXH-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "COL-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/COL-01.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "NET-00",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/NET-00.svg"
+},
+{
+"config": "GDP-V8G-RWD-MT",
+"sheet": "NET-01",
+"fault": null,
+"file": "GDP-V8G-RWD-MT/NET-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "FUE-01",
+"fault": "F-FUE-INJ1-OPEN-01",
+"file": "GDP-I4P-FWD-AT/FUE-01__F-FUE-INJ1-OPEN-01.svg"
+},
+{
+"config": "GDP-V6D-AWD-AT",
+"sheet": "NET-01",
+"fault": "F-NET-HSSHORT-01",
+"file": "GDP-V6D-AWD-AT/NET-01__F-NET-HSSHORT-01.svg"
+},
+{
+"config": "GDP-I4P-FWD-AT",
+"sheet": "STR-01",
+"fault": "F-STR-BPLUS-HR-01",
+"file": "GDP-I4P-FWD-AT/STR-01__F-STR-BPLUS-HR-01.svg"
+}
+]
+}
