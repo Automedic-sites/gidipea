@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · PP-01 · Power Probe reads voltage · deploy PENDING-PP01
+## 2026-12-05 · Hark · PP-01 · Power Probe reads voltage · deploy 6b13d692a271b9fb761ad589 (2026-12-05 4:17 AM ET, live verified: sim.js hash matches, Shop Bay loads)
 - Bug fix: touching the Power Probe tip to a point now reads that point's voltage to battery negative (the probe's own ground clip) on a new display above the amps LCD, with polarity LEDs: red = positive (>= 1 V), green = ground (engine says the node is wired to ground, or chassis / battery −, under 0.1 V), none = open / floating. LED thresholds are labelled game design in sim.js (`PP_RED_V`, `PP_GND_V`).
 - Numbers come only from the engine (`S.resolveProbe` + `S.probe(pt, 'BAT/NEG', 'V', key)`), through the same `measure()` path as a meter lead: same check credit, work note ("Power Probe read: ..."), 0.1 h like a meter reading. Where the engine has no number (signal pins not sourced yet, SRS safety rule) the display shows ---- with "NOT SOURCED YET" / "NOT PROBED" and the engine's own note.
 - The display follows the key position, the connector plug toggle and repairs (display only, not billed). + Power / − Ground, breaker trip, damage warning and −10 points unchanged.

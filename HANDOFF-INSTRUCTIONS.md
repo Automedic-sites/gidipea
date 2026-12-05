@@ -21,7 +21,7 @@ Nothing is half-built. As of 2026-12-05 the code in `public/` equals live deploy
 
 ---
 
-## PP-01 · BUG: Power Probe can't read voltage
+## PP-01 · BUG: Power Probe can't read voltage (DONE 2026-12-05, deploy 6b13d692a271b9fb761ad589; notes kept for reference)
 
 Root cause: the Power Probe panel only has the rocker (apply +12 V or ground). When the tip touches a point (`placePoint(pt, true)`), it just stores `st.pp.tip` and prints "Press + Power or − Ground". It never reads the point. The engine already supports the reading: `S.probe(pt, 'BAT/NEG', 'V', st.key, opts)` returns volts. A node check on config GDP-I4P-FWD-AT: Battery + reads 12.6 V, chassis about 0.0 V, fuse `F10:in`/`F10:out` 12.6 V with key on; about 75% of pins return a number, and the rest return an honest note ("signal circuit: the live level depends on sensor/transceiver output that is not sourced yet", "safety rule"), which must be shown as-is.
 

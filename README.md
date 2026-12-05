@@ -109,7 +109,7 @@ scripts/test-all.sh --full     # also the long Shop Bay loops (tests/test_game.p
 python3 -m http.server 8000 --directory public   # then open http://localhost:8000/ and /sim-preview/
 ```
 
-Before any deploy, all of these must hold:
+Before any deploy, all of these must hold (note: tests/test_pprobe.py and later tool tests run in `--full`):
 - every test above passes;
 - **0 console errors** on Home, Learn, a lesson, Your garage and the Shop Bay (in a sandbox without internet, failed loads of Google Fonts and the Firebase CDN are expected and may be ignored);
 - **no horizontal overflow** at 375 px (phone), 820x1180 (iPad) and 1280 px (desktop);
@@ -163,7 +163,7 @@ Several AIs and the founder work on this at once.
 
 ## Current state (2026-12-05)
 
-- Live deploy: Netlify deploy `6b13c9efa29de118126bada7` (2026-12-05, 3:23 AM ET). This zip's `public/` equals that deploy.
+- Live deploy: Netlify deploy `6b13d692a271b9fb761ad589` (2026-12-05, 4:17 AM ET, PP-01). Check CHANGELOG.md for the newest deploy; later checkpoint deploys are recorded there first.
 - Shipped: unified rank/XP/streak (gdp-player.js), "Your garage" page with rank path and quest board, daily work orders, lesson quests (Study, Check, Prove) with practice links into the Shop Bay, glossary and tap-to-explain terms, quiz pass mark and review, jump bar, Shop Bay fixes (hints, ground leads, search, level picker, How to play).
 - Engine v0.1.3: 2,857 engine checks pass; validate.py PASS (0 errors, 0 warnings); site review 75/75.
 - The Drivetrain and EV/Hybrid lesson quests have only 2 steps because the Shop Bay has no jobs for those systems yet.
