@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · PP-02 · Power Probe in the product palette · deploy: pending
+## 2026-12-05 · Hark · PP-02 · Power Probe in the product palette · deploy 6b13eb216179bde2d5fd3027 (2026-12-05 5:44 AM ET, live verified: sim.js + sim.css md5 match)
 - Yellow is gone from the Power Probe (gold / yellow stays the scan tool's only): `--c-pprobe` is off-white, the tray tile is off-white with a charcoal icon and a Go Mango ring, the panel accent is ink, the probe body is charcoal with an off-white mono label, a steel tip cone and a Go Mango tip LED; the tip marker on the boards and the "tip" label chip are Go Mango (`sim.js` boardHTML fill, `.cav.t .slot`, `.lt.t`). Behaviour unchanged (PP-01 readings, rocker, breaker, warnings, penalties). Kept as is: real-world wire / fuse colours (YE wire, 20 A fuse), lamp glow (light, not UI), the amber "noticed" warning dot (left for UI-01).
 - Not done in this pass (left open in the checklist): a fuller illustrated probe body, tip-touch animation and a dedicated breaker-reset button.
 - Tests: `tests/test_tools.py` new `pp` part 15/15 (no yellow hue on body / tray tile / accent, Go Mango tip marker, tip still reads battery volts, tap targets, no overflow at 820 / 1280 / 375); pprobe 43/43, game visual 102/102, review 80/80. Screenshots: human-review/pass3/pp02/pp02-power-probe-{ipad,desktop,phone}.png

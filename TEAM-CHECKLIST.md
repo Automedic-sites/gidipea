@@ -57,7 +57,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: sim.js (Power Probe section), sim.css (`--c-pprobe`, `.pp-*`).
   - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
   - Depends on: PP-01
-  - Notes: 2026-12-05 Hark. Palette part DONE and deployed (no yellow on the probe: off-white tray tile + Go Mango ring, charcoal body, Go Mango tip LED / tip marker; tests/test_tools.py pp 15/15; deploy: see CHANGELOG). STILL OPEN: fuller illustrated probe body, tip-touch animation, dedicated breaker-reset button. Status stays in progress for those.
+  - Notes: 2026-12-05 Hark. Palette part DONE and deployed (no yellow on the probe: off-white tray tile + Go Mango ring, charcoal body, Go Mango tip LED / tip marker; tests/test_tools.py pp 15/15; deploy 6b13eb216179bde2d5fd3027). STILL OPEN: fuller illustrated probe body, tip-touch animation, dedicated breaker-reset button. Status stays in progress for those.
 
 - [x] **FUS-01 · Interactive fuse boxes** · Status: done · Owner: Hark · P0
   - What: an under-hood box (PDC-U) and interior panel (PDC-I) drawn from the car data (`fuses[].box`, `relays[].box`, ratings, descriptions) with a lid diagram (legend), labelled fuses coloured by rating, top test points on each fuse (test with the meter or a test light), and pull / inspect a fuse with an animation where a blown link is visible. Ties into existing fuse faults (template T-FUSE-OPEN and T-FEED-SHORT-GND).
@@ -102,7 +102,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: GAM-01 for the weekly-sweep badge (others independent)
   - Notes: 2026-12-05 Hark. 18 badges derived from existing stores (retroactive), earned date only in gdp-player.badges, garage grid, one accessible summary pop-up (waits for level-up / results). tests/test_badges.js 17/17, review 80/80. Deploy 6b13e57803f999ec2d50b1e5.
 
-- [ ] **GAM-03 · "One more job" nudge** · Status: todo · Owner: · P1
+- [ ] **GAM-03 · "One more job" nudge** · Status: in progress · Owner: Hark · P1
   - What: a short nudge on the Shop Bay start screen and on the results card that names the nearest goal: an unfinished daily/weekly challenge one fix away, XP to the next level/rank, a badge one fix away, or keeping the fix streak alive.
   - Files: public/gdp-player.js (`nudge()`), sim.js (`renderHud`, `finish`), sim.css, index.html (#scr-bay, #win-card).
   - Acceptance: always truthful (computed from state), never more than one line + one button, tap target >= 44 px, sits next to the Next customer button.
