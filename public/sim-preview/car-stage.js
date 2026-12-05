@@ -5,7 +5,11 @@
    Who uses it: sim.js calls window.GDPCarStage.mount(el) once and .focus(id, meta) when the tech picks a part.
    Locations are ILLUSTRATIVE (a design choice for teaching where to look), not a maker's component-locator chart.
    Ids not listed fall back to the car-data zone digit (1 engine bay, 2 instrument panel, 3 floor, 4 doors, 5 rear, 6 HV)
-   and are marked "approximate". One SVG, transforms only, no per-frame JS. */
+   and are marked "approximate". One SVG, transforms only, no per-frame JS.
+   CAR-02 (2026-12-05): the car is also a picker. setParts(ids) draws a small dot on every part of this car that has a spot
+   here; a tap picks the nearest dot (within about 44 px on screen) and calls onPick(id). When several dots are under the
+   finger on the whole-car view, the first tap zooms the camera there and the next tap picks. The page
+   never scrolls on a pick: the camera zooms on the stage instead. A pen or mouse hovering the stage previews the part name. */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -48,7 +52,7 @@
     'FIS-L': [110, 370, 2.8, 'Left front impact sensor'], 'FIS-R': [110, 50, 2.8, 'Right front impact sensor'], 'PT-DR': [600, 370, 2.8, 'Driver belt pretensioner'], 'PT-PS': [600, 50, 2.8, 'Passenger belt pretensioner']
   };
   var ZONE = { 1: [210, 210, 1.7, 'Engine bay'], 2: [410, 250, 1.9, 'Instrument panel'], 3: [560, 210, 1.7, 'Floor'], 4: [520, 210, 1.4, 'Doors'], 5: [850, 210, 1.7, 'Rear of the car'], 6: [650, 210, 1.4, 'HV zone'] };
-  var host = null, cam = null, mark = null, lbl = null, cur = null;
+  var host = null, cam = null, mark = null, lbl = null, cur = null, picks = [], pickFn = null, tip = null;
   function svg() {
     var s = '<svg class="cs-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
       '<defs><linearGradient id="csBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E3D8"/><stop offset=".5" stop-color="#FFFDF9"/><stop offset="1" stop-color="#E2DBCD"/></linearGradient>' +
@@ -103,10 +107,29 @@
   }
   function mount(el) {
     host = el; if (!host) return;
-    host.innerHTML = '<div class="cs-view"><div class="cs-cam" id="cs-cam">' + svg() + '<span class="cs-mark" id="cs-mark"><i></i></span></div></div>' +
+    host.innerHTML = '<div class="cs-view"><div class="cs-cam" id="cs-cam">' + svg() + '<span class="cs-mark" id="cs-mark"><i></i></span></div><span class="cs-tip hidden" id="cs-tip" aria-hidden="true"></span></div>' +
       '<div class="cs-bar"><span class="cs-lbl" id="cs-lbl">Gidipea Reference Vehicle · plan view</span><span class="cs-read hidden" id="cs-read" aria-hidden="true"></span><button type="button" class="cs-btn" id="cs-all" aria-label="Show the whole car">Whole car</button></div>';
     cam = host.querySelector('#cs-cam'); mark = host.querySelector('#cs-mark'); lbl = host.querySelector('#cs-lbl');
     host.querySelector('#cs-all').addEventListener('click', function () { overview(); });
+    tip = host.querySelector('#cs-tip');
+    var view = host.querySelector('.cs-view'), down = null;
+    view.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+    view.addEventListener('pointerup', function (e) {
+      if (!down || Math.abs(e.clientX - down.x) > 10 || Math.abs(e.clientY - down.y) > 10) { down = null; return; }
+      down = null; if (!pickFn) return;
+      // parts sit close together on the whole-car view: when several are under the finger, zoom there first, then a second tap picks
+      var hits = within(e.clientX, e.clientY, 44);
+      if (hits.length > 1 && cur && cur.z < 1.5) { var p = toCar(e.clientX, e.clientY); if (p) { cur = { x: p[0], y: p[1], z: 2.4, mark: false }; apply(cur); if (lbl) lbl.textContent = 'Tap the part you want'; host.dataset.focus = ''; } e.preventDefault(); return; }
+      var id = nearest(e.clientX, e.clientY); if (!id) return;
+      e.preventDefault(); pickFn(id);
+    });
+    view.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' || !tip) return; var id = nearest(e.clientX, e.clientY);
+      if (!id) { tip.classList.add('hidden'); return; }
+      var r = view.getBoundingClientRect(); tip.textContent = LOC[id][3] + ' · tap to test'; tip.classList.remove('hidden');
+      tip.style.left = Math.min(r.width - 10, Math.max(10, e.clientX - r.left)) + 'px'; tip.style.top = Math.max(8, e.clientY - r.top - 34) + 'px';
+    });
+    view.addEventListener('pointerleave', function () { if (tip) tip.classList.add('hidden'); });
     window.addEventListener('resize', function () { if (cur) apply(cur, true); });
     overview();
   }
@@ -141,7 +164,30 @@
     host.dataset.focus = id; host.dataset.approx = r.approx ? '1' : '';
     return r;
   }
+  // CAR-02: tappable parts. ids = the parts of this job's car (sim.js partList); only ids with a spot of their own get a dot.
+  function setParts(ids, fn) {
+    if (fn) pickFn = fn; var seen = {}; picks = [];
+    (ids || []).forEach(function (id) { var p = LOC[id]; if (!p) return; var k = p[0] + ',' + p[1]; if (seen[k]) return; seen[k] = 1; picks.push(id); });
+    var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return picks.length;
+    var g = svgEl.querySelector('.cs-hs'); if (g) g.remove();
+    g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cs-hs');
+    g.innerHTML = picks.map(function (id) { var p = LOC[id]; return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" data-part="' + id + '"/>'; }).join('');
+    svgEl.appendChild(g); return picks.length;
+  }
+  function nearest(cx, cy) {
+    var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl || !picks.length) return null;
+    var r = svgEl.getBoundingClientRect(), sc = r.width / W, best = null, bd = 1e9;
+    picks.forEach(function (id) { var p = LOC[id], dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = id; } });
+    return bd <= 44 * 44 ? best : null;
+  }
+  function within(cx, cy, rad) {
+    var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return [];
+    var r = svgEl.getBoundingClientRect(), sc = r.width / W;
+    return picks.filter(function (id) { var p = LOC[id], dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy; return dx * dx + dy * dy <= rad * rad; });
+  }
+  function toCar(cx, cy) { var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return null; var r = svgEl.getBoundingClientRect(), sc = r.width / W; return [(cx - r.left) / sc, (cy - r.top) / sc]; }
+  function pointOf(id) { var svgEl = host && host.querySelector('.cs-svg'), p = LOC[id]; if (!svgEl || !p) return null; var r = svgEl.getBoundingClientRect(), sc = r.width / W; return { x: r.left + p[0] * sc, y: r.top + p[1] * sc }; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();
