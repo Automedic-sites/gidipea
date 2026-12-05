@@ -43,7 +43,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: public/sim-preview/sim.js (scan section: `renderScan`, `doScan`, `doClear`, `doDrive`, `readLive`), sim.css (`.scantool`, `.st-*`), index.html (#p-scan). Possibly a new file public/sim-preview/scantool.js.
   - Acceptance: all data still comes from the engine (`scanCodes`, `freezeFrame`, `clearCodes`, `drive`, live PIDs); no invented PID values; codes/titles unchanged; existing hint and scoring flow unchanged; works at 375 / 820 / 1280; reduced motion respected; tests/test_game.py passes (update selectors only if needed, keep the checks' intent).
   - Depends on: none
-  - Notes: 2026-12-05 Hark. New public/sim-preview/scantool.js + scan section hooks: status bar (VCI, DLC volts from the engine, clock), breadcrumb, 1.3 s boot (instant with reduced motion), Vehicle ID tab (no VIN invented), system sweep, Freeze-frame button on the DTC that stored it, live-data graph (up to 4 PIDs, 24 samples from the engine's seeded noise streams), clear-codes confirm. Costs unchanged. tests/test_tools.py scan 58/58. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. New public/sim-preview/scantool.js + scan section hooks: status bar (VCI, DLC volts from the engine, clock), breadcrumb, 1.3 s boot (instant with reduced motion), Vehicle ID tab (no VIN invented), system sweep, Freeze-frame button on the DTC that stored it, live-data graph (up to 4 PIDs, 24 samples from the engine's seeded noise streams), clear-codes confirm. Costs unchanged. tests/test_tools.py scan 58/58. Deploy 6b13dc3a165de1c1be63012c.
 
 - [x] **DMM-01 · Realistic multimeter with rotary dial** · Status: done · Owner: Hark · P0
   - What: a realistic DMM face: rotary dial (V DC, V AC, Ω, continuity with beep, A), auto-range readout with unit annunciators, readout settling animation, probe leads that visibly clip/touch on, RED/BLACK jacks. Readings must come from the circuit being probed.
@@ -58,7 +58,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
   - Depends on: PP-01
 
-- [ ] **FUS-01 · Interactive fuse boxes** · Status: todo · Owner: · P0
+- [ ] **FUS-01 · Interactive fuse boxes** · Status: in progress · Owner: Hark · P0
   - What: an under-hood box (PDC-U) and interior panel (PDC-I) drawn from the car data (`fuses[].box`, `relays[].box`, ratings, descriptions) with a lid diagram (legend), labelled fuses coloured by rating, top test points on each fuse (test with the meter or a test light), and pull / inspect a fuse with an animation where a blown link is visible. Ties into existing fuse faults (template T-FUSE-OPEN and T-FEED-SHORT-GND).
   - Files: new public/sim-preview/fusebox.js (+ styles in sim.css or a new fusebox.css), small hooks in sim.js (tool tray / part picker / repair "replace fuse"), index.html (panel markup). Uses existing test points `FUSE:<id>/in`, `FUSE:<id>/out`, `FUSE:<id>`.
   - Acceptance: every fuse and relay in the car data appears in the right box; meter readings across the top test points come from the engine; pulling a fuse shows intact vs blown from the engine state (not from a random roll); pulling/inspecting costs shop time like other checks and is logged in work notes; replacing a fuse goes through the existing repair flow (comeback if the short is still there); a blown-fuse job can be solved fully from the fuse box; animation respects reduced motion; tests cover one blown-fuse job end to end.

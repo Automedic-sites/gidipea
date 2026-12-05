@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · SCN-01 · Pro scan tool screens · deploy PENDING-SCN01
+## 2026-12-05 · Hark · SCN-01 · Pro scan tool screens · deploy 6b13dc3a165de1c1be63012c (2026-12-05 4:41 AM ET, live verified: Shop Bay loads)
 - New `public/sim-preview/scantool.js` (header comment; loaded before sim.js) builds the screens; sim.js scan section calls it.
 - Status bar: VCI link LED, battery volts at the DLC (engine reading `S.probe('DLC/16','DLC/4','V', key)`, shown only when the tool has power), clock. Breadcrumb ("Gidipea Ref. Vehicle › Auto scan › Codes").
 - Boot screen on first open per job (gold logo + progress, 1.3 s; instant with reduced motion; any tab or SCAN skips it), then a new **Vehicle** tab: build words, config id, protocol, module count, "VIN: none (training vehicle)", tiles for Auto scan and Live data.
