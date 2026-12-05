@@ -398,6 +398,9 @@
     var cm = E.cm(S.cm.id), c = E.connectors[id], f = cm.fuseById[id], P = partInfo(id);
     window.GDPCarStage.focus(id, { zone: c && c.zone, owner: c && (cm.connOwner[id] || c.owner), box: f ? f.box : c && c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null, title: P ? P.title : null });
   }
+  // UI-READ (2026-12-05): mirror each reading into the floating readout window (readout.js). The tool's own display is unchanged.
+  function roShow(o) { if (window.GDPReadout) try { window.GDPReadout.show(o); } catch (err) { console.warn(err); } }
+  function roSplit(t) { return window.GDPReadout ? window.GDPReadout.split(t) : [t, '']; }
   function showPart(id, opts) {
     opts = opts || {};
     if (!partInfo(id)) return false;
@@ -439,6 +442,7 @@
     if (rs.error) {
       resetDmm(); dial(wasC ? 'C' : pb.mode); $('lcd-v').textContent = '----'; $('dmm-where').textContent = ptLabel(pb.red) + ' to ' + ptLabel(pb.black);
       $('dmm-leads').innerHTML = leadLine([pb.red, pb.black]); $('dmm-j').textContent = 'Not possible'; $('dmm-j').className = 'pill na'; $('dmm-note').textContent = rs.error;
+      roShow({ tool: 'Multimeter', label: pb.mode === 'R' ? 'OHMS' : 'DC V', value: '----', unit: '', state: 'Not possible', tone: 'na', where: ptLabel(pb.red) + ' to ' + ptLabel(pb.black) });
       say(rs.error); return;
     }
     var e = Object.assign({}, entryFor(rs.tp)), conn = E.connectors[st.part] ? st.part : null;
@@ -500,6 +504,7 @@
     $('pp-led-r').setAttribute('aria-label', 'red LED ' + (led === 'red' ? 'on' : 'off')); $('pp-led-g').setAttribute('aria-label', 'green LED ' + (led === 'green' ? 'on' : 'off'));
     var pv = $('pp-volt'); pv.dataset.led = led;
     if (pt && r && !RM.matches) { pv.classList.remove('settle'); void pv.offsetWidth; pv.classList.add('settle'); }
+    if (pt && r) { var ps = roSplit(txt); roShow({ tool: 'Power Probe', label: 'Tip volts', value: ps[0], unit: ps[1], state: state, tone: led === 'red' ? 'pos' : led === 'green' ? 'gnd' : '', where: ptLabel(pt) + ' · key ' + KEY[st.key] }); }
   }
   function ppApply(mode) {
     if (!S || !job || job.closed) return;
@@ -510,6 +515,7 @@
     var out = $('pp-out'); out.className = 'pp-out ' + (r.breaker_tripped ? 'trip' : r.result === 'runs' ? 'ok' : r.result === 'refused' ? 'trip' : '') + (r.damage_risk ? ' warn' : '');
     $('pp-amps').textContent = r.breaker_tripped ? 'TRIP' : r.result === 'refused' ? '----' : (r.amps_text || '0.0 A');
     $('pp-state').textContent = r.breaker_tripped ? 'BREAKER TRIPPED · reset' : r.result === 'refused' ? 'NOT APPLIED' : (mode === 'power' ? '+12 V ON TIP' : 'GROUND ON TIP');
+    var pa = roSplit($('pp-amps').textContent); roShow({ tool: 'Power Probe', label: mode === 'power' ? '+ Power applied · amps' : '− Ground applied · amps', value: pa[0], unit: pa[1], state: $('pp-state').textContent, tone: r.breaker_tripped || r.damage_risk ? 'out' : '', where: ptLabel(pt) });
     var icons = (r.ran || []).map(function (x) { return '<li class="ran ' + esc(x.kind) + '"><i class="ico ' + (/^FAN/.test(x.component) ? 'fan' : x.component === 'FP' ? 'pump' : x.kind === 'lamp' ? 'lamp' : x.kind === 'relay_coil' ? 'relay' : 'coil') + '"></i><b>' + esc(x.label) + '</b> ' + esc(x.verb) + '<small>' + h1(x.amps) + ' A' + (x.basis === 'design' ? ' (typical)' : '') + '</small></li>'; }).join('');
     $('pp-res').innerHTML = (r.warning ? '<p class="pp-warn">' + esc(r.warning) + ' <b>−10 pts</b></p>' : '') + (icons ? '<ul class="pp-ran">' + icons + '</ul>' : '') + '<p>' + esc(r.note || '') + '</p>';
     var resTxt = r.breaker_tripped ? 'breaker tripped' : r.result === 'refused' ? 'not applied' : r.ran.length ? r.ran.map(function (x) { return x.label + ' ' + x.verb; }).join(', ') + ', ' + r.amps_text : 'nothing ran, 0.0 A';
@@ -549,7 +555,10 @@
       st.pb.mode = 'V'; dial('V'); renderBoards(); r = pbRead();
     } else if (mode === 'pprobe') {
       showPart(fid, { keepLeads: true }); st.pp.tip = pt; renderBoards(); r = ppRead(true);
-    } else { r = tipRead(pt, 'Test light'); lit = fbNum(r) && r.value >= PP_RED_V; }
+    } else {
+      r = tipRead(pt, 'Test light'); lit = fbNum(r) && r.value >= PP_RED_V;
+      roShow({ tool: 'Test light', label: 'Clipped to chassis ground', value: lit ? 'ON' : 'OFF', unit: '', state: fbNum(r) ? (lit ? 'Lamp lit: power here' : 'Lamp dark: no power here') : 'No reading at this point', tone: lit ? 'pos' : fbNum(r) ? '' : 'na', where: ptLabel(pt) + ' · key ' + KEY[st.key] });
+    }
     if (fbNum(r)) fbMarks[pt] = r.value >= PP_RED_V ? 'live' : 'dead';
     return { html: fbHtml(pt, r, mode === 'light' ? (lit ? 'test light ON' : 'test light off') : mode === 'meter' ? 'RED here, BLACK on chassis' : 'Power Probe tip'), lit: lit };
   }
@@ -558,12 +567,14 @@
     var e = Object.assign({}, entryFor('FUSE:' + id)); e.title = 'Pulled and inspected fuse ' + id + ' (ohms across it)';
     var res = measure(e); if (!res) return null; var r = res.r;
     var v = r.value === 'OL' ? 'blown' : fbNum(r) ? 'ok' : 'unknown';
+    var fo = roSplit(String(r.display || r.value || '----')); roShow({ tool: 'Fuse check', label: 'Ohms across the blades · key off', value: fo[0], unit: fo[1], state: v === 'blown' ? 'Link broken: fuse blown' : v === 'ok' ? 'Link intact' : 'Hard to tell', tone: v === 'blown' ? 'out' : v === 'ok' ? 'in' : 'na', where: 'Fuse ' + id });
     if (job.lvl !== 'master') say(v === 'blown' ? 'Look at that link: broken. The fuse is blown. Now ask why: a blown fuse is the victim, not the cause.' : v === 'ok' ? 'The link is intact. This fuse is fine, put it back.' : 'Hard to tell from this one.');
     return { verdict: v, txt: 'Ohms across the blades (key off): ' + (r.display || r.value || '----') + (r.note ? ' · ' + r.note : '') };
   }
   function fbRelay(id) {
     if (!S || !job || job.closed) return null;
     var res = measure(entryFor('RELAY:' + id)); if (!res) return null;
+    roShow({ tool: 'Relay bench test', label: 'Relay ' + id, value: res.dv[0], unit: res.dv[1] || '', state: LEVELS[job.lvl].judge ? res.jc[1] : 'Reading logged', tone: LEVELS[job.lvl].judge ? res.jc[0] : '', where: 'Relay ' + id });
     return { html: '<b>Relay ' + esc(id) + ' bench test</b> <span class="v">' + esc(res.dv[0] + (res.dv[1] ? ' ' + res.dv[1] : '')) + '</span>' + (res.r.note ? '<small>' + esc(cap(res.r.note)) + '</small>' : '') };
   }
   function fbReplace(id) {
@@ -575,7 +586,8 @@
     if (!S || !job || !window.GDPFuseBox) return;
     var cm = E.cm(S.cm.id), f = cm.fuseById[st.part];
     window.GDPFuseBox.open({ cm: cm, colors: FUSECOL, mode: pp ? 'pprobe' : 'meter', box: f ? f.box : null, marks: function () { return fbMarks; },
-      onPoint: fbPoint, onPull: fbPull, onRelay: fbRelay, onReplace: fbReplace, onBox: function (b) { if (window.GDPCarStage) window.GDPCarStage.focus(b); } });
+      onPoint: fbPoint, onPull: fbPull, onRelay: fbRelay, onReplace: fbReplace, onBox: function (b) { if (window.GDPCarStage) window.GDPCarStage.focus(b); }, onClose: function () { if (window.GDPReadout) window.GDPReadout.undock(); } });
+    if (window.GDPReadout) window.GDPReadout.dock($('fbx-ro-dock'));
     if (window.GDPCarStage) window.GDPCarStage.focus(f ? f.box : 'PDC-U');
     if (job.lvl !== 'master') tipOnce('fusebox', 'Fuse box: tap the two test points on top of a fuse. Both live means the fuse is good; one live, one dead means it is open. Tap the fuse itself to pull and look at it.');
   }
@@ -726,7 +738,7 @@
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + 0.5) * 10) / 10;
-    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) window.GDPCarStage.overview(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) window.GDPCarStage.overview(); if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -945,6 +957,7 @@
     $('lcd-v').textContent = '----'; $('lcd-u').textContent = k === 'A' ? 'A' : 'V~'; $('ann-mode').textContent = DIAL_ANN[k];
     $('dmm-j').textContent = 'No value on this car yet'; $('dmm-j').className = 'pill na'; $('dmm-spec').textContent = '';
     $('dmm-where').textContent = k === 'A' ? 'Amps (A)' : 'AC volts (V~)';
+    if (st.pb.red && st.pb.black) roShow({ tool: 'Multimeter', label: DIAL_ANN[k], value: '----', unit: k === 'A' ? 'A' : 'V~', state: 'No value on this car yet', tone: 'na', where: k === 'A' ? 'Amps (A)' : 'AC volts (V~)' });
     $('dmm-note').textContent = k === 'A'
       ? 'This training car does not model current through the meter yet, so the display shows ---- instead of a made-up number. Measuring amps puts the meter in series with the circuit (red lead in the A jack). Use V⎓ or Ω for now; the Power Probe shows load current when it runs a part.'
       : 'This training car does not model AC volts on this circuit yet, so the display shows ---- instead of a made-up number. Use V⎓ (DC volts) for this car\'s 12 V circuits.';
@@ -1012,6 +1025,7 @@
     var extra = (e.unplug ? 'Unplugged: ' + e.unplug.join(', ') + '. ' : '') + (e.command ? 'Commanded on: ' + e.command.join(', ') + '. ' : '');
     $('dmm-note').textContent = extra + cap(r.note || r.reason || '');
     if (mode === 'C' && r.available !== false) contShow(r);
+    roShow({ tool: mode === 'off' ? 'Shop check' : 'Multimeter', label: $('ann-mode').textContent, value: ar[0], unit: ar[1], state: L.judge || r.available === false ? jc[1] : 'Reading logged', tone: L.judge || r.available === false ? jc[0] : '', where: e.title });
   }
   function react(r, jc, e, km) {
     var pre = km ? km + ' ' : '';
@@ -1166,6 +1180,7 @@
     var t = res.dv[0] + (res.dv[1] ? ' ' + res.dv[1] : '');
     st.live[tp] = { txt: t, out: LEVELS[job.lvl].judge && res.jc[0] === 'out', key: st.key };
     if (quiet) return;
+    roShow({ tool: 'Scan tool · live data', label: e.title, value: res.dv[0], unit: res.dv[1] || '', state: LEVELS[job.lvl].judge && res.jc[0] !== 'na' ? res.jc[1] : 'Live value · key ' + KEY[st.key], tone: LEVELS[job.lvl].judge ? res.jc[0] : '', where: 'Key ' + KEY[st.key] });
     renderScan(e.title + ': ' + t + (LEVELS[job.lvl].judge && res.jc[0] !== 'na' ? ' · ' + res.jc[1] : '') + (specLine(res.r) ? ' · ' + specLine(res.r) : '') + (res.r.available === false ? ' · ' + (res.r.note || '') : ''));
   }
 
@@ -1515,6 +1530,7 @@
     $('pb').innerHTML = boardHTML(false); $('pp').innerHTML = boardHTML(true);
     if (window.GDPDmm) window.GDPDmm.mount($('dial-host'), function (k) { dialPick(k); });
     if (window.GDPCarStage) window.GDPCarStage.mount($('car-stage'));
+    if (window.GDPReadout) window.GDPReadout.mount();
     boards().forEach(function (b) {
       b.el.addEventListener('click', function (e) {
         var t = e.target, x;

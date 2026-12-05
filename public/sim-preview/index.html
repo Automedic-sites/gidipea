@@ -194,6 +194,8 @@
             <div class="fbx-head"><b>Fuse boxes</b><button type="button" class="btn ghost sq" id="fbx-close" aria-label="Close fuse boxes">✕</button></div>
             <div class="chips fbx-tabs" id="fbx-tabs"></div>
             <div class="seg fbx-modes" id="fbx-modes" role="radiogroup" aria-label="Test with"></div>
+            <!-- UI-READ: the floating readout window docks here while the fuse box is open -->
+            <div class="fbx-ro-dock" id="fbx-ro-dock"></div>
             <div class="fbx-readrow"><span class="fbx-lamp hidden" id="fbx-lamp" aria-hidden="true"></span><div class="fbx-read" id="fbx-read" aria-live="polite"></div></div>
             <p class="hint fbx-help" id="fbx-help"></p>
             <div id="fbx-box"></div>
@@ -399,6 +401,7 @@
 <script src="scantool.js"></script>
 <script src="fusebox.js"></script>
 <script src="car-stage.js"></script>
+<script src="readout.js"></script>
 <script src="sim.js"></script>
 </body>
 </html>

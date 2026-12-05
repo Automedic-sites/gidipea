@@ -104,7 +104,7 @@
   function mount(el) {
     host = el; if (!host) return;
     host.innerHTML = '<div class="cs-view"><div class="cs-cam" id="cs-cam">' + svg() + '<span class="cs-mark" id="cs-mark"><i></i></span></div></div>' +
-      '<div class="cs-bar"><span class="cs-lbl" id="cs-lbl">Gidipea Reference Vehicle · plan view</span><button type="button" class="cs-btn" id="cs-all" aria-label="Show the whole car">Whole car</button></div>';
+      '<div class="cs-bar"><span class="cs-lbl" id="cs-lbl">Gidipea Reference Vehicle · plan view</span><span class="cs-read hidden" id="cs-read" aria-hidden="true"></span><button type="button" class="cs-btn" id="cs-all" aria-label="Show the whole car">Whole car</button></div>';
     cam = host.querySelector('#cs-cam'); mark = host.querySelector('#cs-mark'); lbl = host.querySelector('#cs-lbl');
     host.querySelector('#cs-all').addEventListener('click', function () { overview(); });
     window.addEventListener('resize', function () { if (cur) apply(cur, true); });
@@ -141,5 +141,7 @@
     host.dataset.focus = id; host.dataset.approx = r.approx ? '1' : '';
     return r;
   }
-  window.GDPCarStage = { mount: mount, focus: focus, overview: overview, resolve: resolve, LOC: LOC, ZONE: ZONE };
+  // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
+  function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
+  window.GDPCarStage = { mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

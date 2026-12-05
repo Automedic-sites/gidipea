@@ -1,6 +1,6 @@
 """Shop Bay tool tests for the 2026-12-05 tools pass: DMM-01 (rotary-dial multimeter), SCN-01 (pro scan tool),
-FUS-01 (fuse boxes), CAR-01 (car stage). Each part runs on iPad (touch), desktop and phone 375.
-Run: python3 tests/test_tools.py [dmm|scan|fuse|car|all]   (writes tests/out/last-tools-<part>.json, screenshots in tests/out/tools/)
+FUS-01 (fuse boxes), CAR-01 (car stage), UI-READ (floating readout window). Each part runs on iPad (touch), desktop and phone 375.
+Run: python3 tests/test_tools.py [dmm|scan|fuse|car|read|all]   (writes tests/out/last-tools-<part>.json, screenshots in tests/out/tools/)
 Every number checked here comes from the fault engine; these tests also check that no number is invented where the engine has none."""
 import os, sys, json, time, subprocess
 from playwright.sync_api import sync_playwright
@@ -295,9 +295,86 @@ def run_car(b):
     check('car reduced motion: camera jumps (no transition)', pg.evaluate("document.getElementById('cs-cam').classList.contains('instant')") and pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transitionDuration") in ('0s',))
     ctx.close()
 
-PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse, 'car': run_car}
+# ---------------------------------------------------------------- UI-READ
+RO = SHOTS + 'readouts/'
+def ro_box_ok(pg, L, tool, w):
+    """the floating readout window is visible, names the tool, big digits, inside the viewport, not over the tool tray"""
+    g = pg.evaluate("""() => { const r = document.getElementById('ro'); if (!r || r.classList.contains('hidden')) return null;
+        const b = r.getBoundingClientRect(), t = document.getElementById('tray'), tb = t ? t.getBoundingClientRect() : null, d = r.classList.contains('docked');
+        return { tool: document.getElementById('ro-tool').textContent, v: document.getElementById('ro-v').textContent, u: document.getElementById('ro-u').textContent,
+          fs: parseFloat(getComputedStyle(document.getElementById('ro-v')).fontSize), left: b.left, right: b.right, top: b.top, bottom: b.bottom, docked: d,
+          overTray: !d && tb ? b.bottom > tb.top + 1 : false, hideH: document.getElementById('ro-x').getBoundingClientRect().height,
+          noteInside: !!r.querySelector('.ro-box small, .ro-box p') }; }""")
+    check(f'{L} {tool}: readout window shown', g is not None and tool.lower() in g['tool'].lower(), g)
+    if not g: return g
+    check(f'{L} {tool}: large digits + unit box', g['fs'] >= 24, g['fs'])
+    check(f'{L} {tool}: inside the viewport, not over the tool tray', g['left'] >= 0 and g['right'] <= w + 0.5 and not g['overTray'], g)
+    check(f'{L} {tool}: Hide button >= 46 px, no notes inside the box', g['hideH'] >= 46 and not g['noteInside'], g)
+    return g
+
+def run_read(b):
+    os.makedirs(RO, exist_ok=True)
+    for lab, w, h, touch in VIEWS:
+        L = 'read ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10', 7, 'apprentice')
+        check(f'{L} no readout before any reading', pg.locator('#ro:not(.hidden)').count() == 0)
+        # multimeter: battery volts, mirrored exactly; the LCD keeps its own reading
+        tap(pg, '#t-meter', touch); pg.evaluate("window.__sim.showPart('BAT')")
+        tap(pg, '#pb .fx.pos', touch); tap(pg, '#pb .fx.neg', touch); pg.wait_for_timeout(200)
+        g = ro_box_ok(pg, L, 'Multimeter', w)
+        check(f'{L} multimeter: mirror equals the LCD (LCD kept)', g and g['v'] == txt(pg, '#lcd-v') and g['u'] == txt(pg, '#lcd-u') and pg.is_visible('#lcd-v'), (g, txt(pg, '#lcd-v')))
+        check(f'{L} multimeter: value chip on the car stage', g and g['v'] in txt(pg, '#cs-read'), txt(pg, '#cs-read'))
+        pg.evaluate("window.scrollTo(0, document.getElementById('lcd').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(350)
+        pg.screenshot(path=RO + f'multimeter-{lab}.png')
+        # Power Probe tip on battery +
+        tap(pg, '#t-pprobe', touch); pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(100)
+        tap(pg, '#pp .fx.pos', touch); pg.wait_for_timeout(200)
+        g = ro_box_ok(pg, L, 'Power Probe', w)
+        on_tool = txt(pg, '#pp-volts')
+        check(f'{L} power probe: mirror equals the probe display (display kept)', g and (g['v'] + (' ' + g['u'] if g['u'] else '')) == on_tool.strip(), (g, on_tool))
+        pg.evaluate("window.scrollTo(0, document.getElementById('pp-volt').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(350)
+        pg.screenshot(path=RO + f'power-probe-{lab}.png')
+        # scan tool live value
+        tap(pg, '#t-scan', touch); pg.wait_for_timeout(200)
+        key(pg, 'KOER'); tap(pg, '.st-tab[data-st="live"]', touch); pg.wait_for_timeout(200)
+        tp = pg.evaluate("(() => { const b = document.querySelector('#p-scan .st-pid'); return b ? b.dataset.tp : null; })()")
+        if tp:
+            pg.evaluate("tp => document.querySelector('#p-scan .st-pid[data-tp=\"' + tp + '\"]').click()", tp); pg.wait_for_timeout(250)
+            g = ro_box_ok(pg, L, 'Scan tool', w)
+            check(f'{L} scan tool: live value mirrored from the engine read', g and (pg.evaluate("tp => (window.__sim.state.live[tp] || {}).txt", tp) or '').startswith(g['v']), (g, tp))
+            pg.evaluate("window.scrollTo(0, document.getElementById('p-scan').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(350)
+            pg.screenshot(path=RO + f'scan-live-{lab}.png')
+        else:
+            check(f'{L} scan tool: live PID button found', False, 'no .st-pid')
+        key(pg, 'KOEO')
+        # fuse box: meter + test light + pull, window docks inside the overlay (never covers the fuses)
+        tap(pg, '#t-meter', touch); tap(pg, '#pb [data-act="fusebox"]', touch); pg.wait_for_selector('#fbx:not(.hidden)')
+        tap(pg, '#fbx-tabs [data-box="PDC-U"]', touch); key(pg, 'KOEO'); pg.wait_for_timeout(50)
+        tap(pg, '#fbx .fb-tp[data-pt="F10:in"]', touch); pg.wait_for_timeout(200)
+        g = ro_box_ok(pg, L, 'Multimeter', w)
+        check(f'{L} fuse box: window docked in the overlay, result line kept below it', g and g['docked'] and pg.evaluate("!!(document.getElementById('fbx-ro-dock').compareDocumentPosition(document.getElementById('fbx-read')) & Node.DOCUMENT_POSITION_FOLLOWING) && document.getElementById('ro').parentNode.id === 'fbx-ro-dock'") and len(txt(pg, '#fbx-read')) > 0, g)
+        check(f'{L} fuse box: docked window stays in view while the grid scrolls', pg.evaluate("(() => { const p = document.querySelector('#fbx .fbx-panel'); p.scrollTop = p.scrollHeight; const r = document.getElementById('ro').getBoundingClientRect(), pr = p.getBoundingClientRect(); return r.top >= pr.top - 16 && r.bottom <= pr.bottom && r.height > 60; })()"))
+        pg.evaluate("document.querySelector('#fbx [data-pull=\"F10\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+        pg.screenshot(path=RO + f'fusebox-meter-{lab}.png')
+        tap(pg, '#fbx-modes [data-mode="light"]', touch); tap(pg, '#fbx .fb-tp[data-pt="F10:in"]', touch); pg.wait_for_timeout(200)
+        g = ro_box_ok(pg, L, 'Test light', w)
+        check(f'{L} test light: ON mirrored, lamp on the tool kept', g and g['v'] == 'ON' and 'on' in pg.get_attribute('#fbx-lamp', 'class').split(), g)
+        pg.screenshot(path=RO + f'test-light-{lab}.png')
+        tap(pg, '#fbx [data-pull="F10"]', touch); pg.wait_for_selector('#fbx-insp:not(.hidden)', timeout=3000); pg.wait_for_timeout(300)
+        g = ro_box_ok(pg, L, 'Fuse check', w)
+        check(f'{L} fuse check: blown F10 reads OL from the engine', g and g['v'] == 'OL', g)
+        pg.screenshot(path=RO + f'fuse-pull-{lab}.png')
+        tap(pg, '#fbx-close', touch); pg.wait_for_timeout(200)
+        check(f'{L} after closing the fuse box the window floats again', pg.evaluate("(() => { const r = document.getElementById('ro'); return r.parentNode === document.body && !r.classList.contains('docked'); })()"))
+        tap(pg, '#ro-x', touch)
+        check(f'{L} Hide tucks the window away', pg.locator('#ro.hidden').count() == 1)
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w, pg.evaluate('document.documentElement.scrollWidth'))
+        ctx.close()
+
+PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse, 'car': run_car, 'read': run_read}
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
-ALL = ['dmm', 'scan', 'fuse', 'car']  # parts that are shipped; add each new tool's part when its task is committed
+ALL = ['dmm', 'scan', 'fuse', 'car', 'read']  # parts that are shipped; add each new tool's part when its task is committed
 names = ALL if ARG == 'all' else ARG.split(',')
 with sync_playwright() as p:
     b = p.chromium.launch()

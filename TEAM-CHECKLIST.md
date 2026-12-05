@@ -72,6 +72,13 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none (works best with FUS-01)
   - Notes: 2026-12-05 Hark. New public/sim-preview/car-stage.js: plan-view car SVG, camera = one CSS transform (550 ms, reduced motion instant), follows showPart / list + diagram tests / fuse boxes / scan tool (DLC), Whole car button. Every connector + fuse mapped (2 of 116 non-HV by zone, marked approximate); locations labelled illustrative. tests/test_tools.py car 34/34. Deploy 6b13e0af0ac0862c08c22467.
 
+- [x] **UI-READ · Clear readout window for every tool reading** · Status: done · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: tool readings looked bunched up. Keep every on-tool reading (DMM LCD, Power Probe display, scan tool live data, fuse box result line, test-light lamp) and ADD a separate small readout window that mirrors the current reading in its own clear box: tool + mode label, large digits, unit, padding, one short state line; notes and explanations stay on the tool, below its display. Pinned / floating so it stays visible while probing, plus a value chip next to the zoomed car spot.
+  - Files: new public/sim-preview/readout.js, hooks in sim.js (showOnDmm, pbRead, dmmNoModel, ppShow, ppApply, fbPoint, fbPull, fbRelay, readLive, openFuseBox, startJob, init), car-stage.js (`reading()` chip), sim.css (`.ro*`, `.cs-read`), index.html (script + `#fbx-ro-dock`).
+  - Acceptance: multimeter, Power Probe (tip volts + apply amps), test light, scanner live values, fuse box tests (meter / test light / pull) each mirror their reading exactly (values passed in as the tool shows them, nothing computed); large digits (>= 24 px), never over the tool tray, inside the viewport, docked inside the fuse box overlay (sticky) so it never covers the fuses; Hide button >= 46 px; no overflow at 375 / 820x1180 / 1280; screenshots in human-review/pass3/readouts/.
+  - Depends on: none
+  - Notes: 2026-12-05 Hark. readout.js window mirrors all six reading types, docks sticky in the fuse box, value chip on the car stage; on-tool displays unchanged. tests/test_tools.py read 96/96. Deploy: see CHANGELOG.
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.

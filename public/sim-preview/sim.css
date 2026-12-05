@@ -950,3 +950,31 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .cs-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;border-top:1px solid var(--line)}
 .cs-lbl{font:700 12px var(--mono);color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cs-btn{min-height:46px;min-width:46px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:700 13px var(--sans);color:var(--ink);cursor:pointer;flex:none}
+
+/* ---------------------------------------------------------------- UI-READ (2026-12-05): floating readout window (readout.js) mirrors the tool's reading */
+.ro{position:fixed;right:12px;bottom:var(--ro-bottom,120px);z-index:40;width:min(300px,calc(100vw - 24px));background:#16181B;color:#F6F3EE;border:1.5px solid #3A3D43;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);padding:6px 10px 10px}
+.ro.hidden{display:none}
+.ro{pointer-events:none}.ro .ro-x{pointer-events:auto} /* a mirror: taps pass through to the job screen, only Hide is a button */
+.ro-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ro-tool{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#B9AE9A;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-x{min-height:46px;min-width:46px;padding:0 12px;border-radius:10px;border:1.5px solid #3A3D43;background:transparent;color:#F6F3EE;font:700 13px var(--sans);cursor:pointer;flex:none}
+.ro-box{display:flex;flex-direction:column;gap:2px;background:#0B0C0E;border:1.5px solid #3A3D43;border-radius:12px;padding:10px 14px;margin-top:4px;min-width:0}
+.ro-lbl{font:700 11px var(--mono);letter-spacing:.1em;color:#8B8F96;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-val{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0}
+.ro-val b{font:800 40px/1.05 var(--mono);color:#F6F3EE;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.ro-val i{font:700 20px var(--mono);font-style:normal;color:#D3C9B8;flex:none}
+.ro-box.long .ro-val b{font-size:24px}
+.ro-st{display:inline-block;margin-top:8px;font:700 12px var(--mono);color:#D3C9B8;padding:3px 8px;border-radius:999px;border:1px solid #3A3D43}
+.ro-st:empty{display:none}
+.ro-st.in,.ro-st.gnd{background:#15803D;border-color:#15803D;color:#fff}.ro-st.out,.ro-st.pos{background:#DC2626;border-color:#DC2626;color:#fff}.ro-st.na{color:#A9ADB3}
+.ro-where{margin-top:6px;font:500 12px var(--sans);color:#A9ADB3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro.pop .ro-box{animation:ropop .25s ease-out}
+@keyframes ropop{from{transform:scale(.97);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.ro.pop .ro-box{animation:none}}
+@media(max-width:480px){.ro{left:10px;right:10px;width:auto;padding:4px 8px 8px}.ro-val b{font-size:32px}.ro-box{padding:8px 12px}.ro-where{display:none}}
+body.ro-on .panel-host{padding-bottom:190px}
+.fbx-ro-dock{position:sticky;top:-14px;z-index:3} /* the dock (a direct child of the scrolling panel) sticks, so the docked window stays in view over the fuse grid */
+.ro.docked{position:relative;right:auto;bottom:auto;width:auto;margin:0 0 8px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.ro.docked .ro-where{display:block}
+.cs-read{flex:none;font:800 14px var(--mono);color:#F6F3EE;background:#16181B;border-radius:8px;padding:6px 10px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-read.hidden{display:none}.cs-read.out,.cs-read.pos{background:#DC2626}.cs-read.in,.cs-read.gnd{background:#15803D}

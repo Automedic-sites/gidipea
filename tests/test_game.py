@@ -646,7 +646,7 @@ def run_overhaul(b, label, touch):
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
 ALIAS = {'all': ['core-ipad', 'core-desktop', 'fuse-ipad', 'fuse-desktop', 'visual-ipad', 'visual-desktop', 'overhaul-ipad', 'overhaul-desktop'],
          'ipad': ['core-ipad', 'fuse-ipad', 'visual-ipad', 'overhaul-ipad'], 'desktop': ['core-desktop', 'fuse-desktop', 'visual-desktop', 'overhaul-desktop'], 'overhaul': ['overhaul-ipad', 'overhaul-desktop'],
-         'fuse': ['fuse-ipad', 'fuse-desktop'], 'visual': ['visual-ipad', 'visual-desktop']}
+         'fuse': ['fuse-ipad', 'fuse-desktop'], 'visual': ['visual-ipad', 'visual-desktop'], 'core': ['core-ipad', 'core-desktop']}  # 'core' alias: scripts/test-all.sh --full calls it
 PARTS = []
 for a in ARG.split(','): PARTS += ALIAS.get(a, [a])
 with sync_playwright() as p:
