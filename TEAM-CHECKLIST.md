@@ -121,7 +121,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: new public/sim-preview/gameux.css + gameux.js (loaded last), index.html (links), small hooks only.
   - Acceptance: REMOVE NOTHING; engine / car data untouched; tap targets >= 44/46 px; DIA-01 pen + CAR-02 no-scroll-jump kept; 0 console errors; full suite passes; before / after shots in human-review/gameux/.
   - Depends on: VIS-01, VIS-02
-  - Notes: 2026-12-05 Hark. gameux.css / gameux.js (no sim.js or engine change): crisp radii + one button system, objective tracker in the HUD, one next action in the hotbar with its target glowing, keys 1-5, Torque reaction in the tracker strip, reading strip part of the bottom HUD on phone / iPad portrait, sticky offsets measured (LCD no longer covered). tests/test_gameux.py 171/171; full suite pass. CF preview only (deploy id in CHANGELOG), not main, not Netlify.
+  - Notes: 2026-12-05 Hark. gameux.css / gameux.js (no sim.js or engine change): crisp radii + one button system, objective tracker in the HUD, one next action in the hotbar with its target glowing, keys 1-5, Torque reaction in the tracker strip, reading strip part of the bottom HUD on phone / iPad portrait, sticky offsets measured (LCD no longer covered). tests/test_gameux.py 171/171; full suite pass. Preview deploy b871bc35 (https://b871bc35.gidipea.pages.dev/sim-preview/, alias https://preview.gidipea.pages.dev/sim-preview/), not main, not Netlify.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
