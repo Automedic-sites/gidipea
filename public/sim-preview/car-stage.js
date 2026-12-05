@@ -8,7 +8,7 @@
    and are marked "approximate". One SVG, transforms only, no per-frame JS.
    CAR-02 (2026-12-05): the car is also a picker. setParts(ids) draws a small dot on every part of this car that has a spot
    here; a tap picks the nearest dot (within about 44 px on screen) and calls onPick(id). When several dots are under the
-   finger on the whole-car view, the first tap zooms the camera there and the next tap picks. The page
+   finger, the tap zooms the camera there first (2.4x on the whole car, 3.8x when parts are within ~22 px) and the next tap picks. The page
    never scrolls on a pick: the camera zooms on the stage instead. A pen or mouse hovering the stage previews the part name. */
 (function () {
   'use strict';
@@ -119,7 +119,8 @@
       down = null; if (!pickFn) return;
       // parts sit close together on the whole-car view: when several are under the finger, zoom there first, then a second tap picks
       var hits = within(e.clientX, e.clientY, 44);
-      if (hits.length > 1 && cur && cur.z < 1.5) { var p = toCar(e.clientX, e.clientY); if (p) { cur = { x: p[0], y: p[1], z: 2.4, mark: false }; apply(cur); if (lbl) lbl.textContent = 'Tap the part you want'; host.dataset.focus = ''; } e.preventDefault(); return; }
+      var close = within(e.clientX, e.clientY, 22), zin = hits.length > 1 && cur && cur.z < 1.5 ? 2.4 : close.length > 1 && cur && cur.z < 3.4 ? 3.8 : 0;
+      if (zin) { var p = toCar(e.clientX, e.clientY); if (p) { cur = { x: p[0], y: p[1], z: zin, mark: false }; apply(cur); if (lbl) lbl.textContent = 'Tap the part you want'; host.dataset.focus = ''; } e.preventDefault(); return; }
       var id = nearest(e.clientX, e.clientY); if (!id) return;
       e.preventDefault(); pickFn(id);
     });

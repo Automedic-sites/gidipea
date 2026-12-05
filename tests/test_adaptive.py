@@ -55,12 +55,12 @@ with sync_playwright() as pw:
             pg.evaluate("window.__sim.state.tool && 0")
             vis = pg.evaluate("""(id)=>{ GDPCarStage.overview(); const cs=document.getElementById('car-stage').getBoundingClientRect(); return cs.top>=0 && cs.bottom<=innerHeight; }""", part)
             if not vis: pg.evaluate("document.getElementById('car-stage').scrollIntoView({block:'nearest'})")
-            pg.wait_for_timeout(650)
+            pg.wait_for_timeout(1000)
             y0 = pg.evaluate('scrollY'); c0 = pg.evaluate("document.getElementById('car-stage').getBoundingClientRect().top")
             taps = 0
-            for _ in range(2):   # whole-car view: a crowded spot zooms first, the next tap picks
+            for _ in range(3):   # a crowded spot zooms first (up to twice), then a tap picks
                 pt = pg.evaluate("(id)=>GDPCarStage.pointOf(id)", part); near = pg.evaluate("([x,y])=>GDPCarStage.nearest(x,y)", [pt['x'], pt['y']])
-                tapxy(pg, pt['x'], pt['y'], touch); taps += 1; pg.wait_for_timeout(800)
+                tapxy(pg, pt['x'], pt['y'], touch); taps += 1; pg.wait_for_timeout(1100)
                 if pg.evaluate("document.getElementById('car-stage').dataset.focus"): break
             y1 = pg.evaluate('scrollY'); c1 = pg.evaluate("document.getElementById('car-stage').getBoundingClientRect().top")
             st = pg.evaluate("({part: window.__sim.state.part, tool: window.__sim.state.tool, focus: document.getElementById('car-stage').dataset.focus})")
@@ -74,8 +74,9 @@ with sync_playwright() as pw:
         if cs_on:
             pg.evaluate("GDPCarStage.overview()"); pg.wait_for_timeout(650)
             y0 = pg.evaluate('scrollY')
-            for _ in range(2):
-                pt = pg.evaluate("GDPCarStage.pointOf('BAT')"); tapxy(pg, pt['x'], pt['y'], touch); pg.wait_for_timeout(800)
+            for _ in range(3):
+                pt = pg.evaluate("GDPCarStage.pointOf('BAT')"); tapxy(pg, pt['x'], pt['y'], touch); pg.wait_for_timeout(1100)
+                if pg.evaluate("document.getElementById('car-stage').dataset.focus"): break
             ck(f'{tag} scrolled down, taps on the car keep scrollY', abs(pg.evaluate('scrollY') - y0) <= 2, (y0, pg.evaluate('scrollY')))
         else:
             ck(f'{tag} car stage reachable while scrolled (sticky or side column)', lay in ('desk', 'tabletL') or cs_on, lay)

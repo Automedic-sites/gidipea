@@ -180,7 +180,14 @@ def run_corner(b):
         tap(pg, '#t-meter', touch); pg.fill('#m-search', 'FUSE:F10/in'); tap(pg, '#m-list .ck[data-tp="FUSE:F10/in"]', touch); pg.wait_for_timeout(800)  # after the 0.5 s pop-in
         g = pg.evaluate("""() => { const c = document.getElementById('t-corner'), r = document.getElementById('ro'); if (c.classList.contains('hidden')) return { shown: false };
             const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return { shown: true, slim: c.classList.contains('slim'), h: a.height, overlap: !(a.bottom <= b.top + 0.5 || a.top >= b.bottom || a.right <= b.left || a.left >= b.right) }; }""")
-        check(f'{L} reaction after a reading is the speech chip only, above the strip', g.get('shown') and g['slim'] and g['h'] <= 60 and not g['overlap'], g)
+        # UI-IPAD (2026-12-05): on two / three-column layouts the reading docks under the car stage and the reaction pops over the left
+        # column (small pose + chip); same intent: it never covers the reading or the tool panel
+        lay = pg.evaluate("document.body.dataset.lay")
+        if lay in ('desk', 'tabletL'):
+            p2 = pg.evaluate("(() => { const a = document.getElementById('t-corner').getBoundingClientRect(), b = document.getElementById('panel-host').getBoundingClientRect(); return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); })()")
+            check(f'{L} reaction after a reading pops over the left column, not over the docked reading or the tool', g.get('shown') and g['h'] <= 100 and not g['overlap'] and not p2, dict(g, overTool=p2))
+        else:
+            check(f'{L} reaction after a reading is the speech chip only, above the strip', g.get('shown') and g['slim'] and g['h'] <= 60 and not g['overlap'], g)
         pg.wait_for_timeout(3000); tap(pg, '#ro-x', touch)
         tap(pg, '#t-scan', touch); pg.wait_for_timeout(1700); tap(pg, '#b-scan', touch); pg.wait_for_timeout(300)
         g = pg.evaluate("""() => { const c = document.getElementById('t-corner'); if (c.classList.contains('hidden')) return { shown: false }; const i = document.getElementById('tc-img').getBoundingClientRect(); return { shown: true, slim: c.classList.contains('slim'), ih: i.height }; }""")

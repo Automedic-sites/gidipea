@@ -535,7 +535,8 @@ def run_overhaul(b, label, touch):
     check(f'{L} symptoms render as chips', pg.locator('#tk-noticed li.sym').count() >= 1 and pg.evaluate("getComputedStyle(document.querySelector('#tk-noticed li.sym')).borderRadius") != '0px')
     check(f'{L} idle: Torque pointing in the work area', pg.is_visible('#p-empty .es-torque') and pg.get_attribute('#t-pose', 'data-pose') == 'pointing')
     big = pg.evaluate("document.querySelector('#p-empty .es-torque').getBoundingClientRect().height")
-    check(f'{L} idle Torque is large (>=190 px)', big >= 190, big)
+    # UI-IPAD (2026-12-05, founder: "everything is kind of big"): idle Torque is smaller but still the panel's clear host (was >= 190 px)
+    check(f'{L} idle Torque is large (>=100 px)', big >= 100, big)
     if touch:
         pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=SHOTS + '20-job-ipad.png')
     # contrast: body text dark, hints not pale, tool labels bright
@@ -615,7 +616,8 @@ def run_overhaul(b, label, touch):
     check(f'{L} results: good-test XP in breakdown', ('Good tests' in pg.inner_text('#w-break')) == (txp > 0), (txp, pg.inner_text('#w-break')))
     check(f'{L} results: Torque comment', len(pg.inner_text('#win-say')) > 10, pg.inner_text('#win-say'))
     nb = pg.locator('#w-next').bounding_box()
-    check(f'{L} results: big Next Customer', 'customer' in pg.inner_text('#w-next') and nb['height'] >= 64, nb)
+    # UI-IPAD (2026-12-05): primary buttons are visually tighter; still the biggest button on the card (was >= 64 px)
+    check(f'{L} results: big Next Customer', 'customer' in pg.inner_text('#w-next') and nb['height'] >= 52, nb)
     check(f'{L} results: Review Job offered', pg.locator('#w-diagram').count() == 1 and 'Review job' in pg.inner_text('#w-diagram'))
     results[f'{L} torque comment'] = pg.inner_text('#win-say')
     # level up modal (profile started at 190 XP, so this fix crosses level 2)

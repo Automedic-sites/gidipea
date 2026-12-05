@@ -6,7 +6,7 @@
    collapsed text sits behind a toggle (see adaptive.js). Palette: charcoal / warm off-white, Go Mango for the one primary
    action and selection, gold only on the scan tool. */
 
-:root{--tray-h:64px;--hud-h:56px;--lane:14px} /* lane was 46 px of empty band under the tray; safe-area insets now cover the iOS home bar */
+:root{--tray-h:64px;--hud-h:56px} /* --lane (46 px under the tray, kept clear for a host badge in the bottom corners) is unchanged */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 
 /* ---------- HUD: one compact bar ---------- */
@@ -117,7 +117,13 @@ details.ad-more>.explain,details.ad-more>.hint{margin-top:0}
 /* ---------- PHONE (<= 600 px): one column, car stays in view, tray icons over labels ---------- */
 @media (max-width:600px){
   :root{--hud-h:52px}
-  .logo{height:28px}
+  .hud{gap:4px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+  .logo{height:26px}
+  .hud-streak{padding:0 1px}
+  .hud-clock{padding:3px 6px;gap:4px}
+  .hud-clock b{font-size:14px}
+  .hud-clock .clk{width:18px;height:18px}
+  .hud-qv{padding:0 10px}
   .screen{padding:8px 8px 16px}
   .tool{flex-direction:column;gap:2px;min-height:54px;font-size:11px;padding:4px 2px}
   .tool .tl{font-size:11px}

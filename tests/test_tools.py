@@ -366,7 +366,8 @@ def run_read(b):
         check(f'{L} fuse check: blown F10 reads OL from the engine', g and g['v'] == 'OL', g)
         pg.screenshot(path=RO + f'fuse-pull-{lab}.png')
         tap(pg, '#fbx-close', touch); pg.wait_for_timeout(200)
-        check(f'{L} after closing the fuse box the window floats again', pg.evaluate("(() => { const r = document.getElementById('ro'); return r.parentNode === document.body && !r.classList.contains('docked'); })()"))
+        # UI-IPAD (2026-12-05): on two / three-column layouts (tablet landscape, desktop) the window docks under the car stage instead of floating
+        check(f'{L} after closing the fuse box the window floats again (or docks under the car on 2/3-column layouts)', pg.evaluate("(() => { const r = document.getElementById('ro'), lay = document.body.dataset.lay; return (lay === 'desk' || lay === 'tabletL') ? r.parentNode.id === 'ro-dock' : (r.parentNode === document.body && !r.classList.contains('docked')); })()"))
         tap(pg, '#ro-x', touch)
         check(f'{L} Hide tucks the window away', pg.locator('#ro.hidden').count() == 1)
         check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w, pg.evaluate('document.documentElement.scrollWidth'))
