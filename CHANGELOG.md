@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FUS-01 · Interactive fuse boxes · deploy PENDING-FUS01
+- New `public/sim-preview/fusebox.js` (header comment) and an overlay `#fbx` in sim-preview/index.html, opened from a new "Fuse boxes" button in the fixed-points row of the Multimeter and Power Probe boards (Escape / ✕ closes).
+- Under-hood PDC-U and interior PDC-I drawn from the car data, sorted by id: mini fuses coloured by rating (existing FUSECOL), relays as blocks, and a lid diagram (slot, rating, BATT / IGN-RUN supply, what it feeds) with the car data's note that ratings are design choices.
+- Two top test points per fuse (44 px). Test with: **Meter** (RED lead there, BLACK on chassis; same `FUSE:<id>/in|out` checks, readings on the DMM), **Test light** (lights when the engine reads >= 1 V; game-design threshold, labelled), or the **Power Probe tip** (PP-01 display). Points are marked live / dead until the key moves. All billed and logged like any check.
+- Tap a fuse to **pull and inspect**: it slides up (400 ms, instant with reduced motion) and shows enlarged with the element intact or broken. Intact vs blown is the engine's ohms reading across the fuse (`FUSE:<id>`, key off; OL = blown), logged as "Pulled and inspected fuse ...". The engine has no fuse-removed state, so this is read-only and the fuse goes back in (noted in code). Relays: tap to bench-test (`RELAY:<id>`).
+- **Replace fuse…** routes into the existing repair flow with the fuse preselected, so a short to ground still "blows again" (comeback unchanged). Fuse windows on the box are frosted: you have to pull a fuse to see its link.
+- Tests: `tests/test_tools.py` fuse part 46/46 (every fuse/relay in its box, live/dead points, test light, pull, blown-fuse job solved end to end, short job blows again, reduced motion, from the Power Probe). Full suite green: review 75/75, game 25 + 55 + 52 + 50 + 44 + 43, pprobe 43/43, tools 142/142; check-sync OK; validate PASS; engine unchanged; 0 console errors.
+
 ## 2026-12-05 · Hark · SCN-01 · Pro scan tool screens · deploy 6b13dc3a165de1c1be63012c (2026-12-05 4:41 AM ET, live verified: Shop Bay loads)
 - New `public/sim-preview/scantool.js` (header comment; loaded before sim.js) builds the screens; sim.js scan section calls it.
 - Status bar: VCI link LED, battery volts at the DLC (engine reading `S.probe('DLC/16','DLC/4','V', key)`, shown only when the tool has power), clock. Breadcrumb ("Gidipea Ref. Vehicle › Auto scan › Codes").

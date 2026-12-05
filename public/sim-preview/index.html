@@ -186,6 +186,19 @@
           </div>
         </section>
 
+        <!-- FUSE BOXES (FUS-01): overlay drawn by fusebox.js, opened from the Multimeter / Power Probe boards -->
+        <div class="fbx hidden" id="fbx" role="dialog" aria-modal="true" aria-label="Fuse boxes">
+          <div class="fbx-panel">
+            <div class="fbx-head"><b>Fuse boxes</b><button type="button" class="btn ghost sq" id="fbx-close" aria-label="Close fuse boxes">✕</button></div>
+            <div class="chips fbx-tabs" id="fbx-tabs"></div>
+            <div class="seg fbx-modes" id="fbx-modes" role="radiogroup" aria-label="Test with"></div>
+            <div class="fbx-readrow"><span class="fbx-lamp hidden" id="fbx-lamp" aria-hidden="true"></span><div class="fbx-read" id="fbx-read" aria-live="polite"></div></div>
+            <p class="hint fbx-help" id="fbx-help"></p>
+            <div id="fbx-box"></div>
+            <div class="fbx-insp hidden" id="fbx-insp"></div>
+          </div>
+        </div>
+
         <!-- SCAN TOOL (gold) -->
         <section class="panel hidden" id="p-scan" aria-label="Scan tool">
           <div class="scantool" id="scantool">
@@ -382,6 +395,7 @@
 <script src="gdp-fault-engine.js"></script>
 <script src="dmm.js"></script>
 <script src="scantool.js"></script>
+<script src="fusebox.js"></script>
 <script src="sim.js"></script>
 </body>
 </html>

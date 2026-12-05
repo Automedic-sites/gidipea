@@ -355,7 +355,7 @@
         '<div class="pb-leads"><button type="button" class="lead red" data-lead="red"><i></i><span>RED lead</span><b data-role="red-at">tap a point</b></button><button type="button" class="lead black" data-lead="black"><i></i><span>BLACK lead</span><b data-role="black-at">tap a point</b></button></div>' +
         '<div class="seg pb-mode" role="radiogroup" aria-label="Meter mode"><button type="button" data-m="V" role="radio">Volts <small>DC V</small></button><button type="button" data-m="R" role="radio">Ohms <small>Ω, key off</small></button></div>') +
       '<div class="face-wrap" data-role="face"></div>' +
-      '<div class="pb-fixed" data-role="fixed">' + FIXED_PTS.map(function (f) { return '<button type="button" class="fx ' + f[2] + '" data-pt="' + f[0] + '"><i></i>' + f[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="pb-fixed" data-role="fixed">' + FIXED_PTS.map(function (f) { return '<button type="button" class="fx ' + f[2] + '" data-pt="' + f[0] + '"><i></i>' + f[1] + '</button>'; }).join('') + '<button type="button" class="fbx-btn" data-act="fusebox"><i></i>Fuse boxes</button></div>' +
       '<button type="button" class="chip plug" data-act="plug">Connector: plugged in</button>' +
       (pp ? '<div class="pp-rocker"><button type="button" class="pp-btn pwr" data-pp="power">+ Power<small>12 V to the tip</small></button><button type="button" class="pp-btn gnd" data-pp="ground">− Ground<small>ground to the tip</small></button></div>' +
         '<div class="pp-out" id="pp-out"><div class="pp-volt" id="pp-volt"><div class="pp-leds"><span class="pp-led red" id="pp-led-r"><i></i>RED +</span><span class="pp-led green" id="pp-led-g"><i></i>GRN −</span></div><div class="pp-vread"><span id="pp-volts">----</span><small id="pp-vstate">TIP NOT ON A POINT</small></div></div><div class="pp-vnote" id="pp-vnote">Touch the tip to a point: the display reads its voltage to battery negative.</div><div class="pp-lcd"><span id="pp-amps">0.0 A</span><small id="pp-state">READY</small></div><div class="pp-res" id="pp-res">Nothing applied yet.</div></div>' : '') +
@@ -444,6 +444,7 @@
     if (!res) return;
     showOnDmm(e, res); renderBoards();
     if (wasC && res.r.available !== false) contShow(res.r);
+    return res.r;
   }
 
   // ---------------------------------------------------------------- Power Probe
@@ -512,6 +513,63 @@
     else if (r.ran && r.ran.length) say(job.lvl === 'master' ? 'It runs.' : 'It runs, so the part and the rest of that circuit are good. ' + r.ran[0].label + ' ' + r.ran[0].verb + '.');
     else say(job.lvl === 'master' ? 'Nothing.' : 'Nothing ran. The circuit is open past this point, or the other side of the load has no ' + (mode === 'power' ? 'ground' : 'power') + '.');
     out.classList.remove('kick'); void out.offsetWidth; out.classList.add('kick');
+  }
+
+  // ---------------------------------------------------------------- fuse boxes (FUS-01, 2026-12-05): fusebox.js draws, the engine reads
+  // Test points FUSE:<id>/in and /out to chassis (key as set), pull + inspect = the ohms check across the fuse (FUSE:<id>, key off),
+  // relays = the bench test (RELAY:<id>). All billed and logged through measure() like any other check.
+  // The engine has no "fuse removed" state, so pull + inspect is a read-only inspection and the fuse goes back in automatically.
+  // Test light threshold (lights at >= 1 V) is GAME DESIGN, the same as the Power Probe red LED (PP_RED_V).
+  var fbMarks = {};
+  function fbNum(r) { return r && r.available !== false && typeof r.value === 'number'; }
+  function fbHtml(pt, r, extra) {
+    var t = !r ? 'No reading.' : r.available === false ? (r.note || 'Not possible now.') : fbNum(r) ? (r.display || h1(r.value) + ' V') : (r.text || '----');
+    return '<b>' + esc(ptLabel(pt)) + '</b> <span class="v">' + esc(t) + '</span> <span class="k">key ' + esc(KEY[st.key]) + '</span>' + (extra ? ' <span class="x">' + esc(extra) + '</span>' : '') + (r && r.note && fbNum(r) ? '<small>' + esc(cap(r.note)) + '</small>' : '');
+  }
+  function tipRead(pt, label) {
+    var rs; try { rs = S.resolveProbe(pt, 'CHASSIS', 'V'); } catch (err) { rs = { error: err.message }; }
+    if (rs && rs.multi) rs = rs.multi.filter(function (c) { return preCond(c.pre) === st.key; })[0] || rs.multi[0];
+    if (!rs || rs.error) return { available: false, value: null, note: (rs && rs.error) || 'Cannot read that point.' };
+    var e = Object.assign({}, entryFor(rs.tp)); e.cond = null; e.unplug = null; e.leads = [pt, 'CHASSIS']; e.title = label + ': ' + e.title;
+    var res = measure(e, function (cond, o) { return S.probe(pt, 'CHASSIS', 'V', cond, o); }); return res ? res.r : null;
+  }
+  function fbPoint(pt, mode) {
+    if (!S || !job || job.closed) return null;
+    var fid = pt.split(':')[0], r, lit = false;
+    if (mode === 'meter') {
+      showPart(fid, { keepLeads: true }); st.pb.red = pt; if (!st.pb.black || !isGnd(st.pb.black)) st.pb.black = 'CHASSIS'; st.pb.next = 'red';
+      st.pb.mode = 'V'; dial('V'); renderBoards(); r = pbRead();
+    } else if (mode === 'pprobe') {
+      showPart(fid, { keepLeads: true }); st.pp.tip = pt; renderBoards(); r = ppRead(true);
+    } else { r = tipRead(pt, 'Test light'); lit = fbNum(r) && r.value >= PP_RED_V; }
+    if (fbNum(r)) fbMarks[pt] = r.value >= PP_RED_V ? 'live' : 'dead';
+    return { html: fbHtml(pt, r, mode === 'light' ? (lit ? 'test light ON' : 'test light off') : mode === 'meter' ? 'RED here, BLACK on chassis' : 'Power Probe tip'), lit: lit };
+  }
+  function fbPull(id) {
+    if (!S || !job || job.closed) return null;
+    var e = Object.assign({}, entryFor('FUSE:' + id)); e.title = 'Pulled and inspected fuse ' + id + ' (ohms across it)';
+    var res = measure(e); if (!res) return null; var r = res.r;
+    var v = r.value === 'OL' ? 'blown' : fbNum(r) ? 'ok' : 'unknown';
+    if (job.lvl !== 'master') say(v === 'blown' ? 'Look at that link: broken. The fuse is blown. Now ask why: a blown fuse is the victim, not the cause.' : v === 'ok' ? 'The link is intact. This fuse is fine, put it back.' : 'Hard to tell from this one.');
+    return { verdict: v, txt: 'Ohms across the blades (key off): ' + (r.display || r.value || '----') + (r.note ? ' · ' + r.note : '') };
+  }
+  function fbRelay(id) {
+    if (!S || !job || job.closed) return null;
+    var res = measure(entryFor('RELAY:' + id)); if (!res) return null;
+    return { html: '<b>Relay ' + esc(id) + ' bench test</b> <span class="v">' + esc(res.dv[0] + (res.dv[1] ? ' ' + res.dv[1] : '')) + '</span>' + (res.r.note ? '<small>' + esc(cap(res.r.note)) + '</small>' : '') };
+  }
+  function fbReplace(id) {
+    setTool('repair'); var c = document.querySelector('#r-cats .cat[data-cat="fuse"]'); if (c) c.click();
+    var it = $('r-list').querySelector('.ck[data-id="' + cssq(id) + '"]'); if (it) it.click();
+    var rb = $('b-repair'); if (rb) try { rb.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); } catch (e) { /* old browsers */ }
+  }
+  function openFuseBox(pp) {
+    if (!S || !job || !window.GDPFuseBox) return;
+    var cm = E.cm(S.cm.id), f = cm.fuseById[st.part];
+    window.GDPFuseBox.open({ cm: cm, colors: FUSECOL, mode: pp ? 'pprobe' : 'meter', box: f ? f.box : null, marks: function () { return fbMarks; },
+      onPoint: fbPoint, onPull: fbPull, onRelay: fbRelay, onReplace: fbReplace, onBox: function (b) { if (window.GDPCarStage) window.GDPCarStage.focus(b); } });
+    if (window.GDPCarStage) window.GDPCarStage.focus(f ? f.box : 'PDC-U');
+    if (job.lvl !== 'master') tipOnce('fusebox', 'Fuse box: tap the two test points on top of a fuse. Both live means the fuse is good; one live, one dead means it is open. Tap the fuse itself to pull and look at it.');
   }
 
   // ---------------------------------------------------------------- inline result pills on the wiring diagram (FIXLIST 4)
@@ -660,7 +718,7 @@
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + 0.5) * 10) / 10;
-    st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -822,6 +880,7 @@
       var kt = document.querySelector('#mini-read .mk'); if (kt) { kt.textContent = 'key: ' + KEY[c]; restart($('mini-read'), 'key-flash'); }
       var qk = document.querySelector('#qv-read .mk'); if (qk) { qk.textContent = 'key: ' + KEY[c]; restart($('qv-read'), 'key-flash'); }
     }
+    fbMarks = {}; if (window.GDPFuseBox && window.GDPFuseBox.isOpen()) window.GDPFuseBox.render();
     if (job && st.pp.tip) ppRead(false); // PP-01: the probe display follows the key (display only, not billed)
   }
 
@@ -1458,6 +1517,7 @@
           var a = x.dataset.act;
           if (a === 'change') { var pk = q(b.el, 'pick'); pk.classList.toggle('hidden'); if (!pk.classList.contains('hidden')) { q(b.el, 'search').value = ''; renderPartPick(b.el); } }
           if (a === 'diagram') openQV();
+          if (a === 'fusebox') openFuseBox(b.pp);
           if (a === 'plug' && st.part) { st.unplugged[st.part] = !st.unplugged[st.part]; renderBoards(); if (st.pp.tip) ppRead(false); say(st.unplugged[st.part] ? 'Unplugged ' + st.part + '. You are probing the harness side now.' : 'Plugged ' + st.part + ' back in. You are back-probing.'); }
         }
       });
@@ -1540,7 +1600,7 @@
     });
     $('r-acts').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st.rAction = b.dataset.act; renderActs(); });
     $('b-repair').addEventListener('click', doRepair);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeQV(); $('qh').classList.add('hidden'); ['ov-giveup', 'ov-comeback', 'ov-lvlup'].forEach(function (id) { $(id).classList.add('hidden'); }); if (!$('ov-tut').classList.contains('hidden')) tutorial(TUT.length); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeQV(); if (window.GDPFuseBox && window.GDPFuseBox.isOpen()) window.GDPFuseBox.close(); $('qh').classList.add('hidden'); ['ov-giveup', 'ov-comeback', 'ov-lvlup'].forEach(function (id) { $(id).classList.add('hidden'); }); if (!$('ov-tut').classList.contains('hidden')) tutorial(TUT.length); } });
   }
 
   // test hook (founder preview only)

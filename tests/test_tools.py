@@ -249,7 +249,7 @@ def run_fuse(b):
 
 PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse}
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
-ALL = ['dmm', 'scan']  # parts that are shipped; add each new tool's part when its task is committed
+ALL = ['dmm', 'scan', 'fuse']  # parts that are shipped; add each new tool's part when its task is committed
 names = ALL if ARG == 'all' else ARG.split(',')
 with sync_playwright() as p:
     b = p.chromium.launch()

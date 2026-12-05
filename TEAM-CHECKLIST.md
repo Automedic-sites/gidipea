@@ -58,11 +58,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: same behaviour as PP-01; no gold/yellow outside the scan tool; screenshots at 375 / 820 / 1280.
   - Depends on: PP-01
 
-- [ ] **FUS-01 · Interactive fuse boxes** · Status: in progress · Owner: Hark · P0
+- [x] **FUS-01 · Interactive fuse boxes** · Status: done · Owner: Hark · P0
   - What: an under-hood box (PDC-U) and interior panel (PDC-I) drawn from the car data (`fuses[].box`, `relays[].box`, ratings, descriptions) with a lid diagram (legend), labelled fuses coloured by rating, top test points on each fuse (test with the meter or a test light), and pull / inspect a fuse with an animation where a blown link is visible. Ties into existing fuse faults (template T-FUSE-OPEN and T-FEED-SHORT-GND).
   - Files: new public/sim-preview/fusebox.js (+ styles in sim.css or a new fusebox.css), small hooks in sim.js (tool tray / part picker / repair "replace fuse"), index.html (panel markup). Uses existing test points `FUSE:<id>/in`, `FUSE:<id>/out`, `FUSE:<id>`.
   - Acceptance: every fuse and relay in the car data appears in the right box; meter readings across the top test points come from the engine; pulling a fuse shows intact vs blown from the engine state (not from a random roll); pulling/inspecting costs shop time like other checks and is logged in work notes; replacing a fuse goes through the existing repair flow (comeback if the short is still there); a blown-fuse job can be solved fully from the fuse box; animation respects reduced motion; tests cover one blown-fuse job end to end.
   - Depends on: none (nicer after DMM-01)
+  - Notes: 2026-12-05 Hark. New public/sim-preview/fusebox.js + overlay #fbx, opened by "Fuse boxes" on the Multimeter and Power Probe boards. Both boxes from the car data (33 fuses, relays), lid legend, top test points (meter RED lead / test light / Power Probe tip, all engine readings, billed + logged), pull + inspect = the engine's ohms check across the fuse (broken link drawn when OL), relays bench-test, Replace routes to the repair flow with the fuse preselected (comebacks unchanged). No engine "fuse removed" state, so pull + inspect is read-only and the fuse goes back. tests/test_tools.py fuse 46/46. Deploy: see CHANGELOG.
 
 - [ ] **CAR-01 · Visible car with zoom-to-test-point** · Status: todo · Owner: · P1
   - What: a stylized 2D / 2.5D car illustration (technical-illustration quality, not clip art) as the job screen's stage. Picking a test point or part pans/zooms the "camera" smoothly to that spot (fuse box, battery, starter, a connector, a sensor). Not VR.
