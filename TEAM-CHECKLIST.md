@@ -38,11 +38,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none
   - Notes: 2026-12-05 Hark. Tip reads volts to battery − via the engine (same check + log as a meter lead), red/green LEDs (thresholds labelled game design), ---- + engine note where not sourced, follows key/plug/repair (display only), billed 0.1 h like a meter read. tests/test_pprobe.py 43/43. Deploy 6b13d692a271b9fb761ad589.
 
-- [ ] **SCN-01 · Realistic scan tool (Topdon / Thinkcar / Autel style)** · Status: todo · Owner: · P0
+- [x] **SCN-01 · Realistic scan tool (Topdon / Thinkcar / Autel style)** · Status: done · Owner: Hark · P0
   - What: the scan tool should look and behave like a pro tablet scanner: boot screen, vehicle ID screen (VIN-style build, config words), "Auto scan" system list with per-module status (OK / codes / no comm) and a progress sweep, DTC list per module with status (current / pending / history) and a freeze-frame view, live data with PID list and line graphs over time, clear codes with confirm, and the existing DRIVE action. **Keep gold for the scan tool** (it is the only gold in the product).
   - Files: public/sim-preview/sim.js (scan section: `renderScan`, `doScan`, `doClear`, `doDrive`, `readLive`), sim.css (`.scantool`, `.st-*`), index.html (#p-scan). Possibly a new file public/sim-preview/scantool.js.
   - Acceptance: all data still comes from the engine (`scanCodes`, `freezeFrame`, `clearCodes`, `drive`, live PIDs); no invented PID values; codes/titles unchanged; existing hint and scoring flow unchanged; works at 375 / 820 / 1280; reduced motion respected; tests/test_game.py passes (update selectors only if needed, keep the checks' intent).
   - Depends on: none
+  - Notes: 2026-12-05 Hark. New public/sim-preview/scantool.js + scan section hooks: status bar (VCI, DLC volts from the engine, clock), breadcrumb, 1.3 s boot (instant with reduced motion), Vehicle ID tab (no VIN invented), system sweep, Freeze-frame button on the DTC that stored it, live-data graph (up to 4 PIDs, 24 samples from the engine's seeded noise streams), clear-codes confirm. Costs unchanged. tests/test_tools.py scan 58/58. Deploy: see CHANGELOG.
 
 - [x] **DMM-01 · Realistic multimeter with rotary dial** · Status: done · Owner: Hark · P0
   - What: a realistic DMM face: rotary dial (V DC, V AC, Ω, continuity with beep, A), auto-range readout with unit annunciators, readout settling animation, probe leads that visibly clip/touch on, RED/BLACK jacks. Readings must come from the circuit being probed.

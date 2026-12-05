@@ -19,7 +19,7 @@
   var THANKS = ['Runs like new. Thank you!', 'You found it! I owe you one.', 'Finally fixed. You are my mechanic now.', 'Perfect. I will tell my friends.', 'That was fast. Thanks, doc!'];
 
   var E = null, S = null, idx = null, catCache = {}, sheetCache = {};
-  var st = { key: 'key_off', tool: null, sheet: null, zoom: 'fit', scan: null, stTab: 'codes', live: {}, rCat: null, rTarget: null, rAction: null, rSys: 'ALL', mSys: 'ALL', lvl: 'apprentice', tipsShown: {}, part: 'BAT', pb: { red: null, black: null, next: 'red', mode: 'V' }, pp: { tip: null }, unplugged: {}, qvSheet: null };
+  var st = { key: 'key_off', tool: null, sheet: null, zoom: 'fit', scan: null, stTab: 'codes', live: {}, stBoot: false, clearAsk: false, gSel: [], graph: false, ffWant: null, rCat: null, rTarget: null, rAction: null, rSys: 'ALL', mSys: 'ALL', lvl: 'apprentice', tipsShown: {}, part: 'BAT', pb: { red: null, black: null, next: 'red', mode: 'V' }, pp: { tip: null }, unplugged: {}, qvSheet: null };
   var job = null;
   var prof = loadProfile();
   // 2026-12-05 human review: one rank for the whole site (lesson XP + challenge bonus + Shop Bay XP), via ../gdp-player.js
@@ -660,7 +660,7 @@
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + 0.5) * 10) / 10;
-    st.scan = null; st.live = {}; st.stTab = 'codes'; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -834,6 +834,7 @@
     if (!job) return;
     if (t === 'meter') tipOnce('meter', job.lvl === 'master' ? 'Meter ready.' : 'Tap a cavity to place the RED lead, then the BLACK lead. Or pick a test from the list. I set the key for each test.');
     if (t === 'pprobe') tipOnce('pprobe', job.lvl === 'master' ? 'Power Probe ready.' : 'Power Probe: touch a point, then press + Power or − Ground to run a part. Never on module pins or sensor wires: that can burn them out.');
+    if (t === 'scan') scanBoot();
     if (t === 'scan') tipOnce('scan', job.lvl === 'master' ? 'Scan tool connected.' : 'Press SCAN. Codes point to a circuit, not a part.');
     if (t === 'diagram') { tipOnce('diagram', job.lvl === 'master' ? 'Diagrams open.' : 'Tap a numbered test point, or its chip below, to measure it.'); if (st.zoom === 'fit') setZoom('fit'); }
     if (t === 'repair') tipOnce('repair', job.lvl === 'master' ? 'Repair when ready.' : 'Only repair what you have proved. A wrong guess is a comeback.');
@@ -981,16 +982,46 @@
   function hasCodes(m) { return m.dtcs && m.dtcs.length; }
   function codeCount(scan) { return scan.modules.reduce(function (n, m) { return n + (m.dtcs ? m.dtcs.length : 0); }, 0); }
   function liveEntries() { return catalog(S.cm.id).list.filter(function (e) { return e.kind === 'live'; }); }
+  // SCN-01 (2026-12-05): status bar + breadcrumb + boot / vehicle ID / clear-confirm screens (scantool.js builds the HTML)
+  var ST_CRUMB = { veh: 'Vehicle ID', mods: 'Systems', codes: 'Codes', ff: 'Freeze frame', live: 'Live data' };
+  function dlcVolts() {
+    if (!S || !E.connectors.DLC) return null;
+    try { var r = S.probe('DLC/16', 'DLC/4', 'V', st.key, {}); return typeof r.value === 'number' ? h1(r.value) + ' V' : null; } catch (e) { return null; }
+  }
+  function scanChrome() {
+    var GS = window.GDPScan; if (!GS || !$('st-sb')) return;
+    var dv = dlcVolts(), pw = st.scan ? st.scan.tool_powered : !!(dv && parseFloat(dv) > 0.5);
+    $('st-sb').innerHTML = GS.statusBar({ powered: pw, volts: pw ? dv : null });
+    $('st-crumb').innerHTML = GS.crumb(['Gidipea Ref. Vehicle', st.scan ? 'Auto scan' : 'Diagnostics', ST_CRUMB[st.stTab] + (st.stTab === 'live' && st.graph ? ' · graph' : '')]);
+  }
+  function scanBoot() {
+    if (!job || job.scanBooted) return; job.scanBooted = true;
+    if (RM.matches) { if (!st.scan) st.stTab = 'veh'; renderScan(); return; }
+    st.stBoot = true; renderScan(); var j = job;
+    setTimeout(function () { if (job !== j || !st.stBoot) return; st.stBoot = false; if (!st.scan && st.stTab === 'codes') st.stTab = 'veh'; renderScan(); }, 1300);
+  }
   function renderScan(msg) {
-    document.querySelectorAll('.st-tab').forEach(function (b) { b.classList.toggle('on', b.dataset.st === st.stTab); });
-    var body = $('st-body'), sc = st.scan;
+    document.querySelectorAll('.st-tab').forEach(function (b) { b.classList.toggle('on', b.dataset.st === st.stTab); b.setAttribute('aria-selected', b.dataset.st === st.stTab ? 'true' : 'false'); });
+    var body = $('st-body'), sc = st.scan, GS = window.GDPScan;
     $('st-msg').textContent = msg || '';
+    scanChrome();
+    if (st.stBoot && GS) { body.innerHTML = GS.boot(S ? buildWords(S.cm.id) : ''); return; }
+    if (st.clearAsk && GS) { body.innerHTML = GS.confirmClear(); var ok = $('st-clear-ok'); if (ok) ok.focus(); return; }
+    if (st.stTab === 'veh') {
+      $('st-status').innerHTML = '<span>' + esc(S ? buildWords(S.cm.id) : '') + '</span><span>' + (sc ? 'Scanned' : 'Ready') + '</span>';
+      var cmv = S ? E.cm(S.cm.id) : null;
+      body.innerHTML = GS && cmv ? GS.vehicle({ words: buildWords(S.cm.id), cfg: S.cm.id, buses: Object.keys(cmv.buses || {}).join(' + ') || 'CAN', mods: Object.keys(cmv.modules).length + ' on the network' }) : '<div class="st-empty">Press SCAN to read every module.</div>';
+      return;
+    }
     if (st.stTab === 'live') {
       $('st-status').innerHTML = '<span>LIVE DATA</span><span>key: ' + esc(KEY[st.key]) + '</span>';
-      body.innerHTML = liveEntries().map(function (e) {
-        var lv = st.live[e.tp];
-        return '<button type="button" class="st-pid" data-tp="' + esc(e.tp) + '"><span>' + esc(e.title) + '</span><span class="v' + (lv && lv.out ? ' out' : '') + '">' + (lv ? esc(lv.txt) : 'tap to read') + '</span></button>';
-      }).join('') || '<div class="st-empty">No live data on this build.</div>';
+      var le = liveEntries();
+      var bar = le.length ? '<div class="st-lbar"><span>' + (st.gSel.length ? st.gSel.length + ' of 4 picked for the graph' : 'Tick up to 4 PIDs to graph them') + '</span><button type="button" class="st-gbtn' + (st.graph ? ' on' : '') + '" id="st-graph-btn"' + (st.gSel.length || st.graph ? '' : ' disabled') + '>' + (st.graph ? 'List' : 'Graph') + '</button></div>' : '';
+      if (st.graph && st.gSel.length && GS) { body.innerHTML = bar + liveGraphs(); return; }
+      body.innerHTML = bar + (le.map(function (e) {
+        var lv = st.live[e.tp], on = st.gSel.indexOf(e.tp) >= 0;
+        return '<div class="st-prow"><button type="button" class="st-sel' + (on ? ' on' : '') + '" data-sel="' + esc(e.tp) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Graph ' + esc(e.title) + '"><i></i></button><button type="button" class="st-pid" data-tp="' + esc(e.tp) + '"><span>' + esc(e.title) + '</span><span class="v' + (lv && lv.out ? ' out' : '') + '">' + (lv ? esc(lv.txt) : 'tap to read') + '</span></button></div>';
+      }).join('') || '<div class="st-empty">No live data on this build.</div>');
       return;
     }
     if (!sc) {
@@ -1006,11 +1037,11 @@
     if (st.stTab === 'mods') {
       body.innerHTML = sc.modules.map(function (m) {
         var n = m.dtcs ? m.dtcs.length : 0, badge = !m.responds ? '<span class="st-cnt nc">NO COMM</span>' : '<span class="st-cnt' + (n ? ' has' : '') + '">' + (n ? n + ' DTC' : 'PASS') + '</span>';
-        return '<div class="st-mod"><b>' + esc(m.module) + '</b><span class="nm">' + esc(m.name) + ' · ' + esc(m.bus) + '</span>' + badge + '</div>';
+        return '<div class="st-mod' + (st.sweep ? ' sw' : '') + '" style="--i:' + sc.modules.indexOf(m) + '"><b>' + esc(m.module) + '</b><span class="nm">' + esc(m.name) + ' · ' + esc(m.bus) + '</span>' + badge + '</div>';
       }).join('');
     } else if (st.stTab === 'codes') {
       var rows = [];
-      sc.modules.forEach(function (m) { (m.dtcs || []).forEach(function (d) { rows.push('<div class="st-code"><span class="c">' + esc(d.code) + '</span><span class="t">' + esc(d.title || '') + '</span><span class="s ' + esc(d.status) + '">' + esc(d.status) + '</span><div class="m">' + esc(m.module) + ' · ' + esc(m.name) + (d.mil ? ' · turns on the check engine light' : '') + '</div></div>'); }); });
+      sc.modules.forEach(function (m) { (m.dtcs || []).forEach(function (d) { rows.push('<div class="st-code"><span class="c">' + esc(d.code) + '</span><span class="t">' + esc(d.title || '') + '</span><span class="s ' + esc(d.status) + '">' + esc(d.status) + '</span><div class="m">' + esc(m.module) + ' · ' + esc(m.name) + (d.mil ? ' · turns on the check engine light' : '') + '</div>' + (sc.freeze_frame && sc.freeze_frame.dtc === d.code ? '<button type="button" class="st-ffb" data-ff="' + esc(d.code) + '">Freeze frame</button>' : '') + '</div>'); }); });
       body.innerHTML = rows.join('') || '<div class="st-empty">No trouble codes stored.' + (nc ? ' But ' + nc + ' module(s) did not answer: see Modules.' : '') + '</div>';
     } else {
       var ff = sc.freeze_frame;
@@ -1023,12 +1054,13 @@
   }
   function doScan() {
     if (!S) return;
+    st.stBoot = false; st.clearAsk = false; st.sweep = !RM.matches;
     st.scan = S.scanCodes(); addHours(0.2); markDone('SCAN'); job.tests++;
     var n = codeCount(st.scan), nc = st.scan.modules.filter(function (m) { return !m.responds; }).length;
     st.stTab = n ? 'codes' : nc ? 'mods' : 'codes';
     var scr = document.querySelector('.st-screen'); scr.classList.remove('boot'); void scr.offsetWidth; scr.classList.add('boot');
     note('Scan: ' + (st.scan.tool_powered ? n + ' code(s)' + (nc ? ', ' + nc + ' module(s) not talking' : '') + ', check engine light ' + (st.scan.mil.on ? 'on' : 'off') : 'tool would not power up'), 0.2);
-    renderScan();
+    renderScan(); st.sweep = false;
     if (job.lvl === 'master') say('Scan done.');
     else if (!st.scan.tool_powered) say('The tool will not even power up. What feeds the diagnostic connector?');
     else if (nc) say('A module is not talking. Check the network before you blame the module.');
@@ -1036,17 +1068,36 @@
     else say('No codes. Trust the complaint and test that system.');
     if (!goodTest('SCAN', document.querySelector('.st-screen'))) { pose('pointing'); corner('pointing', st.scan.tool_powered ? (n ? n + ' code' + (n === 1 ? '' : 's') + '. Prove it.' : 'Scan done.') : 'No power to the tool!'); }
   }
-  function doClear() { if (!S) return; var r = S.clearCodes(); st.scan = null; addHours(0.1); note('Cleared codes', 0.1); renderScan('Codes cleared: ' + (r.cleared.join(' ') || 'none') + (r.not_reachable && r.not_reachable.length ? ' · could not reach: ' + r.not_reachable.join(', ') : '') + '. Scan again to confirm.'); }
+  function askClear() { if (!S || !job) return; st.stBoot = false; st.clearAsk = true; renderScan(); }
+  function doClear() { if (!S) return; st.clearAsk = false; var r = S.clearCodes(); st.scan = null; addHours(0.1); note('Cleared codes', 0.1); renderScan('Codes cleared: ' + (r.cleared.join(' ') || 'none') + (r.not_reachable && r.not_reachable.length ? ' · could not reach: ' + r.not_reachable.join(', ') : '') + '. Scan again to confirm.'); }
   function doDrive() {
     if (!S) return; var r = S.drive(1); addHours(0.3); job.tests++;
     note('Test drive ' + r.cycles + ': ' + (r.codes.length ? r.codes.map(function (c) { return c.code + ' ' + c.status; }).join(', ') : 'no codes'), 0.3);
     st.scan = null; renderScan('Test drive done · ' + (r.codes.length ? r.codes.length + ' code(s) came back · press SCAN' : 'no codes came back') + (r.mil.on ? ' · check engine light on' : ''));
     $('st-mil').classList.toggle('on', !!r.mil.on);
   }
-  function readLive(tp) {
+  // live-data graph: each picked PID is read once at this key (billed like a live read if not read yet), then sampled
+  // from the engine's own seeded noise streams (S.reading(..., stream)). A steady engine value draws a flat line.
+  var G_SAMPLES = 24;
+  function liveGraphs() {
+    return st.gSel.map(function (tp) {
+      var e = entryFor(tp), opts = {}; if (e.unplug) opts.unplug = e.unplug; if (e.command) opts.command = e.command;
+      var pts = [], unit = '', first = null;
+      for (var i = 0; i < G_SAMPLES; i++) { var r; try { r = S.reading(tp, st.key, opts, 'graph-' + st.key + '-' + i); } catch (err) { r = null; } if (!first) first = r; pts.push(r && typeof r.value === 'number' ? r.value : null); if (r && r.unit) unit = r.unit; }
+      if (pts.every(function (v) { return v == null; })) return '<div class="st-graph"><div class="gh"><b>' + esc(e.title) + '</b><span>----</span></div><p class="gn">' + esc((first && (first.text || first.note)) || 'No number from the engine at this key position.') + '</p></div>';
+      return window.GDPScan.graph(e.title, unit === 'degF' ? '°F' : unit, pts.filter(function (v) { return v != null; }), first && first.spec ? 'expected ' + bandText(first.spec, first.unit) : '');
+    }).join('');
+  }
+  function graphOn() {
+    if (!st.gSel.length) return;
+    st.gSel.forEach(function (tp) { if (!st.live[tp] || st.live[tp].key !== st.key) readLive(tp, true); });
+    st.graph = true; renderScan('Graphing ' + st.gSel.length + ' PID' + (st.gSel.length === 1 ? '' : 's') + ' · key ' + KEY[st.key] + ' · ' + G_SAMPLES + ' samples');
+  }
+  function readLive(tp, quiet) {
     var e = entryFor(tp), res = measure(e); if (!res) return;
     var t = res.dv[0] + (res.dv[1] ? ' ' + res.dv[1] : '');
-    st.live[tp] = { txt: t, out: LEVELS[job.lvl].judge && res.jc[0] === 'out' };
+    st.live[tp] = { txt: t, out: LEVELS[job.lvl].judge && res.jc[0] === 'out', key: st.key };
+    if (quiet) return;
     renderScan(e.title + ': ' + t + (LEVELS[job.lvl].judge && res.jc[0] !== 'na' ? ' · ' + res.jc[1] : '') + (specLine(res.r) ? ' · ' + specLine(res.r) : '') + (res.r.available === false ? ' · ' + (res.r.note || '') : ''));
   }
 
@@ -1450,10 +1501,19 @@
     });
     // scan
     $('b-scan').addEventListener('click', doScan);
-    $('b-clear').addEventListener('click', doClear);
+    $('b-clear').addEventListener('click', askClear);
     $('b-drive').addEventListener('click', doDrive);
-    document.querySelectorAll('.st-tab').forEach(function (b) { b.addEventListener('click', function () { st.stTab = b.dataset.st; renderScan(); }); });
-    $('st-body').addEventListener('click', function (e) { var b = e.target.closest('.st-pid'); if (b) readLive(b.dataset.tp); });
+    document.querySelectorAll('.st-tab').forEach(function (b) { b.addEventListener('click', function () { st.stTab = b.dataset.st; st.stBoot = false; st.clearAsk = false; if (b.dataset.st !== 'live') st.graph = false; renderScan(); }); });
+    $('st-body').addEventListener('click', function (e) {
+      var b = e.target.closest('.st-pid'); if (b) { readLive(b.dataset.tp); return; }
+      if ((b = e.target.closest('[data-sel]'))) { var tp = b.dataset.sel, i = st.gSel.indexOf(tp); if (i >= 0) st.gSel.splice(i, 1); else if (st.gSel.length < 4) st.gSel.push(tp); else { renderScan('Up to 4 PIDs on the graph. Untick one first.'); return; } renderScan(); return; }
+      if (e.target.closest('#st-graph-btn')) { if (st.graph) { st.graph = false; renderScan(); } else graphOn(); return; }
+      if ((b = e.target.closest('[data-ff]'))) { st.stTab = 'ff'; renderScan(); return; }
+      if ((b = e.target.closest('[data-go="scan"]'))) { doScan(); return; }
+      if ((b = e.target.closest('[data-st-go]'))) { st.stTab = b.dataset.stGo; renderScan(); return; }
+      if (e.target.closest('#st-clear-ok')) { doClear(); return; }
+      if (e.target.closest('#st-clear-no')) { st.clearAsk = false; renderScan('Clear cancelled. Codes are still stored.'); return; }
+    });
     // diagrams
     $('sheet-tabs').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) loadSheet(b.dataset.sheet); });
     $('tp-chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b && S) { measureFromDiagram(b.dataset.tp); b.classList.add('done'); } });

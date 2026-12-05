@@ -115,9 +115,142 @@ def run_dmm(b):
     check('dmm reduced motion: no roll, value shown', pg.locator('.lcd-roll').count() == 0 and txt(pg, '#lcd-v').startswith('12'))
     ctx.close()
 
-PARTS = {'dmm': run_dmm}
+# ---------------------------------------------------------------- SCN-01
+def run_scan(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'scan ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-INJ-WINDING-OPEN:INJ2')
+        tap(pg, '#t-scan', touch); pg.wait_for_timeout(150)
+        check(f'{L} boot screen shows', pg.locator('#st-body .st-boot').count() == 1)
+        pg.wait_for_selector('#st-body .st-veh', timeout=4000)
+        vt = txt(pg, '#st-body')
+        check(f'{L} vehicle ID: build words, no made-up VIN', 'Gidipea Reference Vehicle' in vt and 'none' in vt and 'GDP-I4P-FWD-AT' in vt, vt[:200])
+        sb = txt(pg, '#st-sb')
+        check(f'{L} status bar: VCI + DLC volts from the engine + clock', 'VCI' in sb and ' V' in sb and ':' in sb, sb)
+        if lab == 'ipad': shot(pg, '#scantool', 'scanner-vehicle-ipad.png')
+        h0 = pg.evaluate("window.__sim.job.hours")
+        tap(pg, '#st-body [data-go="scan"]', touch); pg.wait_for_timeout(100)
+        check(f'{L} auto scan billed 0.2 h', abs(pg.evaluate("window.__sim.job.hours") - h0 - 0.2) < 0.01)
+        codes = pg.evaluate("window.__sim.scenario.scanCodes().modules.flatMap(m => (m.dtcs||[]).map(d => d.code))")
+        body = txt(pg, '#st-body')
+        check(f'{L} codes from the engine', len(codes) > 0 and all(c in body for c in codes), (codes, body[:200]))
+        check(f'{L} breadcrumb', 'Auto scan' in txt(pg, '#st-crumb') and 'Codes' in txt(pg, '#st-crumb'), txt(pg, '#st-crumb'))
+        if lab == 'ipad': pg.wait_for_timeout(700); shot(pg, '#scantool', 'scanner-codes-ipad.png')
+        if lab == 'phone': pg.wait_for_timeout(700); shot(pg, '#scantool', 'scanner-codes-phone.png')
+        # freeze frame button on the code that stored it
+        ffc = pg.evaluate("(window.__sim.scenario.freezeFrame()||{}).dtc")
+        if ffc:
+            tap(pg, f'#st-body [data-ff="{ffc}"]', touch)
+            check(f'{L} freeze frame from the DTC row', 'Snapshot when' in txt(pg, '#st-body') and ffc in txt(pg, '#st-body'), txt(pg, '#st-body')[:200])
+        tap(pg, '.st-tab[data-st="mods"]', touch)
+        n = pg.evaluate("window.__sim.scenario.scanCodes().modules.length")
+        check(f'{L} system list: every module with a status', pg.locator('#st-body .st-mod').count() == n, (pg.locator('#st-body .st-mod').count(), n))
+        # live data + graph (engine samples, PIDs read once at this key)
+        key(pg, 'KOER'); tap(pg, '.st-tab[data-st="live"]', touch)
+        pids = pg.evaluate("[...document.querySelectorAll('#st-body .st-pid')].map(b => b.dataset.tp)")
+        check(f'{L} live PIDs listed', len(pids) >= 3, pids)
+        for tp in pids[:2]: tap(pg, f'#st-body [data-sel="{tp}"]', touch)
+        t0 = pg.evaluate("window.__sim.job.tests")
+        tap(pg, '#st-graph-btn', touch); pg.wait_for_timeout(200)
+        check(f'{L} graph draws one chart per picked PID', pg.locator('#st-body .st-graph svg').count() == 2, pg.locator('#st-body .st-graph').count())
+        check(f'{L} graph reads each picked PID once (billed)', pg.evaluate("window.__sim.job.tests") == t0 + 2, pg.evaluate("window.__sim.job.tests") - t0)
+        # samples come from the engine's seeded noise streams (S.reading(..., stream)); each new draw advances the stream, so
+        # check the shape instead of one value: 24 samples, a numeric last value with the engine's unit
+        lab_ = pg.get_attribute('#st-body .st-graph svg', 'aria-label') or ''
+        gv = txt(pg, '#st-body .st-graph .gv')
+        check(f'{L} graph: 24 engine samples with unit', 'over 24 samples' in lab_ and gv.split()[0].replace('-', '').replace('.', '').isdigit(), (lab_, gv))
+        if lab == 'ipad': shot(pg, '#scantool', 'scanner-graph-ipad.png')
+        if lab == 'desktop': shot(pg, '#scantool', 'scanner-graph-desktop.png')
+        tap(pg, '#st-graph-btn', touch)
+        check(f'{L} back to the PID list', pg.locator('#st-body .st-pid').count() == len(pids))
+        # clear codes needs a confirm
+        tap(pg, '#b-clear', touch)
+        check(f'{L} clear asks first', pg.locator('#st-clear-ok').count() == 1)
+        tap(pg, '#st-clear-no', touch)
+        check(f'{L} cancel keeps codes', 'cancelled' in txt(pg, '#st-msg'))
+        tap(pg, '#b-clear', touch); tap(pg, '#st-clear-ok', touch)
+        check(f'{L} clear confirmed', 'Codes cleared' in txt(pg, '#st-msg'), txt(pg, '#st-msg'))
+        tap(pg, '#b-drive', touch)
+        check(f'{L} drive still works', 'Test drive done' in txt(pg, '#st-msg'), txt(pg, '#st-msg'))
+        check(f'{L} scan tool tap targets', not small_targets(pg, '#scantool'), small_targets(pg, '#scantool'))
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w, pg.evaluate('document.documentElement.scrollWidth'))
+        ctx.close()
+    ctx, pg = new_page(b, 820, 1180, True, 'scan rm', rm=True)
+    start(pg, 'T-INJ-WINDING-OPEN:INJ2'); tap(pg, '#t-scan', True); pg.wait_for_timeout(100)
+    check('scan reduced motion: no boot wait, vehicle ID at once', pg.locator('#st-body .st-veh').count() == 1)
+    ctx.close()
+
+# ---------------------------------------------------------------- FUS-01
+def run_fuse(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'fuse ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10', 7, 'apprentice')
+        tap(pg, '#t-meter', touch); tap(pg, '#pb [data-act="fusebox"]', touch); pg.wait_for_selector('#fbx:not(.hidden)')
+        want = pg.evaluate("(() => { const cm = window.__sim.scenario.E.cm(window.__sim.scenario.cm.id); const o = {}; Object.values(cm.fuseById).forEach(f => o[f.id] = f.box); Object.values(cm.relayById).forEach(r => o[r.id] = r.box); return o; })()")
+        seen = {}
+        for bx in ['PDC-U', 'PDC-I']:
+            tap(pg, f'#fbx-tabs [data-box="{bx}"]', touch)
+            for i in pg.evaluate("[...document.querySelectorAll('#fbx-box [data-fuse], #fbx-box [data-relay]')].map(e => e.dataset.fuse || e.dataset.relay)"): seen[i] = bx
+        check(f'{L} every fuse and relay in its box', seen == want, (len(seen), len(want), [k for k in want if seen.get(k) != want[k]][:5]))
+        check(f'{L} fuse box tap targets', not small_targets(pg, '#fbx'), small_targets(pg, '#fbx')[:6])
+        # F10 is in PDC-U; key on; test both top points with the meter
+        tap(pg, '#fbx-tabs [data-box="PDC-U"]', touch)
+        key(pg, 'KOEO'); pg.wait_for_timeout(50)
+        t0 = pg.evaluate("window.__sim.job.tests")
+        tap(pg, '#fbx .fb-tp[data-pt="F10:in"]', touch); pg.wait_for_timeout(100)
+        rin = txt(pg, '#fbx-read'); vin = txt(pg, '#lcd-v')
+        tap(pg, '#fbx .fb-tp[data-pt="F10:out"]', touch); pg.wait_for_timeout(100)
+        rout = txt(pg, '#fbx-read'); vout = txt(pg, '#lcd-v')
+        check(f'{L} F10 input live (engine)', float(vin) > 11 and 'input side' in rin, (vin, rin))
+        check(f'{L} F10 load side dead (engine)', float(vout) < 1 and 'load side' in rout, (vout, rout))
+        check(f'{L} test points billed + logged', pg.evaluate("window.__sim.job.tests") == t0 + 2 and pg.evaluate("window.__sim.scenario.log.some(l => l.tp === 'FUSE:F10/in')"))
+        check(f'{L} test points marked live / dead', pg.locator('#fbx .fb-tp.live[data-pt="F10:in"]').count() == 1 and pg.locator('#fbx .fb-tp.dead[data-pt="F10:out"]').count() == 1)
+        # test light
+        tap(pg, '#fbx-modes [data-mode="light"]', touch); tap(pg, '#fbx .fb-tp[data-pt="F10:in"]', touch)
+        check(f'{L} test light lights on a live point', 'on' in pg.get_attribute('#fbx-lamp', 'class') and 'test light ON' in txt(pg, '#fbx-read'), txt(pg, '#fbx-read'))
+        tap(pg, '#fbx .fb-tp[data-pt="F10:out"]', touch)
+        check(f'{L} test light off on the dead side', 'on' not in pg.get_attribute('#fbx-lamp', 'class').split())
+        if lab == 'ipad': shot(pg, '#fbx .fbx-panel', 'fusebox-test-ipad.png')
+        # pull + inspect: blown link from the engine (ohms check across the fuse)
+        tap(pg, '#fbx [data-pull="F10"]', touch); pg.wait_for_selector('#fbx-insp:not(.hidden)', timeout=3000)
+        check(f'{L} pulled F10: broken link drawn', pg.locator('#fbx-insp .fb-big .lk.br').count() == 2 and 'blown' in txt(pg, '#fbx-insp'), txt(pg, '#fbx-insp')[:120])
+        check(f'{L} pull logged as the ohms check', pg.evaluate("window.__sim.scenario.log.some(l => l.tp === 'FUSE:F10')") and 'Pulled and inspected fuse F10' in pg.text_content('#notes'))
+        if lab == 'ipad': pg.wait_for_timeout(300); pg.screenshot(path=SHOTS + 'fusebox-pulled-ipad.png')
+        if lab == 'phone': pg.wait_for_timeout(300); pg.screenshot(path=SHOTS + 'fusebox-pulled-phone.png')
+        tap(pg, '#fbx-reinstall', touch)
+        tap(pg, '#fbx [data-pull="F11"]', touch); pg.wait_for_selector('#fbx-insp:not(.hidden)', timeout=3000)
+        check(f'{L} good fuse F11: link intact', pg.locator('#fbx-insp .fb-big .lk.br').count() == 0 and 'intact' in txt(pg, '#fbx-insp'))
+        tap(pg, '#fbx-reinstall', touch)
+        tap(pg, '#fbx [data-pull="F10"]', touch); pg.wait_for_selector('#fbx-insp:not(.hidden)', timeout=3000)
+        tap(pg, '#fbx-replace', touch); pg.wait_for_timeout(150)
+        check(f'{L} replace routes to the repair flow with F10 picked', pg.is_visible('#p-repair') and pg.evaluate("window.__sim.state.rTarget") == 'F10' and pg.evaluate("window.__sim.state.rAction") == 'replace')
+        tap(pg, '#b-repair', touch); pg.wait_for_selector('#ov-win:not(.hidden)', timeout=5000)
+        check(f'{L} blown-fuse job solved from the fuse box', pg.is_visible('#ov-win'))
+        if lab == 'desktop':
+            # a short to ground: the new fuse blows again (comeback flow unchanged)
+            start(pg, 'T-FEED-SHORT-GND:IGN100.1', 7, 'tech')
+            tap(pg, '#t-meter', touch); tap(pg, '#pb [data-act="fusebox"]', touch); pg.wait_for_selector('#fbx:not(.hidden)')
+            tap(pg, '#fbx [data-pull="F10"]', touch); pg.wait_for_selector('#fbx-insp:not(.hidden)', timeout=3000)
+            check(f'{L} short job: fuse blown', 'blown' in txt(pg, '#fbx-insp'))
+            tap(pg, '#fbx-replace', touch); tap(pg, '#b-repair', touch); pg.wait_for_selector('#ov-comeback:not(.hidden)', timeout=5000)
+            check(f'{L} short job: new fuse blows again', 'BLEW AGAIN' in txt(pg, '#cb-title'))
+            shot(pg, '#scr-job', 'fusebox-desktop-after.png')
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        ctx.close()
+    ctx, pg = new_page(b, 375, 812, True, 'fuse rm', rm=True)
+    start(pg, 'T-FUSE-OPEN:F10', 7, 'apprentice'); tap(pg, '#t-pprobe', True); tap(pg, '#pp [data-act="fusebox"]', True)
+    tap(pg, '#fbx [data-pull="F10"]', True); pg.wait_for_timeout(50)
+    check('fuse reduced motion: inspect shows at once', pg.is_visible('#fbx-insp') and pg.locator('#fbx .fb-cell.pulling').count() == 0)
+    key(pg, 'KOEO'); tap(pg, '#fbx-reinstall', True); tap(pg, '#fbx .fb-tp[data-pt="F10:in"]', True)
+    check('fuse from the Power Probe: tip reads the fuse test point', float(txt(pg, '#pp-volts').split()[0]) > 11, txt(pg, '#pp-volts'))
+    ctx.close()
+
+PARTS = {'dmm': run_dmm, 'scan': run_scan, 'fuse': run_fuse}
 ARG = sys.argv[1] if len(sys.argv) > 1 else 'all'
-names = list(PARTS) if ARG == 'all' else ARG.split(',')
+ALL = ['dmm', 'scan']  # parts that are shipped; add each new tool's part when its task is committed
+names = ALL if ARG == 'all' else ARG.split(',')
 with sync_playwright() as p:
     b = p.chromium.launch()
     for n in names: PARTS[n](b)

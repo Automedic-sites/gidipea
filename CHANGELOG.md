@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · SCN-01 · Pro scan tool screens · deploy PENDING-SCN01
+- New `public/sim-preview/scantool.js` (header comment; loaded before sim.js) builds the screens; sim.js scan section calls it.
+- Status bar: VCI link LED, battery volts at the DLC (engine reading `S.probe('DLC/16','DLC/4','V', key)`, shown only when the tool has power), clock. Breadcrumb ("Gidipea Ref. Vehicle › Auto scan › Codes").
+- Boot screen on first open per job (gold logo + progress, 1.3 s; instant with reduced motion; any tab or SCAN skips it), then a new **Vehicle** tab: build words, config id, protocol, module count, "VIN: none (training vehicle)", tiles for Auto scan and Live data.
+- Modules list animates as a sweep after SCAN (rows and status chips in sequence; content is present at once). DTC rows unchanged (code, title, engine status, module, MIL line) plus a **Freeze frame** button on the code that stored the frame.
+- Live data: tick up to 4 PIDs and press **Graph**. Each picked PID is read once at the current key (billed and logged like a live read, 0.1 h), then 24 samples come from the engine's own seeded noise streams (`S.reading(tp, key, opts, stream)`); a steady engine value draws a flat line. Min / max and the expected band are shown under each chart.
+- CLEAR now asks to confirm (explains that codes and freeze frame are erased and real faults come back on a drive). Costs unchanged: SCAN 0.2 h, CLEAR 0.1 h, DRIVE 0.3 h; all notes, hints and the MIL indicator kept. Gold stays scan-tool only.
+- Tests: `tests/test_tools.py` scan part 58/58 (iPad, desktop, phone, reduced motion); full suite green: review 75/75, game core 25/25, fuse 55/55, visual 52+50, overhaul 44+43, pprobe 43/43, tools 96/96; check-sync OK; validate PASS; engine unchanged; 0 console errors.
+- Note: tests/test_tools.py already contains the FUS-01 test part (not run until FUS-01 lands).
+
 ## 2026-12-05 · Hark · DMM-01 · Realistic multimeter · deploy 6b13d9c52b1c8f54bdac995b (2026-12-05 4:30 AM ET, live verified: files match)
 - New `public/sim-preview/dmm.js` (header comment, loaded before sim.js): rotary dial with OFF, V~, V⎓, Ω, •))) continuity, A. Tap a position or use the arrow keys (radiogroup, 46 px targets). Knob turns with a short spring; instant with reduced motion.
 - Meter body is charcoal with off-white legends (was mango); mango only on the pointer, brand and active ring. Jacks A / COM / VΩ•))).
