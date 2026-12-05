@@ -19,6 +19,8 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
 
 ## Process
 
+> **Deploy freeze (founder, 2026-12-05):** no deploys to Cloudflare Pages or Netlify until the founder says he is ready. Commit, test and build zips only. Hosting is moving to Cloudflare Pages (project `gidipea`, direct upload); Netlify is the backup.
+
 - [ ] **CP-01 · Progress checkpoints** · Status: in progress (standing rule) · Owner: everyone · P0
   - What: after each finished milestone, back up, commit, update CHANGELOG + this checklist, run all tests, and (founder or authorised agent only) do a checkpoint deploy. Never deploy a half-broken state.
   - Files: CHANGELOG.md, TEAM-CHECKLIST.md
@@ -246,7 +248,7 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Files: public/gdp-player.js (`nudge()`), sim.js (`renderHud`, `finish`), sim.css, index.html (#scr-bay, #win-card).
   - Acceptance: always truthful (computed from state), never more than one line + one button, tap target >= 44 px, sits next to the Next customer button.
   - Depends on: nicer after GAM-01 and GAM-02
-  - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. NOT DEPLOYED: Netlify production deploys paused (team out of credits for the billing cycle). Re-upload the public/ zip once credits are added or the cycle resets.
+  - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. NOT DEPLOYED: Netlify production deploys paused (team out of credits for the billing cycle). Update 2026-12-05: hosting is moving to Cloudflare Pages and the founder froze all deploys; GAM-03 ships in work/gidipea-deploy-ferrari.zip when he lifts the freeze.
 
 ## Shop Bay content and engine
 
@@ -292,7 +294,7 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Depends on: none (needs founder access to the Firebase console)
 
 - [ ] **DOM-01 · Domain move (gidipea.netlify.app → own domain)** · Status: todo · Owner: founder · P2
-  - Checklist: links are already relative; add the new domain (and www) to Firebase Authorized domains before switching; Netlify custom domain + HTTPS; optional 301 from netlify.app after sign-in works; add canonical + Open Graph tags with the new absolute domain at move time; decide whether /sim-preview/ stays noindex (_headers); localStorage progress is per origin, so plan SYNC-01 or a one-time export/import link first; YouTube embeds use location.origin (no change).
+  - Checklist: links are already relative; add the new domain (and www) to Firebase Authorized domains before switching; Cloudflare Pages custom domain + HTTPS (Netlify is the backup host); optional 301 from netlify.app after sign-in works; add canonical + Open Graph tags with the new absolute domain at move time; decide whether /sim-preview/ stays noindex (_headers); localStorage progress is per origin, so plan SYNC-01 or a one-time export/import link first; YouTube embeds use location.origin (no change).
 
 - [ ] **UI-01 · Gold-only-for-scan-tool consistency** · Status: todo · Owner: · P3
   - What: audit sim.css for yellow/gold outside the scan tool (Power Probe `--c-pprobe`, tip marker `#FFC531`) and move them to the palette. Covered by PP-02 for the probe.

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · DOC · Hosting moves to Cloudflare Pages (direct upload), Netlify kept as backup; founder deploy freeze
+- AGENTS.md (+ README.md copy), HANDOFF-INSTRUCTIONS.md, TEAM-CHECKLIST.md: hosting is now **Cloudflare Pages**, project `gidipea`, by direct upload of the contents of `public/` (dashboard Create deployment, or `npx wrangler pages deploy public --project-name=gidipea`). Netlify site `gidipea` is kept as the backup host. The Pages domain must be added to Firebase Authorized domains before go-live. `_headers` works the same on both hosts.
+- **Deploy freeze (founder):** no deploys anywhere (Cloudflare Pages or Netlify) until the founder says he is ready. Commit, test and build zips only. Added as rule 9 in AGENTS.md and at the top of the checklist and handoff notes. The planned single Netlify attempt for GAM-03 + FRC was cancelled, so nothing was deployed. The live site stays Netlify `6b13eb216179bde2d5fd3027` (PP-02).
+- No site code changed.
+
 ## 2026-12-05 · Hark · FRC-21 · Test runner refuses to run when a test port is taken
 - While running the FRC suites, old `http.server` processes from earlier sessions were still holding ports 8766, 8773 and 8793. A browser test's own server then fails to bind without any error, and the test reads the old server's files (here the main checkout instead of the worktree under test). Earlier full-suite results on this machine may have read the main checkout through those servers. The main checkout was the code under test then, so those results still hold.
 - `scripts/test-all.sh`: before anything runs, it checks the five fixed test ports (8766 game, 8773 review, 8781 frc, 8791 pprobe, 8793 tools) and stops with "FAILED: test ports already in use: …" if any is held. Verified: with a server on 8773 it exits 1 with the port listed.

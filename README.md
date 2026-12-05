@@ -29,7 +29,7 @@ Do not reformat or rewrite files you did not need to touch. Small, focused diffs
 
 The feel we want: a world you step into, gamer mechanics around a real learning core. Not VR.
 
-Live site: https://gidipea.netlify.app (Shop Bay at `/sim-preview/`). Static files only, no build step, no backend except Firebase Google sign-in. Progress is stored in the browser (localStorage).
+Live site today: https://gidipea.netlify.app (Shop Bay at `/sim-preview/`). Hosting is moving to **Cloudflare Pages** (project `gidipea`, direct upload); Netlify stays as the backup. See "How to deploy". Static files only, no build step, no backend except Firebase Google sign-in. Progress is stored in the browser (localStorage).
 
 ## File and folder map (paths relative to the source root)
 
@@ -48,7 +48,7 @@ public/                   EVERYTHING the website serves (this folder is what get
   firebase-config.js      PUBLIC Firebase web config (safe to ship; it is not a secret)
   hark-*.css / hark-*.js  the UI component kit the site was built on (cards, hero, charts). Keep the names; index.html links them
   chart.js, datalabels.js vendored third-party libraries (Chart.js + datalabels plugin); don't edit
-  _headers                Netlify headers (keeps /sim-preview/* out of search engines)
+  _headers                response headers (keeps /sim-preview/* out of search engines); same file format on Cloudflare Pages and Netlify
   site.json               site metadata
   *.png                   logos and the Torque mascot avatar
   sim-preview/            the Shop Bay game
@@ -88,7 +88,7 @@ scripts/
   sync-engine.sh          copies vehicle/ engine + data into public/sim-preview/, then checks
   test-all.sh             runs every pre-deploy check (--full adds the long game loops)
   make-zip.sh             builds a clean handoff zip
-firebase.json, .firebaserc  Firebase project pointer (hosting is on Netlify, not Firebase)
+firebase.json, .firebaserc  Firebase project pointer (hosting is Cloudflare Pages / Netlify, not Firebase)
 ```
 
 ## The two engine copies (important)
@@ -119,17 +119,21 @@ Before any deploy, all of these must hold (note: tests/test_pprobe.py and later 
 
 ## How to deploy
 
-Hosting is **Netlify**, site name **gidipea** (https://gidipea.netlify.app), on the founder's Netlify account. Deploys are manual:
-1. Run `scripts/test-all.sh` and fix anything red.
-2. In Netlify: Sites, gidipea, Deploys, "Deploy manually", then drop the **contents of `public/`** (or a zip of them, with `index.html` at the zip's top level). With the Netlify CLI: `netlify deploy --prod --dir=public` from the source root, linked to the gidipea site.
-3. Check the live home page and `/sim-preview/` load, with 0 console errors, and that Google sign-in still opens on gidipea.netlify.app.
-4. Add the deploy ID to your CHANGELOG entry.
+**DEPLOY FREEZE (founder, 2026-12-05): no deploys anywhere (Cloudflare Pages or Netlify) until the founder says he is ready.** Until then: commit, test, and build zips only (`scripts/make-zip.sh` for the team zip, plus a zip of the contents of `public/` for the founder to upload).
+
+Hosting is **Cloudflare Pages**, project **gidipea**, by **direct upload** (no Git integration, no build step). **Netlify** (site `gidipea`, https://gidipea.netlify.app) is kept as the backup host. When the founder lifts the freeze:
+1. Run `scripts/test-all.sh --full` and fix anything red.
+2. Build the upload: a zip of the **contents of `public/`** (`index.html` at the zip's top level), for example `cd public && zip -qr ../../gidipea-deploy.zip .`.
+3. **Cloudflare Pages (primary):** Workers & Pages, project `gidipea`, Create deployment (direct upload), then drop the zip or the `public/` folder. CLI alternative: `npx wrangler pages deploy public --project-name=gidipea` from the source root. `_headers` works the same way on Pages.
+4. **Netlify (backup only):** Sites, gidipea, Deploys, "Deploy manually", then drop the same zip; or `netlify deploy --prod --dir=public`.
+5. Check the live home page and `/sim-preview/` load with 0 console errors, and that Google sign-in opens on the live domain. The Cloudflare Pages domain (the project's `*.pages.dev` address and any custom domain) must be in Firebase Authorized domains first (see below).
+6. Add the deployment ID and the host to your CHANGELOG entry.
 
 Only the founder (or an agent the founder authorises) deploys to production. Never deploy a half-finished or failing state.
 
 ## Firebase sign-in
 
-Google sign-in uses Firebase Authentication (project `gidipea-869ee`, config in `public/firebase-config.js`, which is public by design). Sign-in only works on domains listed in Firebase console, Authentication, Settings, **Authorized domains** (today: gidipea.netlify.app and localhost). Netlify deploy-preview URLs and any new custom domain must be added there first, or the Google pop-up fails. Do not change the Firebase config or remove the guest-mode fallback.
+Google sign-in uses Firebase Authentication (project `gidipea-869ee`, config in `public/firebase-config.js`, which is public by design). Sign-in only works on domains listed in Firebase console, Authentication, Settings, **Authorized domains** (today: gidipea.netlify.app and localhost). Before Cloudflare Pages goes live, the founder must add its domain (the project's `*.pages.dev` address, and any custom domain) there. Per-deployment preview URLs (on Pages or Netlify) and any new custom domain must be added too, or the Google pop-up fails. Do not change the Firebase config or remove the guest-mode fallback.
 
 ## Rules (non-negotiable)
 
@@ -140,7 +144,8 @@ Google sign-in uses Firebase Authentication (project `gidipea-869ee`, config in 
 5. **No minified-only sources.** Every file you add must be readable source with a short header comment (what it is, who uses it).
 6. **One player store.** Rank/XP/streak/challenges go through `public/gdp-player.js`. Don't start a parallel XP system.
 7. **Don't touch** narration/TTS voice, video visibility, or anything on YouTube. Those are handled by the founder.
-8. Keep Firebase Google sign-in working on gidipea.netlify.app.
+8. Keep Firebase Google sign-in working on the live domain (gidipea.netlify.app today; the Cloudflare Pages domain once it is authorised in Firebase).
+9. **No deploys while the founder's deploy freeze is on** (see How to deploy).
 
 ## Design rules
 
@@ -164,7 +169,7 @@ Several AIs and the founder work on this at once.
 
 ## Current state (2026-12-05)
 
-- Live deploy: Netlify deploy `6b13de97dd39a88c4e28d2e5` (2026-12-05, 4:51 AM ET, FUS-01). Check CHANGELOG.md for the newest deploy; later checkpoint deploys are recorded there first.
+- Live deploy: Netlify `6b13eb216179bde2d5fd3027` (PP-02, 2026-12-05 5:44 AM ET). GAM-03 and the FRC fixes are committed and tested but NOT deployed (Netlify credits ran out; then the founder froze deploys while hosting moves to Cloudflare Pages). The tested upload zip is work/gidipea-deploy-ferrari.zip. Check CHANGELOG.md for the newest state.
 - Shipped: unified rank/XP/streak (gdp-player.js), "Your garage" page with rank path and quest board, daily work orders, lesson quests (Study, Check, Prove) with practice links into the Shop Bay, glossary and tap-to-explain terms, quiz pass mark and review, jump bar, Shop Bay fixes (hints, ground leads, search, level picker, How to play).
 - Engine v0.1.3: 2,857 engine checks pass; validate.py PASS (0 errors, 0 warnings); site review 75/75.
 - The Drivetrain and EV/Hybrid lesson quests have only 2 steps because the Shop Bay has no jobs for those systems yet.

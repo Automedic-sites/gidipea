@@ -3,9 +3,16 @@
 Step-by-step notes for every open task in TEAM-CHECKLIST.md (same IDs). Paths are relative to the source root.
 Before starting: read AGENTS.md, claim the task in TEAM-CHECKLIST.md, and run `scripts/test-all.sh` once so you know the baseline is green.
 
+## Hosting and deploys (read first, 2026-12-05)
+
+- **Deploy freeze:** the founder has paused ALL deploys (Cloudflare Pages and Netlify) until he says he is ready. Commit, test (`scripts/test-all.sh --full`), and build zips only.
+- **Hosting is moving to Cloudflare Pages**, project `gidipea`, by direct upload of the contents of `public/` (dashboard: Workers & Pages, gidipea, Create deployment; or `npx wrangler pages deploy public --project-name=gidipea`). Netlify (site `gidipea`) is kept as the backup host. Full steps are in AGENTS.md, "How to deploy".
+- Before Pages goes live, the founder adds its domain (the project's `*.pages.dev` address and any custom domain) to Firebase Authentication, Authorized domains, or Google sign-in fails there.
+- `public/_headers` uses the same format on Pages and Netlify; no change needed.
+
 ## Started but not finished
 
-Nothing is half-built. As of 2026-12-05 the code in `public/` equals live deploy `6b13c9efa29de118126bada7`, and all checks pass (engine 2,857 checks, validate PASS, site review 75/75). A plan existed for GAM-01/02/03 (weekly challenges, badges, nudge) but no code was written; the design notes are under those tasks below.
+As of 2026-12-05 (after the FRC fixes): nothing is half-built in code. PP-02 is still `in progress` for its illustrated-body part (see PP-02 below). GAM-03 and FRC-01..08 / FRC-21 are committed and tested but NOT deployed (deploy freeze). The tested upload zip is `work/gidipea-deploy-ferrari.zip` (outside the source root). The live site is still Netlify deploy `6b13eb216179bde2d5fd3027` (PP-02). Open FRC tasks (FRC-09..20) come from `human-review/FERRARI-CRITIQUE.md`; their what / files / acceptance lines in TEAM-CHECKLIST.md are the step notes.
 
 ## Orientation for the Shop Bay code (read before any SB task)
 
@@ -140,7 +147,7 @@ Sign-in code is the last script block in `public/index.html` (Firebase compat SD
 
 ## DOM-01 · Domain move
 
-Follow the checklist in TEAM-CHECKLIST.md. The order that avoids breaking sign-in: add the domain in Firebase Authorized domains → add the custom domain in Netlify + HTTPS → test sign-in on the new domain → add canonical/OG tags → only then redirect netlify.app.
+Follow the checklist in TEAM-CHECKLIST.md. The order that avoids breaking sign-in: add the domain in Firebase Authorized domains → add the custom domain in Cloudflare Pages (Netlify if still on the backup) + HTTPS → test sign-in on the new domain → add canonical/OG tags → only then redirect netlify.app (and the old *.pages.dev, if wanted).
 
 ## UI-01, LEG-01, COM-01, PRJ-01, LES-01, ILL-01
 
