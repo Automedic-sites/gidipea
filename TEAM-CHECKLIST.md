@@ -82,6 +82,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: none
   - Notes: 2026-12-05 Hark. readout.js window mirrors all six reading types, docks sticky in the fuse box, value chip on the car stage; on-tool displays unchanged. tests/test_tools.py read 96/96. Deploy 6b13e9d58db3e482c6e67edf.
 
+- [ ] **UI-IPAD · iPad declutter pass (calm, compact, tool-first)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder on iPad (820x1180 portrait, 1180x820 landscape): "everything is kind of big and cluttered, we need to minimize a lot of stuff." Tighter type, padding, card chrome and button heights (tap targets stay >= 44 px); one primary action visible; secondary info (hints, safety notes, spec citations, explanations, work notes, Torque commentary, XP/streak details) collapsed behind Details toggles instead of always-on blocks; one compact top bar; slimmer tool tray; car stage + active tool + reading fit one iPad screen during a test; landscape iPad = two columns (car/diagram left, tool right). Home / Learn / Garage: tighter hero, fewer stacked cards.
+  - Files: public/sim-preview/sim.css (+ new public/sim-preview/ipad.css), small hooks in sim.js / index.html; public/index.html (CSS block).
+  - Acceptance: REMOVE NOTHING (collapse only); no overflow at 375 / 820 / 1180x820 / 1280; tap targets >= 44 px; 0 console errors; scripts/test-all.sh --full passes; before/after shots in human-review/ipad/.
+  - Depends on: none
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
