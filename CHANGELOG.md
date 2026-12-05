@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC (record) · Full suite on 17e0b40 (FRC-01..08, 21, 22 + DOC) · build zip ready, NOT deployed (founder deploy freeze)
+- `scripts/test-all.sh --full` on commit 17e0b40, with stale test servers killed first (FRC-21 guard): ALL CHECKS PASSED. check-sync OK; engine 2857/2857; validate PASS (0 errors, 0 warnings); weekly 13/13, badges 17/17, nudge 7/7; review 80/80; game core 27/27, fuse 55/55, visual 102/102, overhaul 85/85 (the tray palette check replaces the old 5-colour checks); pprobe 43/43; tools 287/287 (plus 3 info rows); frc 65/65. 0 console errors in every browser suite (offline CDN 407s are filtered as before).
+- Intermediate commits FRC-02..08 were checked with their own `test_frc.py` parts plus the affected suites (tools read 96/96, tools pp 15/15, game overhaul-ipad 43/43). The per-commit full runs were stopped: an early run was reading a stale server (see FRC-21), and on this 2-CPU box each full run takes about 25 min. The full run above covers all of them at HEAD.
+- Build: `work/gidipea-deploy-ferrari.zip` = the contents of `public/` at zip root (includes GAM-03 and every FRC fix). Team zip rebuilt (`scripts/make-zip.sh` → `work/gidipea-source-latest.zip`). Live site unchanged: Netlify `6b13eb216179bde2d5fd3027` (PP-02).
+- Critique: `human-review/FERRARI-CRITIQUE.md` (outside the source root); before / after screenshots in `human-review/ferrari/{before,after}/`.
+
 ## 2026-12-05 · Hark · FRC-22 · Book time includes the opening scan · not deployed
 - Found in the after play-through of FRC-01: on jobs whose solution path has no SCAN (for example a blown F10), book time was the path's own tests plus 0.5 h for the repair. Scanning first, the step Torque recommends, pushed the student 0.2 h over book: "Over book time by 0.2 h −5" and "plan your tests a bit tighter".
 - `public/sim-preview/sim.js` `startJob()`: book adds 0.2 h (the scan's own cost) when the path does not list SCAN. This is a design choice, labelled in the code. Jobs whose path already includes SCAN are unchanged.
