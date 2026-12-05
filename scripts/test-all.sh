@@ -11,7 +11,7 @@ fail=0
 busy=$(python3 -c "
 import socket
 out=[]
-for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802):
+for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802, 8807):
     s=socket.socket(); s.settimeout(0.3)
     if s.connect_ex(('127.0.0.1', p)) == 0: out.append(str(p))
     s.close()
@@ -27,6 +27,7 @@ run node tests/test_nudge.js
 run python3 tests/test_review.py
 run python3 tests/test_adaptive.py
 run python3 tests/test_visual.py
+run python3 tests/test_gameux.py
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done
   run python3 tests/test_pprobe.py

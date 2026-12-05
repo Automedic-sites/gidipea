@@ -1,0 +1,179 @@
+/* Gidipea Shop Bay: game HUD style layer (UX-GAME-01, 2026-12-05). Loaded LAST (after sim.css, adaptive.css, visual.css).
+   Founder: "everything looks a bit bubbly, and navigation [is hard]. Come in as a game designer and make everything
+   user-friendly from a game perspective on iPad and such."
+   What this layer does (style only; every element, hint and control is still there):
+     1. De-bubble: small radii (chrome 6 px, buttons 5 px, chips / pills 3 px), hard 2 px "edge" depth instead of soft
+        glossy blobs, one button system: primary (Go Mango, the one action), secondary (paper + ink line), icon (square).
+        Tools themselves (meter holster, scan tool, Power Probe body, knobs, LEDs, jacks) keep their device shapes.
+     2. Objective tracker (#gx-trk, built by gameux.js) as the HUD's second row; Torque's corner reaction shows as a
+        notification inside that strip, so no floater ever covers the ticket, the tool or the reading.
+     3. Hotbar: the tool tray with number keys and an active slot, plus the one highlighted next action (#gx-next).
+     4. Sticky offsets and scroll padding from measured sizes (gameux.js), so the iPad portrait car stage no longer
+        covers the top of the meter LCD.
+   Palette unchanged: charcoal + warm off-white, Go Mango #E85920 for the one primary action and the active state,
+   green = done, gold only on the scan tool. Reduced motion honoured. */
+
+:root{--gx-r:6px;--gx-rb:5px;--gx-rc:3px;--gx-edge:#0B0C0E;--gx-trk-h:0px;--gx-stage-h:0px;--gx-tray-real:var(--tray-h)}
+
+/* ---------------------------------------------------------------- 1. de-bubble: chrome */
+.panel,.ticket,.keybar,.bay-card,.lvl-card,.founder-box,.tk-closed,.kb-help,.qh,.tut-card,.spot,.cb-card,.win-card,.lu-card,.bay-want,
+.mini-read,.sheet-wrap,.qv-sheet,.breakdown,.win-nums div,.win-nums .wn,.win-say,.pb,.face-wrap,.fbx-read,.fb-grid,.fb-insp-card,
+.car-stage,.ro,.ro:not(.docked),.ro-dock .ro.docked,.ro-box,.dz-info,.nudge,.tk-carico,.lead,.seg,.pin-row,.st-tile,.st-graph{border-radius:var(--gx-r)}
+.ticket{border-radius:2px 2px var(--gx-r) var(--gx-r)}
+.fbx-panel{border-radius:var(--gx-r)}
+.qv{border-radius:var(--gx-r) var(--gx-r) 0 0}
+@media (min-width:601px){.qv{border-radius:var(--gx-r) 0 0 0}}
+.tk-quote{border-radius:0 var(--gx-rc) var(--gx-rc) 0}
+.panel{box-shadow:0 2px 0 rgba(40,30,15,.10),0 10px 22px -18px rgba(40,30,15,.45)}
+.ticket{box-shadow:0 2px 0 rgba(40,30,15,.10),0 12px 24px -18px rgba(40,30,15,.45)}
+
+/* buttons: one system. Secondary = paper + ink line + 2 px edge; primary = flat Go Mango + dark edge; icon = square */
+.btn{border-radius:var(--gx-rb);box-shadow:0 2px 0 var(--ink);border-width:1.5px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.huge{border-radius:var(--gx-r)}
+.btn.go{background:#E85920;border-color:#9A3A10;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A}
+.btn.go:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 0 #8A310A}
+.btn.dark{background:#1E2125;border-color:var(--gx-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 #000}
+.btn.ghost{background:#FFFDF9;box-shadow:0 2px 0 #CFC5B4;border-color:#BDB2A0}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{box-shadow:none}
+.btn.sq,.hud-help,.kb-q,#fbx-close,#qv-close{border-radius:var(--gx-rb)}
+.hud-help,.hud-qv{border-radius:var(--gx-rb)}
+.hud-clock,.hud-lvl{border-radius:var(--gx-rb)}
+.btn.ask{border-radius:var(--gx-rb)}
+.btn.ask small{border-radius:var(--gx-rc)}
+.tk-verify{border-radius:var(--gx-rb)}
+.tk-more,.dmm-more,.cs-btn,.ro-x,.fbx-btn,.fbx-modes button,.st-key{border-radius:var(--gx-rb)}
+select,input{border-radius:var(--gx-rb)}
+
+/* chips, pills, tags: square-ish labels */
+.chip,.chip.tp,.ck .tag,.pill,.tk-lvl,.bay-stats span,.lvl-tag,.cb-pen li,.lvlup,.wl-n,.w-lvlpick button,.dmm-mute,.ro-st,.fx-xp,.tk-noticed li.sym{border-radius:var(--gx-rc)}
+.chip.tp .n{border-radius:2px}
+.chip{box-shadow:0 1px 0 rgba(40,30,15,.12)}
+.ck,.cat{border-radius:var(--gx-r)}
+.ck .ic{border-radius:var(--gx-rc)}
+.ck{box-shadow:0 1px 0 rgba(40,30,15,.10)}
+.cat{box-shadow:0 2px 0 #DDD3C2}
+.stamp{border-radius:var(--gx-rc)}
+.fb-cell,.fb-tp,.fb-relay,.fb-lid,.fbx-lamp{border-radius:var(--gx-rc)}
+.st-code{border-radius:var(--gx-rc)}
+.pp-btn,.pp-out,.pp-warn,.pp-ran li{border-radius:var(--gx-rb)}
+
+/* Torque's speech: a crisp callout, not a cartoon blob */
+.bubble{border-radius:var(--gx-r);box-shadow:0 2px 0 var(--ink-1,#16181B)}
+.tc-say{border-radius:var(--gx-rc)}
+
+/* key bar: a flat segmented switch */
+.keybar{border-radius:var(--gx-r)}
+.keyseg button{border-radius:var(--gx-rc)}
+.keyseg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #FF9A66;transform:none}
+
+/* devices: slightly crisper, shape kept */
+.dmm{border-radius:14px}
+.dmm-face{border-radius:10px}
+.lcd,.pp-lcd,.pp-volt{border-radius:4px}
+
+/* ---------------------------------------------------------------- 2. HUD + objective tracker */
+body.gx-on .hud{flex-wrap:wrap;min-height:0;row-gap:0;padding-bottom:0}
+.gx-trk{display:none}
+body.gx-on .gx-trk{display:flex;align-items:center;gap:10px;order:99;flex:0 0 calc(100% + 2 * var(--gx-padx,12px));max-width:calc(100% + 2 * var(--gx-padx,12px));min-width:0;height:36px;margin:4px calc(-1 * var(--gx-padx,12px)) 0;padding:0 var(--gx-padx,12px);
+  background:#101215;border-top:1px solid #2A2E34;box-shadow:inset 0 -2px 0 #E85920}
+.gx-steps{display:flex;align-items:center;gap:2px;list-style:none;margin:0;padding:0;flex:0 0 auto}
+.gx-step{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 4px;border-radius:var(--gx-rc);color:#8E949C;font:700 12px var(--sans);white-space:nowrap;position:relative}
+.gx-step+.gx-step::before{content:"";width:10px;height:2px;background:#3A3F46;margin-left:-6px;margin-right:2px}
+.gx-n{display:grid;place-items:center;width:20px;height:20px;border-radius:2px;border:1.5px solid #4A4F57;font:800 11px var(--mono,monospace);font-style:normal;color:#C9CDD3}
+.gx-step.done{color:#C9CDD3}
+.gx-step.done .gx-n{background:#2F7D4F;border-color:#2F7D4F;color:transparent;position:relative}
+.gx-step.done .gx-n::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 12px var(--sans)}
+.gx-step.skip .gx-n{border-style:dashed;color:#8E949C}
+.gx-step.skip .gx-l{text-decoration:line-through;text-decoration-color:#4A4F57}
+.gx-step.now{background:#E85920;color:#fff}
+.gx-step.now .gx-n{background:#fff;border-color:#fff;color:#16181B}
+.gx-step.now::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#E85920;border-bottom:0}
+.gx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gx-obj{flex:1 1 auto;min-width:0;margin:0;color:#E9E6DF;font:600 12.5px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-obj::before{content:"OBJECTIVE";font:800 10px var(--mono,monospace);letter-spacing:.08em;color:#E85920;margin-right:8px}
+/* phone: numbers only, label on the current step; objective hidden (the next-action button says it) */
+@media (max-width:600px){
+  body.gx-on .hud{--gx-padx:max(6px,env(safe-area-inset-left))}
+  body.gx-on .gx-trk{height:34px;gap:6px}
+  .gx-step{padding:0 3px;gap:4px}
+  .gx-step .gx-l{display:none}
+  .gx-step.now{padding-right:8px}
+  .gx-step.now .gx-l{display:inline}
+  .gx-step+.gx-step::before{width:6px;margin-left:-3px;margin-right:0}
+  .gx-obj{display:none}
+}
+@media (min-width:601px) and (max-width:999px){.gx-obj{display:none}}
+/* back to the Shop Bay always in the same place: the logo, top left, with a back chevron while in a job */
+body.in-job .hud-home{position:relative;padding-left:16px}
+body.in-job .hud-home::before{content:"";position:absolute;left:3px;top:50%;width:8px;height:8px;margin-top:-5px;border-left:2.5px solid #E9E6DF;border-bottom:2.5px solid #E9E6DF;transform:rotate(45deg)}
+
+/* Torque's corner reaction: a notification that slides into the tracker strip (same poses, words, 2.4 s timing) */
+body.gx-on .t-corner{top:var(--gx-trk-top,60px)!important;bottom:auto!important;left:var(--gx-trk-left,0)!important;right:auto!important;width:var(--gx-trk-w,100%);height:var(--gx-trk-h,36px);
+  flex-direction:row!important;align-items:center;gap:8px;padding:0 12px;background:#16181B;box-shadow:inset 0 -2px 0 #E85920,0 6px 14px -6px rgba(0,0,0,.6);z-index:31;overflow:hidden}
+body.gx-on .t-corner img{order:-1;display:block!important;height:calc(var(--gx-trk-h,36px) - 4px)!important;width:auto;align-self:flex-end;filter:none}
+body.gx-on .tc-say{margin:0!important;padding:3px 10px;font:800 13px var(--sans);background:transparent;border-left:4px solid var(--shop);box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.gx-on .t-corner.slim img{display:block!important}
+body.gx-on .t-corner.in{animation:gxnote .28s ease-out}
+body.gx-on .t-corner.out{opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}
+@keyframes gxnote{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+/* sticky columns / car stage sit below the HUD + tracker; scrollIntoView lands below the sticky car stage */
+html:has(body.gx-on){scroll-padding-top:calc(var(--hud-h) + var(--gx-stage-h) + 10px);scroll-padding-bottom:calc(var(--gx-bottom,var(--gx-tray-real)) + 10px)}
+body.gx-on #panel-host .panel,body.gx-on #dmm,body.gx-on #m-search,body.gx-on #r-cats,body.gx-on #r-step2,body.gx-on #r-step3,body.gx-on #b-verify{scroll-margin-top:calc(var(--hud-h) + var(--gx-stage-h) + 10px);scroll-margin-bottom:calc(var(--gx-bottom,var(--gx-tray-real)) + 10px)}
+body.gx-on #scr-job{padding-bottom:calc(var(--gx-tray-real) + 18px)}
+body.gx-on.in-job .foot{padding-bottom:calc(var(--gx-tray-real) + 18px)}
+
+/* ---------------------------------------------------------------- 3. hotbar + the one next action */
+.tray{align-items:stretch}
+.tool{border-radius:var(--gx-r)}
+.tic{border-radius:var(--gx-rc)}
+#tray .tool{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #0B0C0E}
+#tray .tool.on{box-shadow:0 0 0 2px #E85920,0 0 16px rgba(232,89,32,.45),inset 0 3px 0 #E85920}
+.gx-key{display:none}
+@media (hover:hover) and (pointer:fine){
+  .gx-key{display:grid;place-items:center;position:absolute;top:4px;right:5px;min-width:16px;height:16px;padding:0 3px;border-radius:2px;background:#16181B;border:1px solid #4A4F57;color:#A9ADB3;font:700 10px var(--mono,monospace)}
+  #tray .tool.on .gx-key{border-color:#E85920;color:#fff}
+}
+.gx-act{display:none}
+body.gx-on .gx-act{display:flex}
+.gx-next{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 14px;border:1.5px solid #9A3A10;border-radius:var(--gx-r);background:#E85920;color:#fff;cursor:pointer;text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A;font:800 15px var(--sans)}
+.gx-next small{font:800 10px var(--mono,monospace);letter-spacing:.08em;color:#FFE2D4;text-transform:uppercase;flex:0 0 auto}
+.gx-next b{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-arr{font-size:18px;flex:0 0 auto}
+.gx-next:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 0 #8A310A}
+.gx-next:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gx-next:disabled,.gx-next.wait{background:#2A2E34;border-color:#0B0C0E;color:#C9CDD3;box-shadow:0 2px 0 #0B0C0E;cursor:default}
+.gx-next:disabled small{color:#8E949C}
+@media (prefers-reduced-motion:no-preference){.gx-next:not(:disabled){animation:gxready 2.4s ease-in-out infinite}}
+@keyframes gxready{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A,0 0 0 0 rgba(232,89,32,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A,0 0 0 5px rgba(232,89,32,.28)}}
+
+/* phone + tablet portrait: the next action is a full-width row above the tools (thumb reach) */
+body.gx-on[data-lay="phone"] .tray,body.gx-on[data-lay="tabletP"] .tray{flex-wrap:wrap;row-gap:8px}
+body.gx-on[data-lay="phone"] .gx-act,body.gx-on[data-lay="tabletP"] .gx-act{order:-1;flex:1 0 100%}
+body.gx-on[data-lay="phone"] .gx-next{min-height:46px;padding:2px 12px;font-size:14px}
+body.gx-on[data-lay="phone"] .tray{row-gap:6px}
+/* phone: while a tool is in hand the sticky car stage is shorter, to give the tool the room the bottom HUD takes (zoom + pick unchanged) */
+body.gx-on.tool-open[data-lay="phone"] .cs-view{height:104px}
+body.gx-on[data-lay="tabletP"] .gx-act{max-width:760px;margin:0 auto}
+/* tablet landscape + desktop: the next action sits at the right end of the hotbar (right thumb) */
+body.gx-on[data-lay="tabletL"] .tray,body.gx-on[data-lay="desk"] .tray{justify-content:flex-start}
+body.gx-on[data-lay="tabletL"] .gx-act,body.gx-on[data-lay="desk"] .gx-act{flex:0 0 auto;width:min(300px,28vw);margin-left:auto}
+body.gx-on[data-lay="tabletL"] .tool{max-width:150px}
+body.gx-on[data-lay="desk"] .tray{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+body.gx-on[data-lay="desk"] .tool{max-width:190px}
+body.gx-on[data-lay="tabletL"] .gx-next,body.gx-on[data-lay="desk"] .gx-next{min-height:52px}
+
+/* the floating reading window: crisp instrument strip. On phone / tablet portrait it is part of the bottom HUD stack,
+   flush on top of the hotbar, full width (reading | next action | tools), instead of a card floating over the tool */
+.ro:not(.docked){box-shadow:0 2px 0 #0B0C0E,0 10px 20px -10px rgba(0,0,0,.6)}
+body.gx-on[data-lay="phone"] .ro:not(.docked),body.gx-on[data-lay="tabletP"] .ro:not(.docked){left:0;right:0;width:auto;bottom:var(--gx-tray-real)!important;border-radius:0;border-width:1px 0 0;border-color:#3A3D43;
+  box-shadow:0 -8px 18px -10px rgba(0,0,0,.55);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body.gx-on[data-lay="tabletP"] .ro:not(.docked){padding-left:max(30px,calc(50vw - 380px));padding-right:max(30px,calc(50vw - 380px))}
+
+/* fuse box / quick view close: same square icon button, top right */
+#fbx-close,#qv-close{min-width:46px;min-height:46px}
+
+@media (prefers-reduced-motion:reduce){body.gx-on .t-corner.in{animation:none}body.gx-on .t-corner.out{transition:none}.gx-next{animation:none!important}}

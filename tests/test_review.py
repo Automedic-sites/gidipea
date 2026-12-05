@@ -82,7 +82,11 @@ with sync_playwright() as pw:
     ck('hud shows level', p.inner_text('#x-hud').strip().startswith('1'))
     p.click('#hero-go'); p.wait_for_timeout(600)
     ck('hero opens FND-101 deep link', p.evaluate('location.hash')=='#lesson/GDP-FND-101', p.evaluate('location.hash'))
-    ck('premiere -> opens on Reading', p.get_attribute('#tab-read','aria-selected')=='true')
+    # 2026-12-05 (UX-GAME-01 run): the FND-101 video premiered at 10:00 AM EST today, so by design the lesson now opens on Watch
+    # (index.html: setMode(... Date.now() >= releaseMs ? "watch" : "read")). Same intent: Reading before the premiere, Watch after.
+    rel=p.evaluate("(window.GDP_VIDEOS['GDP-FND-101']||{}).releaseMs||0"); live=p.evaluate('Date.now()')>=rel
+    ck('premiere -> opens on Reading before release, Watch after', p.get_attribute('#tab-watch' if live else '#tab-read','aria-selected')=='true')
+    if live: p.click('#tab-read'); p.wait_for_timeout(300)
     ck('jump bar present', p.locator('#ls-read .x-jump button[data-jump]').count()>=7)
     ck('terms wrapped', p.locator('#ls-read .x-term').count()>=5, p.locator('#ls-read .x-term').count())
     ck('TWA/IDLH explained', 'IDLH' in p.inner_text('#ls-gloss') or 'TWA' in p.inner_text('#ls-gloss'))

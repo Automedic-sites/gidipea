@@ -184,7 +184,9 @@ def run_corner(b):
         # column (small pose + chip); same intent: it never covers the reading or the tool panel
         lay = pg.evaluate("document.body.dataset.lay")
         if lay in ('desk', 'tabletL'):
-            p2 = pg.evaluate("(() => { const a = document.getElementById('t-corner').getBoundingClientRect(), b = document.getElementById('panel-host').getBoundingClientRect(); return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); })()")
+            # UX-GAME-01 (2026-12-05): the reaction is now a notification inside the HUD's objective strip; the HUD (sticky, on top) already covers
+            # whatever part of the tool has scrolled under it, so only the tool's visible part (below the HUD) counts. Same intent: never over the tool.
+            p2 = pg.evaluate("(() => { const a = document.getElementById('t-corner').getBoundingClientRect(), b = document.getElementById('panel-host').getBoundingClientRect(), top = Math.max(b.top, document.getElementById('hud').getBoundingClientRect().bottom); return !(a.right <= b.left || a.left >= b.right || a.bottom <= top || a.top >= b.bottom); })()")
             check(f'{L} reaction after a reading pops over the left column, not over the docked reading or the tool', g.get('shown') and g['h'] <= 100 and not g['overlap'] and not p2, dict(g, overTool=p2))
         else:
             check(f'{L} reaction after a reading is the speech chip only, above the strip', g.get('shown') and g['slim'] and g['h'] <= 60 and not g['overlap'], g)
