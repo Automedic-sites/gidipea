@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
-## 2026-12-05 · Hark · CAR-01 · Visible car with zoom-to-test-point · deploy: pending (see next entry / checklist)
+## 2026-12-05 · Hark · CAR-01 · Visible car with zoom-to-test-point · deploy 6b13e0af0ac0862c08c22467 (2026-12-05 5:00 AM ET, live verified: JS/CSS md5 match; HTML equal apart from Netlify's injected comment + HUD script)
 - New `public/sim-preview/car-stage.js` (header comment; loaded before sim.js) and a `#car-stage` region on the job screen above the tool panels: a plan-view (top-down, 2.5D shading) technical illustration of the Gidipea Reference Vehicle in the product palette (charcoal / off-white, Go Mango focus ring only).
 - Picking a part (part picker, a test from the list, a diagram test, the fuse boxes, opening the scan tool = DLC) pans and zooms the "camera" there with one CSS transform (550 ms, instant with reduced motion; no per-frame JS, no layout thrash). Label names the spot; "Whole car" button (46 px) zooms out; new job resets to the whole car.
 - Every connector and fuse in the car data maps to a spot (explicit table, then owner / fuse box, then the car data's zone digit marked "approximate spot"; 2 of 116 non-HV parts are approximate). Locations are labelled **illustrative** (a teaching design choice, not a maker's component locator). No specs added; engine and car data unchanged.

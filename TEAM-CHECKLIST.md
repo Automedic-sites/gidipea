@@ -70,7 +70,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: new public/sim-preview/car-stage.js + SVG art in public/sim-preview/img/ or svg/, hooks in sim.js (`showPart`, `syncBoardTo`, `jumpToProbe`), sim.css.
   - Acceptance: every part kind in `partList()` maps to a location on the car; zoom animation <= 600 ms, reduced-motion = instant; works at 375 / 820 / 1280 without overflow; no performance jank on a mid phone (no layout thrash, use transforms).
   - Depends on: none (works best with FUS-01)
-  - Notes: 2026-12-05 Hark. New public/sim-preview/car-stage.js: plan-view car SVG, camera = one CSS transform (550 ms, reduced motion instant), follows showPart / list + diagram tests / fuse boxes / scan tool (DLC), Whole car button. Every connector + fuse mapped (2 of 116 non-HV by zone, marked approximate); locations labelled illustrative. tests/test_tools.py car 34/34. Deploy: see CHANGELOG.
+  - Notes: 2026-12-05 Hark. New public/sim-preview/car-stage.js: plan-view car SVG, camera = one CSS transform (550 ms, reduced motion instant), follows showPart / list + diagram tests / fuse boxes / scan tool (DLC), Whole car button. Every connector + fuse mapped (2 of 116 non-HV by zone, marked approximate); locations labelled illustrative. tests/test_tools.py car 34/34. Deploy 6b13e0af0ac0862c08c22467.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
