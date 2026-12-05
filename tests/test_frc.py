@@ -80,8 +80,26 @@ def run_score(b):
     check(f'{L} an off-path test is still an extra check', 'Extra checks: 1' in pg.inner_text('#w-break'), pg.inner_text('#w-break'))
     ctx.close()
 
-PARTS = {'score': run_score}
-ALL = ['score']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-02 the floating readout is a slim strip
+def run_strip(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'strip ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10')
+        tap(pg, '#t-meter', touch); pg.fill('#m-search', 'FUSE:F10/in'); tap(pg, '#m-list .ck[data-tp="FUSE:F10/in"]', touch); pg.wait_for_timeout(400)
+        g = pg.evaluate("""() => { const r = document.getElementById('ro').getBoundingClientRect(), t = document.getElementById('tray').getBoundingClientRect();
+            return { h: r.height, l: r.left, r: r.right, b: r.bottom, tt: t.top, fs: parseFloat(getComputedStyle(document.getElementById('ro-v')).fontSize),
+              v: document.getElementById('ro-v').textContent, lcd: document.getElementById('lcd-v').textContent, where: document.getElementById('ro-where').textContent,
+              hide: document.getElementById('ro-x').getBoundingClientRect().height }; }""")
+        check(f'{L} strip <= 80 px tall', g['h'] <= 80, g)
+        check(f'{L} strip inside the viewport, above the tray', g['l'] >= 0 and g['r'] <= w and g['b'] <= g['tt'] + 1, g)
+        check(f'{L} digits >= 24 px, mirror = LCD, Hide >= 46 px', g['fs'] >= 24 and g['v'] == g['lcd'] and g['hide'] >= 46, g)
+        check(f'{L} where line kept', len(g['where']) > 3, g)
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip}
+ALL = ['score', 'strip']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')

@@ -990,3 +990,20 @@ body.ro-on .panel-host{padding-bottom:190px}
 .nudge{display:block;margin:12px 0 8px;padding:10px 12px 10px 14px;border-left:4px solid var(--mango);border-radius:10px;background:#FFF1E8;color:var(--ink);font:700 14px/1.35 var(--sans);overflow-wrap:anywhere}
 .nudge.hidden{display:none}
 .nudge::before{content:"NEXT GOAL";display:block;font:800 10px var(--mono);letter-spacing:.14em;color:#9A330A;margin-bottom:2px}
+
+/* ---------------------------------------------------------------- FRC-02 (2026-12-05, Ferrari critique): the floating readout is a slim one-row strip so it
+   covers a band, not the lead pickers or the probe's own display. Same parts as UI-READ (tool, where, mode label, big digits, unit, state pill, Hide);
+   the docked window inside the fuse box keeps its full layout. */
+.ro:not(.docked){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"tool where st x" "box box st x";align-items:center;column-gap:10px;row-gap:2px;width:min(460px,calc(100vw - 24px));padding:6px 8px 6px 12px;border-radius:14px}
+.ro:not(.docked) .ro-h{display:contents}
+.ro:not(.docked) .ro-tool{grid-area:tool;font-size:10px}
+.ro:not(.docked) .ro-where{grid-area:where;display:block;margin:0;font-size:11px;min-width:0}
+.ro:not(.docked) .ro-x{grid-area:x}
+.ro:not(.docked) .ro-st{grid-area:st;margin:0;white-space:nowrap}
+.ro:not(.docked) .ro-box{grid-area:box;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:3px 10px;border-radius:9px}
+.ro:not(.docked) .ro-lbl{flex:none;max-width:45%}
+.ro:not(.docked) .ro-val b{font-size:30px;line-height:1.1;overflow-wrap:normal;white-space:nowrap}
+.ro:not(.docked) .ro-val i{font-size:16px}
+.ro:not(.docked) .ro-box.long .ro-val b{font-size:24px}
+@media(max-width:480px){.ro:not(.docked){left:8px;right:8px;width:auto;padding:5px 6px 5px 10px;column-gap:8px}.ro:not(.docked) .ro-val b{font-size:28px}.ro:not(.docked) .ro-box.long .ro-val b{font-size:24px}.ro:not(.docked) .ro-lbl{display:none}.ro:not(.docked) .ro-x{padding:0 8px}}
+body.ro-on .panel-host{padding-bottom:110px}

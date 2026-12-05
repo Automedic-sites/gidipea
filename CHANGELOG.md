@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-02 · Readout window is a slim strip that no longer covers the tools · not deployed
+- Ferrari critique #2: the floating readout (UI-READ) was about 300x190 px. On the iPad it sat over the BLACK lead card and the Volts / Ohms switch; on a phone it took about a quarter of the screen over the meter board.
+- `public/sim-preview/sim.css` (FRC-02 block at the end): the floating window (not docked) is now a one-row strip, about 65-70 px tall: tool name and where line on top, mode label with 30 px digits and unit (28 px on a phone; 24 px for long values), the state pill, and the 46 px Hide button. It is 460 px wide at the bottom right on iPad and desktop, full width on a phone. Same parts and the same mirror rules as UI-READ, so nothing is removed. The mode label is hidden on a phone only, where the LCD beside it already shows the mode. Docked inside the fuse box it keeps its full layout. Job screen bottom padding is now 110 px (was 190).
+- Tests: `tests/test_frc.py` part `strip` 15/15 (<= 80 px tall, inside the viewport and above the tray, digits >= 24 px, mirror equals the LCD, Hide >= 46 px, where line kept, no overflow at 820 / 1280 / 375); `tests/test_tools.py read` 96/96 unchanged. Full suite on the FRC-01 commit 781eff3: see the next entry.
+- Screenshots: human-review/ferrari/after/ (meter step).
+
 ## 2026-12-05 · Hark · FRC-01 · Scanning first is never an extra check · not deployed (hosting moving to Cloudflare Pages)
 - Ferrari critique #1 (human-review/FERRARI-CRITIQUE.md): a student who scanned first and then made exactly the solution-path tests was shown "Extra checks: 2". Two causes: the scan tool's status-bar voltmeter (`dlcVolts()`, DLC pin 16 to pin 4 through `S.probe`) logged a check at job start and on every scanner redraw, and `score()` counts `SCAN` as wasted whenever the path does not list it.
 - `public/sim-preview/sim.js`: `dlcVolts()` restores `S.log` after its read (the status bar still shows the engine's volts, but it is not a student test). `finish()` scores the student's order without `SCAN` unless the path asks for it. This is a design choice, labelled in the code: a scan is the standard first step. Real off-path tests still count. Engine unchanged (score() already accepts an order).

@@ -97,10 +97,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. dlcVolts() no longer logs; finish() scores without SCAN unless on the path (design). tests/test_frc.py score 7/7. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-02 · Readout window must not cover the tools in use** · Status: todo · Owner:  · P0
+- [x] **FRC-02 · Readout window must not cover the tools in use** · Status: done · Owner: Hark · P0
   - What: floating readout becomes a slim one-row strip (label, digits >= 28 px, unit, pill, Hide 46 px), about 64 px tall; docked mode in the fuse box unchanged.
   - Files: public/sim-preview/sim.css (.ro*), readout.js only if needed
   - Acceptance: UI-READ checks still pass; strip height <= 80 px at 375/820/1280; no overflow
+  - Notes: 2026-12-05 Hark. Floating readout = one-row strip (~65-70 px) in sim.css; docked fuse-box layout unchanged. test_frc strip 15/15, tools read 96/96. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-03 · Phone HUD: clock wraps, streak collides with level badge** · Status: todo · Owner:  · P1
