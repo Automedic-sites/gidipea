@@ -1397,7 +1397,9 @@
     $('tk-closed').classList.remove('hidden'); $('tk-closed').classList.toggle('lost', !won); $('tk-closed-txt').textContent = won ? 'Fixed · ' + stars + ' star' + (stars === 1 ? '' : 's') + ' · +' + gain + ' XP' : 'Keys handed back.';
     $('b-giveup').classList.add('hidden'); $('b-repair').disabled = true;
     // win card
-    $('win-title').textContent = won ? (stars === 3 ? 'Perfect fix!' : 'Fixed!') : 'Job closed';
+    // FRC-04: "Perfect fix!" only for a clean job (right first time, no extra checks, no unsafe probing, no hints, at or under book); stars and score unchanged
+    var clean = won && !job.comebacks && !s.wasted_checks && !s.unsafe_probes && !job.hints && job.hours <= job.book;
+    $('win-title').textContent = won ? (stars === 3 && clean ? 'Perfect fix!' : 'Fixed!') : 'Job closed';
     $('win-quote').textContent = won ? '“' + THANKS[job.seed % THANKS.length] + '” · ' + job.name : job.name + ' will get a second opinion. Here is what was wrong.';
     $('w-pts').textContent = pts; $('w-hrs').textContent = h1(job.hours) + ' h'; $('w-book').textContent = (job.hours <= job.book ? 'under book ' : 'book ') + h1(job.book) + ' h';
     var tmax = Math.max(job.hours, job.book) || 1, tb = $('w-tbar');

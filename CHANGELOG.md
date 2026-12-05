@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-04 · The results title tells the truth · not deployed
+- Ferrari critique #5: "Perfect fix!" showed for any 3-star job (85 points or more), including one over book time with extra checks, right above Torque's "plan your tests a bit tighter".
+- `public/sim-preview/sim.js` `finish()`: "Perfect fix!" now needs 3 stars and a clean job: the right repair first time, no extra checks, no unsafe Power Probe use, no hints, at or under book. Otherwise the title is "Fixed!". Stars, score and XP are unchanged.
+- Tests: `tests/test_frc.py` part `title` 3/3 (exact path under book = Perfect fix! with 3 stars; two extra checks = Fixed!; stars and score still shown). `FRC_PORT` env var lets the FRC tests run beside a full suite.
+
 ## 2026-12-05 · Hark · FRC-03 · Phone HUD: one-line shop clock, no streak / level collision · not deployed
 - Ferrari critique #7: at 375 px the `.hud-lvl` block collapsed to about 5 px (min-width 0) while its 36 px level badge overflowed, so the streak flame sat on the badge, and the clock printed "0.0" over "h".
 - `public/sim-preview/sim.css` (FRC-03 block): at <= 560 px the level block, streak and clock no longer shrink, the clock value does not wrap, and the HUD gap is 6 px. At <= 400 px the logo is 28 px tall; at <= 360 px the clock icon hides. Nothing is removed at 375 px.

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, 'public'); OUT = os.path.join(ROOT, 'tests', 'out') + '/'
 os.makedirs(OUT, exist_ok=True)
-PORT = 8781
+PORT = int(os.environ.get('FRC_PORT', '8781'))
 VIEWS = [('ipad', 820, 1180, True), ('desktop', 1280, 900, False), ('phone', 375, 812, True)]
 results, fails, errors = {}, [], []
 
@@ -112,8 +112,28 @@ def run_hud(b):
         check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
         ctx.close()
 
-PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud}
-ALL = ['score', 'strip', 'hud']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-04 the results title tells the truth
+def run_title(b):
+    lab, w, h, touch = VIEWS[1]
+    L = 'title ' + lab
+    ctx, pg = new_page(b, w, h, touch, L)
+    start(pg, 'T-FUSE-OPEN:F10')
+    rv = solve_path(pg, touch); repair(pg, rv, touch)
+    clean = pg.evaluate("window.__sim.job.hours <= window.__sim.job.book")
+    pg.wait_for_timeout(1600); t = pg.inner_text('#win-title'); stars = pg.locator('#stars i.on').count()
+    check(f'{L} exact path at or under book = Perfect fix! with 3 stars', (t == 'Perfect fix!' and stars == 3) if clean else t == 'Fixed!', (t, stars, clean))
+    pg.click('#w-bay'); pg.wait_for_selector('#scr-bay:not(.hidden)')
+    start(pg, 'T-FUSE-OPEN:F10')
+    for tp in ['FUSE:F11/in', 'FUSE:F12/in']:
+        tap(pg, '#t-meter', touch); pg.fill('#m-search', tp); tap(pg, f'#m-list .ck[data-tp="{tp}"]', touch)
+    rv = solve_path(pg, touch); repair(pg, rv, touch)
+    pg.wait_for_timeout(1600); t = pg.inner_text('#win-title'); stars = pg.locator('#stars i.on').count()
+    check(f'{L} extra checks = "Fixed!" even with 3 stars', t == 'Fixed!', (t, stars, pg.inner_text('#w-break')))
+    check(f'{L} stars and score still shown', stars >= 1 and pg.inner_text('#w-pts').isdigit())
+    ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title}
+ALL = ['score', 'strip', 'hud', 'title']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')

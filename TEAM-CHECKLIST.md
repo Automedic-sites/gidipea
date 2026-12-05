@@ -111,10 +111,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. sim.css FRC-03 block: level block / streak / clock flex:none + nowrap on phones. test_frc hud 12/12. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-04 · Results title tells the truth** · Status: todo · Owner:  · P1
+- [x] **FRC-04 · Results title tells the truth** · Status: done · Owner: Hark · P1
   - What: "Perfect fix!" only for a clean job (right first time, no extra checks, no hints, at or under book); else "Fixed!". Stars and score unchanged.
   - Files: public/sim-preview/sim.js (finish)
   - Acceptance: test in tests/test_frc.py
+  - Notes: 2026-12-05 Hark. finish(): Perfect fix! only for 3 stars + clean job; else Fixed!. test_frc title 3/3. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-05 · Verify the complaint** · Status: todo · Owner:  · P0
