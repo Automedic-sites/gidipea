@@ -116,6 +116,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: VIS-01
   - Notes: 2026-12-05 Hark. car-visuals.js + setLook(); 3,526 of 4,156 job instances show a visible symptom (list of those without one in CHANGELOG; `node tests/car_visuals_map.js`). tests/test_visual.py 79/79. Preview deploy 5445d0e5.
 
+- [ ] **UX-GAME-01 · Game-designer UX pass: de-bubble, clear game loop, iPad-first navigation** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder after VIS-01/02 review: "that looks good but everything looks a bit bubbly, and navigation [is hard]. Come in not as a teacher now but as a game designer and make everything user-friendly from a game perspective on iPad and such." Crisper game HUD (small radii, one button system: primary / secondary / icon), persistent compact objective tracker for the loop Job card -> Verify -> Diagnose -> Repair -> Verify fix -> Payout with one highlighted next action, tool hotbar with active state, back / close in one place, no overlapping floaters. Fix: iPad portrait car stage over the meter LCD, desktop Torque drawn twice, Torque reaction over the left column.
+  - Files: new public/sim-preview/gameux.css + gameux.js (loaded last), index.html (links), small hooks only.
+  - Acceptance: REMOVE NOTHING; engine / car data untouched; tap targets >= 44/46 px; DIA-01 pen + CAR-02 no-scroll-jump kept; 0 console errors; full suite passes; before / after shots in human-review/gameux/.
+  - Depends on: VIS-01, VIS-02
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
