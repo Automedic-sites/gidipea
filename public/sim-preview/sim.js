@@ -407,6 +407,35 @@
     var cm = E.cm(S.cm.id), c = E.connectors[id], f = cm.fuseById[id], P = partInfo(id);
     window.GDPCarStage.focus(id, { zone: c && c.zone, owner: c && (cm.connOwner[id] || c.owner), box: f ? f.box : c && c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null, title: P ? P.title : null });
   }
+  // CAR-02 (2026-12-05): a tap on a part of the car opens that part on the meter (or the Power Probe if it is in hand) right
+  // next to the car, and the page stays where it is: the car stage zooms instead. Fuse boxes open the fuse box overlay.
+  function pickFromCar(id) {
+    if (!job || !S) return;
+    if (id === 'PDC-U' || id === 'PDC-I') { openFuseBox(st.tool === 'pprobe'); return; }
+    var hold = holdPlace($('car-stage'));
+    if (!showPart(id)) { carFocus(id); hold(); return; }
+    if (st.tool !== 'meter' && st.tool !== 'pprobe') setTool('meter', { noScroll: true });
+    hold();
+    var P = partInfo(id); if (job.lvl !== 'master') tipOnce('carpick', 'Here is ' + (P ? P.title : id) + '. Tap a cavity to place the RED lead.');
+  }
+  // CAR-02: keep an element at the same spot on screen while the content around it changes (iOS Safari has no scroll anchoring,
+  // so a part face or a reading that grows above it would push it down). Returns a function to call after the change; it re-checks
+  // on the next frame too, after the ticket / layout observers have run.
+  function holdPlace(el) {
+    if (!el) return function () {};
+    var t0 = el.getBoundingClientRect().top, fix = function () { var d = el.getBoundingClientRect().top - t0; if (Math.abs(d) > 1) window.scrollBy(0, d); };
+    return function () { fix(); requestAnimationFrame(fix); setTimeout(fix, 60); };
+  }
+  // CAR-02: bring an element into view only as far as needed (below the sticky HUD / car stage, above the tool tray).
+  // Never jumps to the top of the page; does nothing when the element is already on screen.
+  function nearView(el, pad) {
+    if (!el) return; pad = pad || 8;
+    var r = el.getBoundingClientRect(), top = $('hud').getBoundingClientRect().bottom, cs = $('car-stage');
+    if (cs && getComputedStyle(cs).position === 'sticky') { var c = cs.getBoundingClientRect(); if (c.top <= top + 2 && c.right > r.left && c.left < r.right) top = Math.max(top, c.bottom); }
+    var tray = $('tray'), bottom = tray && getComputedStyle(tray).display !== 'none' ? tray.getBoundingClientRect().top : window.innerHeight;
+    if (r.top >= top + pad - 1 && r.top < bottom - 100) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - pad), behavior: RM.matches ? 'auto' : 'smooth' });
+  }
   // UI-READ (2026-12-05): mirror each reading into the floating readout window (readout.js). The tool's own display is unchanged.
   function roShow(o) { if (window.GDPReadout) try { window.GDPReadout.show(o); } catch (err) { console.warn(err); } }
   function roSplit(t) { return window.GDPReadout ? window.GDPReadout.split(t) : [t, '']; }
@@ -682,7 +711,7 @@
     st.qvSheet = x.sheet;
     $('qv-title').textContent = (idx.sheets[x.sheet] || x.sheet) + ' · ' + x.sheet;
     [].forEach.call($('qv-tabs').children, function (b) { b.classList.toggle('on', b.dataset.sheet === x.sheet); });
-    $('qv-sheet').innerHTML = x.txt; decorateSheet($('qv-sheet')); fitInto($('qv-sheet'));
+    $('qv-sheet').innerHTML = x.txt; decorateSheet($('qv-sheet')); if (window.GDPDiagram) window.GDPDiagram.decorate($('qv-sheet'), x.sheet); fitInto($('qv-sheet'));
     var hl = st.part && $('qv-sheet').querySelector('g[data-connector="' + cssq(st.part) + '"], g[data-fuse="' + cssq(st.part) + '"]');
     if (hl) { hl.classList.add('qv-here'); setTimeout(function () { try { hl.scrollIntoView({ block: 'center', inline: 'center' }); } catch (e) { /* old browsers */ } }, 60); }
     return Promise.resolve();
@@ -704,6 +733,7 @@
     if (tpg) { var tp = tpg.getAttribute('data-tp'); measureFromDiagram(tp); if (inQV) { $('qv-read').innerHTML = $('mini-read').innerHTML; } return; }
     var pin = t.closest('[data-pin]');
     if (pin) { jumpToProbe(connOf(pin.getAttribute('data-pin')), pin.getAttribute('data-pin')); return; }
+    if (window.GDPDiagram && window.GDPDiagram.wireTap(inQV ? $('qv-sheet') : $('sheet'), t)) return; // DIA-01: a wire lights its whole circuit
     var g = t.closest('g[data-connector], g[data-fuse]');
     if (g) { var id = g.getAttribute('data-connector') || g.getAttribute('data-fuse'); if (id) jumpToProbe(id); }
   }
@@ -712,7 +742,7 @@
     var pp = st.tool === 'pprobe';
     showPart(part); closeQV(); setTool(pp ? 'pprobe' : 'meter');
     if (pt) placePoint(pt, pp);
-    var b = pp ? $('pp') : $('pb'); if (b) setTimeout(function () { var r = b.getBoundingClientRect(); window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 140), behavior: 'smooth' }); }, 30);
+    var b = pp ? $('pp') : $('pb'); if (b) setTimeout(function () { nearView(b); }, 30); // CAR-02
     if (!pp && job.lvl !== 'master') tipOnce('jump', pt ? 'RED lead is on ' + ptLabel(pt) + '. Now place the BLACK lead, or switch to Ohms first.' : 'Here is the face of ' + part + '. Tap a cavity to place the RED lead.');
   }
 
@@ -749,7 +779,7 @@
     // FRC-22 (design choice, with FRC-01): book time always includes the opening scan (0.2 h), so a tech who scans first is not pushed over book by it
     var scanInPath = rv.solution_path.some(function (p) { return p.tp === 'SCAN'; });
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + (scanInPath ? 0 : 0.2) + 0.5) * 10) / 10;
-    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) window.GDPCarStage.overview(); if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) { window.GDPCarStage.overview(); window.GDPCarStage.setParts(partList().map(function (P) { return P.id; }), pickFromCar); } if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -936,7 +966,7 @@
   }
 
   // ---------------------------------------------------------------- tools
-  function setTool(t) {
+  function setTool(t, opts) {
     st.tool = t;
     document.querySelectorAll('.tool').forEach(function (b) { var on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     $('panel-host').dataset.tool = t || 'empty'; document.body.classList.toggle('tool-open', !!t);
@@ -949,8 +979,7 @@
     if (t === 'scan') tipOnce('scan', job.lvl === 'master' ? 'Scan tool connected.' : 'Press SCAN. Codes point to a circuit, not a part.');
     if (t === 'diagram') { tipOnce('diagram', job.lvl === 'master' ? 'Diagrams open.' : 'Tap a numbered test point, or its chip below, to measure it.'); if (st.zoom === 'fit') setZoom('fit'); }
     if (t === 'repair') tipOnce('repair', job.lvl === 'master' ? 'Repair when ready.' : 'Only repair what you have proved. A wrong guess is a comeback.');
-    var host = $('panel-host'), r = host.getBoundingClientRect();
-    if (t && (r.top < 60 || r.top > window.innerHeight * 0.6)) { var y = window.scrollY + r.top - 140; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+    if (t && !(opts && opts.noScroll)) nearView($('panel-host')); // CAR-02: only as far as needed, never to the top
   }
 
   // ---------------------------------------------------------------- multimeter
@@ -1237,7 +1266,7 @@
     return fetchSheet(file).then(function (txt) {
       $('sheet').innerHTML = txt;
       var svg = $('sheet').querySelector('svg'), seen = {}, chips = [];
-      decorateSheet($('sheet'));
+      decorateSheet($('sheet')); if (window.GDPDiagram) window.GDPDiagram.decorate($('sheet'), file); // DIA-01
       svg.querySelectorAll('g.tp').forEach(function (g) { var tp = g.getAttribute('data-tp'); if (!seen[tp]) { seen[tp] = 1; chips.push(tp); } });
       $('tp-chips').innerHTML = chips.length ? chips.map(function (tp) {
         var e = entryFor(tp), num = (svg.querySelector('g.tp[data-tp="' + cssq(tp) + '"] .tp-num') || {}).textContent || '';
@@ -1252,8 +1281,9 @@
     var svg = $('sheet').querySelector('svg'); st.zoom = z; if (!svg) return;
     var w0 = parseFloat(svg.getAttribute('width')), h0 = parseFloat(svg.getAttribute('height'));
     var wrapW = $('sheet-wrap').clientWidth || 800;
-    var s = z === 'fit' ? (wrapW - 2) / w0 : Math.max(0.2, Math.min(2, z));
+    var s = z === 'fit' ? (wrapW - 2) / w0 : Math.max(0.2, Math.min(3, z)); // DIA-01: up to 3x for pen-precise work (was 2x)
     svg.style.width = Math.round(w0 * s) + 'px'; svg.style.height = Math.round(h0 * s) + 'px';
+    if (window.GDPDiagram) window.GDPDiagram.legible();
   }
   function measureFromDiagram(tp) {
     var e = entryFor(tp);
@@ -1569,6 +1599,16 @@
     if (window.GDPDmm) window.GDPDmm.mount($('dial-host'), function (k) { dialPick(k); });
     if (window.GDPCarStage) window.GDPCarStage.mount($('car-stage'));
     if (window.GDPReadout) window.GDPReadout.mount();
+    // DIA-01: diagram zoom / pinch / wire highlight / pen. Circuit facts come from the car data only.
+    if (window.GDPDiagram) window.GDPDiagram.attach({ wrap: $('sheet-wrap'), sheet: $('sheet'), getScale: curScale, setScale: function (z) { setZoom(z); }, fit: function () { setZoom('fit'); },
+      circuitInfo: function (cid) { if (!S) return null; var c = E.cm(S.cm.id).circuits[cid]; return c ? { color: c.color, fn: c.function } : null; },
+      label: function (el) {
+        if (!S) return '';
+        var tp = el.getAttribute('data-tp'); if (tp) { var e = entryFor(tp); return (e && e.title) || tp; }
+        var pin = el.getAttribute('data-pin'); if (pin) return 'Pin ' + pin + ' · tap to probe';
+        var cid = (el.getAttribute('data-circuit') || '').split(/\s+/)[0]; if (cid) { var c = E.cm(S.cm.id).circuits[cid]; return cid + (c ? ' · ' + c.color + ' · ' + c.function : ''); }
+        var t = el.querySelector && el.querySelector('title'); return t ? t.textContent : (el.getAttribute('data-connector') || el.getAttribute('data-fuse') || '');
+      } });
     boards().forEach(function (b) {
       b.el.addEventListener('click', function (e) {
         var t = e.target, x;
@@ -1621,8 +1661,9 @@
     $('m-list').addEventListener('click', function (e) {
       var b = e.target.closest('.ck'); if (!b || !S) return;
       document.querySelectorAll('#m-list .ck.sel').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel');
-      var en = entryFor(b.dataset.tp), res = measure(en); if (!res) return; showOnDmm(en, res); b.classList.add('done');
-      var d = $('dmm').getBoundingClientRect(); if (d.bottom < 70 || d.top > window.innerHeight - 120) window.scrollTo({ top: window.scrollY + d.top - 130, behavior: 'smooth' });
+      var hold = holdPlace(b); // CAR-02: the tapped row stays under the finger
+      var en = entryFor(b.dataset.tp), res = measure(en); if (!res) { hold(); return; } showOnDmm(en, res); b.classList.add('done'); hold();
+      // CAR-02: no jump back up to the meter. The reading shows in the readout window and on the car stage chip, so the list stays where it is.
     });
     // scan
     $('b-scan').addEventListener('click', doScan);

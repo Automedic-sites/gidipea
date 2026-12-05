@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#16181B">
 <title>Gidipea · Shop Bay</title>
 <link rel="stylesheet" href="sim.css">
+<link rel="stylesheet" href="adaptive.css">
 </head>
 <body>
 <header class="hud" id="hud">
@@ -247,7 +248,8 @@
         <section class="panel hidden" id="p-diagram" aria-label="Wiring diagrams">
           <div class="chips sheet-chips" id="sheet-tabs"></div>
           <div class="mini-read" id="mini-read"><span>Tap a numbered test point, or a chip under the diagram, to measure it with the key where it is now.</span></div>
-          <div class="zoom"><span id="sheet-title"></span><span class="zb"><button type="button" class="btn ghost sq" id="z-out" aria-label="Zoom out">−</button><button type="button" class="btn ghost sq" id="z-fit">Fit</button><button type="button" class="btn ghost sq" id="z-in" aria-label="Zoom in">+</button></span></div>
+          <div class="zoom"><span id="sheet-title"></span><span class="zb"><button type="button" class="btn ghost sq" id="z-out" aria-label="Zoom out">−</button><button type="button" class="btn ghost sq" id="z-fit">Fit</button><button type="button" class="btn ghost sq" id="z-in" aria-label="Zoom in">+</button></span><!-- DIA-01: pen marks, full screen --><div class="zb2"><button type="button" class="btn ghost sm" id="z-pen" aria-pressed="false" title="Mark wires with Apple Pencil, a pen or the mouse. A finger still pans.">✎ Mark</button><button type="button" class="btn ghost sm hidden" id="z-undo">Undo</button><button type="button" class="btn ghost sm hidden" id="z-clear">Clear marks</button><button type="button" class="btn ghost sm" id="z-full" aria-pressed="false">Full screen</button></div></div>
+          <div class="dz-info hidden" id="dz-info" aria-live="polite"></div>
           <div class="sheet-wrap" id="sheet-wrap"><div id="sheet"></div></div>
           <h3 class="sub-h">Test points on this sheet</h3>
           <div class="chips tp-chips" id="tp-chips"></div>
@@ -313,6 +315,7 @@
   <div class="qv-head"><b id="qv-title">Wiring diagram</b><span class="zb"><button type="button" class="btn ghost sm" id="qv-zoom">Fit</button><button type="button" class="btn ghost sq" id="qv-close" aria-label="Close the diagram">✕</button></span></div>
   <div class="chips qv-tabs" id="qv-tabs"></div>
   <div class="qv-read" id="qv-read"></div>
+  <div class="dz-info hidden" id="qv-dz-info" aria-live="polite"></div>
   <div class="qv-sheet" id="qv-sheet"></div>
 </aside>
 
@@ -408,6 +411,8 @@
 <script src="fusebox.js"></script>
 <script src="car-stage.js"></script>
 <script src="readout.js"></script>
+<script src="diagram-tools.js"></script>
 <script src="sim.js"></script>
+<script src="adaptive.js"></script>
 </body>
 </html>

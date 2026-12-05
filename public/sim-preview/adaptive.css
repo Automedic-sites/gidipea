@@ -1,0 +1,239 @@
+/* Gidipea Shop Bay: adaptive layout + declutter (UI-IPAD, CAR-02, 2026-12-05).
+   Loaded AFTER sim.css by sim-preview/index.html; overrides only. body[data-lay] is set by adaptive.js:
+   phone (<= 600 px) · tabletP (601-1199 portrait) · tabletL (601-1199 landscape) · desk (>= 1200 px).
+   Sizing: pointer:coarse keeps every target >= 44 px with tighter visuals; pointer:fine (mouse / trackpad) is a little denser
+   in type, targets still >= 44 px. iOS safe-area insets on the HUD, the tray and the sides. Nothing here deletes content:
+   collapsed text sits behind a toggle (see adaptive.js). Palette: charcoal / warm off-white, Go Mango for the one primary
+   action and selection, gold only on the scan tool. */
+
+:root{--tray-h:64px;--hud-h:56px;--lane:14px} /* lane was 46 px of empty band under the tray; safe-area insets now cover the iOS home bar */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+
+/* ---------- HUD: one compact bar ---------- */
+.hud{min-height:var(--hud-h);padding:4px 12px;padding-top:max(4px,env(safe-area-inset-top));gap:8px}
+.logo{height:32px}
+.lvl-num{width:32px;height:32px;font-size:15px}
+.hud-lvl{min-height:44px;cursor:pointer;border-radius:12px;padding:0 4px}
+.lvl-txt b{font-size:12px}
+.lvl-txt .xpbar{width:72px;height:5px;margin:2px 0 0}
+.lvl-txt small{display:none}
+body.xp-open .lvl-txt small{display:block}
+.hud-clock{padding:3px 9px;border-radius:10px}
+.hud-clock b{font-size:15px}
+.hud-clock small{font-size:10px}
+.hud-qv,.hud-help{min-height:44px;font-size:13px}
+.hud-help{width:44px;height:44px;font-size:16px}
+
+/* ---------- screen + generic chrome ---------- */
+.screen{padding:10px 12px 20px}
+.job-grid{gap:10px}
+.col-left{gap:8px}
+.panel{padding:12px;border-radius:16px;border-width:1.5px;border-top-width:4px;box-shadow:0 10px 24px -16px rgba(40,30,15,.35)}
+.panel h3{font-size:15px;margin:6px 0 8px}
+.btn{padding:8px 14px;min-height:44px;font-size:15px;border-radius:11px}
+.btn.huge{min-height:52px;font-size:17px;border-radius:13px}
+
+/* ---------- ticket: compact, collapsible ---------- */
+.ticket{padding:10px 12px 6px;border-top-width:6px;box-shadow:0 8px 18px -12px rgba(40,30,15,.3)}
+.tk-head{display:flex;align-items:center;gap:8px}
+.tk-head .tk-lvl{margin-left:auto}
+.tk-more{min-height:44px;min-width:64px;padding:0 12px;border:1.5px solid #D8CDBB;border-radius:10px;background:#FFFDF9;color:#16181B;font:700 13px var(--sans);cursor:pointer}
+.tk-more:hover{border-color:#16181B}
+.tk-quote{font-size:clamp(17px,2.1vw,20px);padding:8px 12px 8px 36px;margin:4px 0 6px;line-height:1.25}
+.tk-quote::before{transform:scale(.7);transform-origin:0 0}
+.tk-row{gap:8px}
+.tk-car b,.tk-cust b{font-size:15px}
+.tk-car small{font-size:12px}
+.tk-carico{transform:scale(.8);transform-origin:0 50%}
+.tk-verify{min-height:44px;padding:6px 10px}
+.ticket.tk-min .tk-row,.ticket.tk-min .tk-noticed,.ticket.tk-min .tk-seen,.ticket.tk-min .tk-notes,.ticket.tk-min #b-giveup,.ticket.tk-min .tk-verify.done{display:none!important}
+.ticket.tk-min .tk-quote{font-size:15px;padding:6px 10px 6px 30px;margin:4px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ticket.tk-min{padding-bottom:6px}
+
+/* ---------- Torque: small host, short bubble ---------- */
+.torque-row{gap:6px}
+.t-pose{width:54px;height:66px}
+.t-pose img{height:66px}
+.t-pose::before{height:46px}
+.bubble{font-size:14px;padding:7px 11px;border-width:1.5px;box-shadow:0 2px 0 var(--ink)}
+.bubble.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.bubble.clamp.open{display:block;-webkit-line-clamp:unset}
+.btn.ask{min-height:44px;font-size:14px;padding:6px 12px;box-shadow:0 2px 0 #000;background:#24272C;border-color:#24272C}
+.btn.ask .ask-what{font-size:12px}
+
+/* ---------- key bar ---------- */
+.keybar{padding:5px 6px;gap:6px;margin-bottom:8px;border-radius:13px}
+.ign{width:44px;height:44px}.ign-key{inset:10px}.ign-tick{transform-origin:50% 19px}
+.keyseg{gap:4px}
+.keyseg button{min-height:46px;font-size:13px;border-radius:9px}
+.keyseg button small{font-size:10px}
+.kb-lbl{font-size:10px}
+
+/* ---------- car stage ---------- */
+.car-stage{margin:0 0 8px;border-radius:14px}
+.cs-view{height:150px;touch-action:manipulation;cursor:pointer}
+.cs-bar{padding:2px 6px 2px 10px}
+.cs-lbl{font-size:11px}
+.cs-btn{min-height:44px}
+.cs-hs circle{fill:#FFFDF9;stroke:#E85920;stroke-width:2.2;opacity:.9;pointer-events:none}
+.car-stage[data-focus=""] .cs-hs circle{opacity:.75}
+.cs-tip{position:absolute;z-index:4;transform:translateX(-50%);background:#16181B;color:#F6F3EE;font:700 12px var(--sans);padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.cs-tip.hidden{display:none}
+
+/* ---------- empty state (no tool yet) ---------- */
+.empty-state{padding:8px 6px;gap:14px;font-size:16px}
+.empty-state img.es-torque{height:clamp(110px,14vw,150px)}
+
+/* ---------- multimeter: smaller body, notes behind "Spec & notes" ---------- */
+.dmm{max-width:560px;padding:10px;border-radius:22px}
+.lcd{padding:6px 12px 8px}
+.lcd-digits{font-size:clamp(40px,7vw,60px)}
+.lcd-digits.small{font-size:clamp(20px,3.4vw,28px)}
+.dmm-where{font-size:15px}
+.dmm .dmm-spec,.dmm .dmm-note{display:none}
+.dmm.more-open .dmm-spec:not(:empty),.dmm.more-open .dmm-note:not(:empty){display:block}
+.dmm-more{min-height:44px;margin-left:8px;padding:0 12px;border-radius:10px;border:1.5px solid #5A6068;background:transparent;color:#F6F3EE;font:700 13px var(--sans);cursor:pointer}
+.dmm-more.hidden{display:none}
+.dmm.more-open .dmm-more{background:#F6F3EE;color:#16181B}
+.dmm-judge{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+
+/* ---------- collapsed explanations ---------- */
+details.ad-more{margin:8px 2px 0;border-top:1px solid #E2D8C6}
+details.ad-more>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font:700 13px var(--sans);color:#50555C;list-style:none}
+details.ad-more>summary::-webkit-details-marker{display:none}
+details.ad-more>summary::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:800 12px var(--mono)}
+details.ad-more.safety>summary{color:#9A330A}
+details.ad-more[open]>summary{color:#16181B}
+details.ad-more>.explain,details.ad-more>.hint{margin-top:0}
+
+/* ---------- tool tray: slim ---------- */
+.tray{padding:6px 10px;padding-top:8px;gap:6px;padding-bottom:calc(var(--lane) + max(4px,env(safe-area-inset-bottom)));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.tool{min-height:52px;border-radius:13px;flex-direction:row;gap:8px;font-size:13px;border-bottom-width:3px;max-width:200px}
+.tic{width:30px;height:30px;border-radius:9px}
+.tic svg{width:20px;height:20px}
+.tool .tl{font-size:13px}
+#scr-job{padding-bottom:calc(var(--tray-h) + var(--lane) + 20px + env(safe-area-inset-bottom))}
+
+/* ---------- PHONE (<= 600 px): one column, car stays in view, tray icons over labels ---------- */
+@media (max-width:600px){
+  :root{--hud-h:52px}
+  .logo{height:28px}
+  .screen{padding:8px 8px 16px}
+  .tool{flex-direction:column;gap:2px;min-height:54px;font-size:11px;padding:4px 2px}
+  .tool .tl{font-size:11px}
+  .tic{width:28px;height:28px}
+  body.in-job[data-lay="phone"] .car-stage{position:sticky;top:calc(var(--hud-h) + env(safe-area-inset-top));z-index:12;box-shadow:0 8px 16px -10px rgba(22,24,27,.35)}
+  .cs-view{height:118px}
+  .keyseg button{font-size:12px;min-height:44px}
+  .dmm{border-radius:18px}
+  .lcd-digits{font-size:44px}
+}
+
+/* ---------- TABLET PORTRAIT (601-1199, portrait): stacked, car sticky ---------- */
+@media (min-width:601px) and (max-width:1199px) and (orientation:portrait){
+  body.in-job[data-lay="tabletP"] .car-stage{position:sticky;top:calc(var(--hud-h) + env(safe-area-inset-top));z-index:12;box-shadow:0 10px 18px -12px rgba(22,24,27,.35)}
+  .cs-view{height:190px}
+  .job-grid{grid-template-columns:1fr}
+  .col-left{position:static}
+  .col-left{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:8px;align-items:center}
+  .col-left .ticket{grid-column:1/-1}
+  .col-left .btn.ask{flex-wrap:wrap;gap:2px 8px;line-height:1.2;padding:6px 10px}
+  body.tool-open .bubble.clamp:not(.open){-webkit-line-clamp:2}
+}
+
+/* ---------- TABLET LANDSCAPE (601-1199, landscape): two columns, car + reading left, tool right ---------- */
+@media (min-width:601px) and (max-width:1199px) and (orientation:landscape){
+  .screen{max-width:none;padding:8px 12px 16px}
+  .job-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start;gap:12px}
+  .col-left{position:sticky;top:calc(var(--hud-h) + 6px + env(safe-area-inset-top));max-height:calc(100vh - var(--hud-h) - var(--tray-h) - var(--lane) - 18px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .cs-view{height:220px}
+  .dmm{max-width:none}
+  .dial2{width:170px;height:134px}
+  .qv{left:auto;top:calc(var(--hud-h) + env(safe-area-inset-top));width:min(560px,52vw);height:auto;border-radius:18px 0 0 0;border-top:0;border-left:3px solid var(--mango)}
+}
+
+/* ---------- DESKTOP (>= 1200): ticket + Torque | car + reading | key + tool ---------- */
+@media (min-width:1200px){
+  .screen{max-width:1560px;padding:12px 18px 20px}
+  .job-grid{grid-template-columns:290px minmax(360px,1fr) minmax(440px,1.05fr);align-items:start;gap:14px}
+  .col-left,.col-car{position:sticky;top:calc(var(--hud-h) + 8px)}
+  .col-left{max-height:calc(100vh - var(--hud-h) - var(--tray-h) - var(--lane) - 24px);overflow:auto;scrollbar-width:thin}
+  .col-car{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .cs-view{height:clamp(220px,30vh,320px)}
+  .tk-row{grid-template-columns:1fr}
+  .dmm{max-width:none}
+  .keyseg button small{display:none} /* the meaning of each key position stays in its title and in the key bar's ? help */
+  .btn.ask{flex-wrap:wrap;gap:2px 8px;line-height:1.2}
+  .tool{max-width:180px}
+}
+
+/* Torque's corner reaction: smaller on every layout (it no longer covers the part face) */
+.t-corner img{height:72px}
+.tc-say{margin-bottom:34px;font-size:13px}
+@media (max-width:600px){.t-corner img{height:64px}body.tool-open .bubble.clamp:not(.open){-webkit-line-clamp:2}.btn.ask{flex-wrap:wrap;gap:2px 8px}}
+
+/* readout window docked under the car stage (two / three-column layouts): one compact row */
+.col-left>*,.col-car>*{flex-shrink:0}
+.ro-dock:empty{display:none}
+.ro-dock .ro.docked{margin:0;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"tool where st x" "box box st x";align-items:center;column-gap:10px;row-gap:2px;padding:6px 8px 6px 12px;border-radius:14px;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.ro-dock .ro.docked .ro-h{display:contents}
+.ro-dock .ro.docked .ro-tool{grid-area:tool;font-size:10px}
+.ro-dock .ro.docked .ro-where{grid-area:where;display:block;margin:0;font-size:11px;min-width:0}
+.ro-dock .ro.docked .ro-x{grid-area:x}
+.ro-dock .ro.docked .ro-st{grid-area:st;margin:0;white-space:nowrap}
+.ro-dock .ro.docked .ro-box{grid-area:box;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:3px 10px;border-radius:9px}
+.ro-dock .ro.docked .ro-val b{font-size:30px;line-height:1.1;white-space:nowrap}
+.ro-dock .ro.docked .ro-box.long .ro-val b{font-size:24px}
+.ro-dock .ro.docked.hidden{display:none}
+
+/* ---------- pointer:fine (mouse / trackpad): denser type, same >= 44 px targets ---------- */
+@media (pointer:fine){
+  body{font-size:15px}
+  .tool:hover{filter:brightness(1.08)}
+  .keyseg button{min-height:44px}
+}
+/* ---------- pointer:coarse (finger / Pencil): keep targets roomy ---------- */
+@media (pointer:coarse){
+  .keyseg button,.tool,.tk-more,.dmm-more,details.ad-more>summary{min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){.cs-tip{transition:none}}
+
+/* ---------- DIA-01: wiring diagram tools (diagram-tools.js) ---------- */
+.sheet-wrap{touch-action:none;position:relative;max-height:min(64vh,720px)}
+.zb2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.zb2 .btn.sm{min-height:44px;padding:4px 12px;font-size:13px}
+.zb2 .btn.on,#z-pen[aria-pressed="true"]{background:#16181B;color:#F6F3EE;border-color:#16181B}
+.zb2 .hidden{display:none}
+.dz-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#16181B;color:#F6F3EE;border-radius:11px;padding:4px 6px 4px 12px;margin:0 0 6px;font-size:13px}
+.dz-info.hidden{display:none}
+.dz-info .dz-c{font:800 14px var(--mono);color:#FFB27F}
+.dz-info .dz-col{font:700 12px var(--mono);border:1px solid #5A6068;border-radius:6px;padding:1px 6px}
+.dz-info .dz-fn{flex:1 1 180px;font-weight:650}
+.dz-info .dz-n{font:600 11px var(--mono);color:#A9ADB3}
+.dz-info .dz-x{min-height:44px;min-width:44px;padding:0 12px;border-radius:9px;border:1.5px solid #5A6068;background:transparent;color:#F6F3EE;font:700 13px var(--sans);cursor:pointer}
+.dz-tip{position:absolute;z-index:6;transform:translateX(-50%);background:#16181B;color:#F6F3EE;font:700 12px var(--sans);padding:5px 9px;border-radius:8px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.dz-tip.hidden{display:none}
+#p-diagram{position:relative}
+/* zoomed out: wires keep >= 2 px on screen, test-point badges grow, labels get a paper halo */
+#sheet.dz-out path[data-circuit]:not(.wire-hit),#qv-sheet path[data-circuit]:not(.wire-hit){vector-effect:non-scaling-stroke;stroke-width:2px}
+#sheet.dz-out .tp-dot,#sheet.dz-out .tp-num{transform-box:fill-box;transform-origin:center;transform:scale(1.45)}
+#sheet.dz-out text{paint-order:stroke;stroke:#F6F3EE;stroke-width:2.5px;stroke-linejoin:round}
+/* wire highlight */
+.wire-hit{pointer-events:stroke;cursor:pointer}
+#sheet.has-hl path[data-circuit]:not(.wire-hit):not(.wire-hl),#qv-sheet.has-hl path[data-circuit]:not(.wire-hit):not(.wire-hl){opacity:.28}
+path.wire-hl{stroke:#E85920!important;stroke-width:5px!important;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px rgba(232,89,32,.6))}
+/* pen: precise pin hits while a pen is in use; marks */
+body.pen-input #sheet .pin-hit,body.pen-input #qv-sheet .pin-hit{r:7px}
+.pen-mark{fill:none;stroke:#E85920;stroke-opacity:.55;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sheet-wrap.trace-on{cursor:crosshair;outline:2px dashed #E85920;outline-offset:-2px}
+/* full screen diagram */
+#p-diagram.dia-full{position:fixed;inset:0;z-index:70;margin:0;border-radius:0;overflow:auto;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));animation:none}
+#p-diagram.dia-full .sheet-wrap{max-height:calc(100vh - 200px)}
+body.dia-full-open .tray,body.dia-full-open .ro:not(.docked),body.dia-full-open .t-corner{visibility:hidden}
+.zoom{flex-wrap:wrap;row-gap:6px}
+.zoom .zb2{margin:0;order:3;flex:1 1 100%}
+@media (min-width:1200px),(min-width:601px) and (orientation:landscape){.zoom .zb2{flex:0 1 auto;order:0;margin-left:auto}}
+.mini-read{min-height:44px;padding:6px 12px;font-size:13px;border-radius:10px}
+.mini-read .mv{font-size:22px}
+.sheet-chips .chip,.tp-chips .chip{font-size:13px}
+.cs-hs circle{r:4px}
