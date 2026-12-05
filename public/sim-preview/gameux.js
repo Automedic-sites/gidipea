@@ -3,7 +3,7 @@
      1. Objective tracker (#gx-trk): a compact strip in the HUD with the job loop
           Job card -> Verify -> Diagnose -> Repair -> Verify fix -> Payout
         Each step is done / now / skipped, plus a one-line objective for the current step.
-     2. One next action (#gx-next): a single highlighted button in the tool hotbar (thumb reach: bottom right on tablet
+     2. One next action (#gx-next), and the button / tool it would press glows in place (.gx-target): a single highlighted button in the tool hotbar (thumb reach: bottom right on tablet
         landscape / desktop, a full-width row above the tools on phone / tablet portrait). It only presses buttons that
         already exist (Verify, a tool, SCAN, Do the repair, Next customer). It never names a part or the fault, so it gives
         nothing away: it is the same advice Torque and the How to play card already give (verify, scan, prove it, repair).
@@ -58,27 +58,27 @@
     if (closed) {
       s.diagnose = 'done'; s.repair = job.won ? 'done' : 'skip'; s.fix = job.won ? 'done' : 'skip'; s.payout = winOpen ? 'now' : 'done';
       now = 'payout';
-      a = { label: 'Next customer', obj: job.won ? 'Paid out. Grab the next car.' : 'Keys handed back. Grab the next car.', go: function () { if (winOpen) press('w-next'); else press('b-next2'); } };
+      a = { tgt: winOpen ? 'w-next' : 'b-next2', label: 'Next customer', obj: job.won ? 'Paid out. Grab the next car.' : 'Keys handed back. Grab the next car.', go: function () { if (winOpen) press('w-next'); else press('b-next2'); } };
     } else if (fixed) {
       s.diagnose = 'done'; s.repair = 'done'; s.fix = 'now'; now = 'fix';
       a = { label: 'Checking the fix…', obj: 'The car is being checked. Payout next.', go: null, wait: true };
     } else if (tool === 'repair') {
       s.diagnose = real ? 'done' : 'now'; s.repair = 'now'; now = 'repair';
       if ((job.comebacks || 0) > cbSeen || cbOpen) {
-        a = { label: 'Back to testing', obj: 'Comeback. Prove where the fault is before the next repair.', go: function () { cbSeen = job.comebacks || 0; if (cbOpen) press('cb-ok'); press('t-meter'); } };
+        a = { tgt: 't-meter', label: 'Back to testing', obj: 'Comeback. Prove where the fault is before the next repair.', go: function () { cbSeen = job.comebacks || 0; if (cbOpen) press('cb-ok'); press('t-meter'); } };
       } else if (st.rTarget && st.rAction) {
-        a = { label: $('b-repair') ? $('b-repair').textContent.trim() : 'Do the repair', obj: 'Repair only what you proved.', go: function () { press('b-repair'); } };
+        a = { tgt: 'b-repair', label: $('b-repair') ? $('b-repair').textContent.trim() : 'Do the repair', obj: 'Repair only what you proved.', go: function () { press('b-repair'); } };
       } else {
-        a = { label: st.rTarget ? 'Pick how to fix it' : st.rCat ? 'Pick the part' : 'Pick what to fix', obj: 'Repair only what you proved.', go: function () { toView(vis($('r-step3')) ? $('r-step3') : vis($('r-step2')) ? $('r-step2') : $('r-cats')); } };
+        a = { tgt: vis($('r-step3')) ? 'r-acts' : vis($('r-step2')) ? 'r-list' : 'r-cats', label: st.rTarget ? 'Pick how to fix it' : st.rCat ? 'Pick the part' : 'Pick what to fix', obj: 'Repair only what you proved.', go: function () { toView(vis($('r-step3')) ? $('r-step3') : vis($('r-step2')) ? $('r-step2') : $('r-cats')); } };
       }
     } else {
       s.diagnose = (verified || tests) ? 'now' : ''; now = s.verify === 'now' ? 'verify' : 'diagnose';
-      if (!verified && !tests) a = { label: 'Verify the complaint', obj: 'Turn the key and see the problem for yourself.', go: function () { press('b-verify'); toView($('b-verify')); } };
-      else if (!st.scan && !real) a = tool === 'scan' ? { label: 'Press SCAN', obj: 'Read every module for codes.', go: function () { press('b-scan'); } }
-        : { label: 'Scan for codes', obj: 'Most techs scan first: codes point to a circuit.', go: function () { press('t-scan'); } };
-      else if (!real) a = tool === 'meter' ? { label: 'Pick a test', obj: 'Prove it: measure the circuit the codes point to.', go: function () { toView($('m-search')); try { $('m-search').focus({ preventScroll: true }); } catch (e) { /* old Safari */ } } }
-        : { label: 'Prove it with the meter', obj: 'Codes point to a circuit, not a part. Measure it.', go: function () { press('t-meter'); } };
-      else a = { label: 'Proved it? Repair', obj: 'Keep testing until you can prove the fault, then repair.', go: function () { press('t-repair'); } };
+      if (!verified && !tests) a = { tgt: 'b-verify', label: 'Verify the complaint', obj: 'Turn the key and see the problem for yourself.', go: function () { press('b-verify'); toView($('b-verify')); } };
+      else if (!st.scan && !real) a = tool === 'scan' ? { tgt: 'b-scan', label: 'Press SCAN', obj: 'Read every module for codes.', go: function () { press('b-scan'); } }
+        : { tgt: 't-scan', label: 'Scan for codes', obj: 'Most techs scan first: codes point to a circuit.', go: function () { press('t-scan'); } };
+      else if (!real) a = tool === 'meter' ? { tgt: 'm-list', label: 'Pick a test', obj: 'Prove it: measure the circuit the codes point to.', go: function () { toView($('m-search')); try { $('m-search').focus({ preventScroll: true }); } catch (e) { /* old Safari */ } } }
+        : { tgt: 't-meter', label: 'Prove it with the meter', obj: 'Codes point to a circuit, not a part. Measure it.', go: function () { press('t-meter'); } };
+      else a = { tgt: 't-repair', label: 'Proved it? Repair', obj: 'Keep testing until you can prove the fault, then repair.', go: function () { press('t-repair'); } };
     }
     return { steps: s, now: now, action: a, comeback: cbOpen };
   }
@@ -87,7 +87,7 @@
     if (!trk) return;
     var c = compute(); cur = c && c.action;
     document.body.classList.toggle('gx-on', !!c);
-    if (!c) return;
+    if (!c) { document.querySelectorAll('.gx-target').forEach(function (e) { e.classList.remove('gx-target'); }); return; }
     trk.querySelectorAll('.gx-step').forEach(function (li) {
       var k = li.dataset.step, v = c.steps[k] || '';
       li.className = 'gx-step' + (v ? ' ' + v : '');
@@ -99,6 +99,10 @@
     var l = $('gx-next-l'); if (l.textContent !== c.action.label) l.textContent = c.action.label;
     nextBtn.disabled = !c.action.go; nextBtn.classList.toggle('wait', !!c.action.wait);
     act.dataset.now = c.now;
+    // the same target glows in the world (the button / tool the next action presses), one at a time
+    var t = c.action.tgt ? $(c.action.tgt) : null;
+    document.querySelectorAll('.gx-target').forEach(function (e) { if (e !== t) e.classList.remove('gx-target'); });
+    if (t) t.classList.add('gx-target');
     measure();
   }
 

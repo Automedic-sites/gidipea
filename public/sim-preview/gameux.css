@@ -59,6 +59,12 @@ select,input{border-radius:var(--gx-rb)}
 .st-code{border-radius:var(--gx-rc)}
 .pp-btn,.pp-out,.pp-warn,.pp-ran li{border-radius:var(--gx-rb)}
 
+/* shared player layer pieces shown inside the Shop Bay (gdp-player.js): work-order cards, badge card, toasts */
+.gp-ch,.gp-bcard,.gp-toast,.gp-b{border-radius:var(--gx-r)}
+.gp-ch i{border-radius:var(--gx-rc)}
+.gp-bok{border-radius:var(--gx-rb)}
+.gp-prog,.gp-prog>span{border-radius:1px}
+
 /* Torque's speech: a crisp callout, not a cartoon blob */
 .bubble{border-radius:var(--gx-r);box-shadow:0 2px 0 var(--ink-1,#16181B)}
 .tc-say{border-radius:var(--gx-rc)}
@@ -150,6 +156,14 @@ body.gx-on .gx-act{display:flex}
 @media (prefers-reduced-motion:no-preference){.gx-next:not(:disabled){animation:gxready 2.4s ease-in-out infinite}}
 @keyframes gxready{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A,0 0 0 0 rgba(232,89,32,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #8A310A,0 0 0 5px rgba(232,89,32,.28)}}
 
+/* the thing the next action would press glows where it lives (one at a time) */
+.gx-target{outline:2px solid #E85920;outline-offset:3px}
+#tray .tool.gx-target:not(.on){outline-offset:-2px}
+@media (prefers-reduced-motion:no-preference){.gx-target{animation:gxtgt 1.6s ease-in-out infinite}}
+@keyframes gxtgt{0%,100%{outline-color:rgba(232,89,32,1)}50%{outline-color:rgba(232,89,32,.35)}}
+/* the active hotbar slot lifts less on phone / tablet portrait so it never touches the next-action row */
+body.gx-on[data-lay="phone"] #tray .tool.on,body.gx-on[data-lay="tabletP"] #tray .tool.on{transform:translateY(-2px) scale(1.05)}
+
 /* phone + tablet portrait: the next action is a full-width row above the tools (thumb reach) */
 body.gx-on[data-lay="phone"] .tray,body.gx-on[data-lay="tabletP"] .tray{flex-wrap:wrap;row-gap:8px}
 body.gx-on[data-lay="phone"] .gx-act,body.gx-on[data-lay="tabletP"] .gx-act{order:-1;flex:1 0 100%}
@@ -176,4 +190,4 @@ body.gx-on[data-lay="tabletP"] .ro:not(.docked){padding-left:max(30px,calc(50vw 
 /* fuse box / quick view close: same square icon button, top right */
 #fbx-close,#qv-close{min-width:46px;min-height:46px}
 
-@media (prefers-reduced-motion:reduce){body.gx-on .t-corner.in{animation:none}body.gx-on .t-corner.out{transition:none}.gx-next{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.gx-target{animation:none}body.gx-on[data-lay] #tray .tool.on{transform:none}body.gx-on .t-corner.in{animation:none}body.gx-on .t-corner.out{transition:none}.gx-next{animation:none!important}}

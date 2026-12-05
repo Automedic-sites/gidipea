@@ -2,7 +2,7 @@
 Game-designer navigation pass on the Shop Bay, at 375x812 (phone), 820x1180 (iPad portrait), 1180x820 (iPad landscape),
 1280x900 and 1440x900 (desktop):
   - objective tracker in the HUD with the loop Job card -> Verify -> Diagnose -> Repair -> Verify fix -> Payout; hidden on the bay screen;
-  - one highlighted next action (#gx-next) that walks the whole loop by only pressing it plus the player's own choices:
+  - one highlighted next action (#gx-next), its target glowing in place (.gx-target), that walks the whole loop by only pressing it plus the player's own choices:
     Verify the complaint -> Scan for codes -> Press SCAN -> Prove it with the meter -> (tests) -> Proved it? Repair ->
     wrong repair = comeback -> Back to testing -> right repair -> Verify fix done -> Payout -> Next customer;
   - the next action never names a part or the fault (gives nothing away);
@@ -53,6 +53,7 @@ with sync_playwright() as pw:
         ck(f'{tag} tracker shows the six-step loop', pg.is_visible('#gx-trk') and pg.locator('#gx-trk .gx-step').count() == 6 and [x for x in pg.evaluate("[...document.querySelectorAll('#gx-trk .gx-step')].map(l=>l.dataset.step)")] == ['job', 'verify', 'diagnose', 'repair', 'fix', 'payout'])
         s = steps(pg); ck(f'{tag} start: job card done, Verify is the current step', s['job'] == 'done' and s['verify'] == 'now' and now(pg) == 'verify', s)
         ck(f'{tag} start: one next action "Verify the complaint"', label(pg) == 'Verify the complaint' and pg.locator('#gx-next').count() == 1)
+        ck(f'{tag} start: the Verify button glows in place (only one target)', pg.evaluate("[...document.querySelectorAll('.gx-target')].map(e=>e.id).join()") == 'b-verify')
         g = pg.evaluate("(()=>{const r=document.getElementById('gx-next').getBoundingClientRect(); return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,w:r.width,cx:(r.left+r.right)/2};})()")
         thumb = g['b'] <= h and g['t'] >= h * 0.7 and (g['cx'] >= w * 0.55 if lay in ('tabletL', 'desk') else g['w'] >= w * 0.6 or lay == 'tabletP' and g['w'] >= 600)
         ck(f'{tag} next action >= 46 px, inside the viewport, thumb reach', g['h'] >= 46 and g['w'] >= 44 and g['l'] >= 0 and g['r'] <= w + 0.5 and thumb, g)
@@ -61,6 +62,7 @@ with sync_playwright() as pw:
         nxt(pg, touch)
         s = steps(pg); ck(f'{tag} next action verified the complaint; Diagnose is now current', pg.evaluate("!!window.__sim.job.verified") and s['verify'] == 'done' and s['diagnose'] == 'now', s)
         ck(f'{tag} next: "Scan for codes"', label(pg) == 'Scan for codes', label(pg))
+        ck(f'{tag} the Scan Tool slot glows in the hotbar', pg.evaluate("[...document.querySelectorAll('.gx-target')].map(e=>e.id).join()") == 't-scan')
         nxt(pg, touch); pg.wait_for_timeout(1400)
         ck(f'{tag} next opened the scan tool; then "Press SCAN"', pg.evaluate("window.__sim.state.tool") == 'scan' and label(pg) == 'Press SCAN', (pg.evaluate("window.__sim.state.tool"), label(pg)))
         nxt(pg, touch); pg.wait_for_timeout(300)
