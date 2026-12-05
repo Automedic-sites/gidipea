@@ -752,6 +752,7 @@
     $('pp-out').className = 'pp-out'; $('pp-amps').textContent = '0.0 A'; $('pp-state').textContent = 'READY'; $('pp-res').textContent = 'Nothing applied yet.';
     $('mini-read').innerHTML = '<span>Tap a numbered test point, or a chip under the diagram, to measure it with the key where it is now.</span>';
     $('tk-closed').classList.add('hidden'); $('b-giveup').classList.remove('hidden');
+    job.verified = null; $('b-verify').classList.remove('hidden', 'done'); $('b-verify').disabled = false; $('tk-seen').classList.add('hidden'); $('tk-seen').textContent = '';
     var L = LEVELS[lvl]; $('b-ask').classList.toggle('hidden', !L.hints); askLabel();
     setTool(null); updateClock(false); pose('pointing'); $('t-corner').classList.add('hidden'); $('ov-lvlup').classList.add('hidden');
     showJob();
@@ -772,6 +773,19 @@
     $('tk-quote').textContent = sy.complaint + '. Can you take a look?';
     var noticed = L.noticed ? (sy.symptoms || []).filter(function (x) { return x.text !== sy.complaint && !/DLC|communication|code/i.test(x.text); }) : [];
     $('tk-noticed').innerHTML = noticed.length ? noticed.map(function (x) { return '<li class="sym">' + esc(x.text) + '</li>'; }).join('') : '';
+  }
+  // FRC-05 (Ferrari critique): verify the complaint before testing. What the tech sees is the engine's own symptoms() (crank / start / run,
+  // lamps, fans, MIL); network and code lines are left out because you need the scan tool for those. Free and not a scored test (design choice:
+  // a good habit is never penalised). Credited on the results card. Lesson GDP-DIAG-101 step 7: "Verify the complaint first".
+  function verifyComplaint() {
+    if (!job || job.closed || job.verified) return;
+    var sy = S.symptoms(), seen = (sy.symptoms || []).filter(function (x) { return !/DLC|communication|code/i.test(x.text); }).map(function (x) { return x.text; });
+    var txt = seen.length ? seen.join(' · ') : sy.complaint;
+    job.verified = { first: S.log.length === 0, txt: txt };
+    $('tk-seen').textContent = 'You saw: ' + txt + '.'; $('tk-seen').classList.remove('hidden');
+    $('b-verify').classList.add('done'); $('b-verify').disabled = true;
+    note('<b>Complaint verified</b> ' + esc(txt));
+    say(job.lvl === 'master' ? 'Seen it: ' + txt + '.' : (seen.length ? 'Confirmed: ' + txt + '. Now you know exactly what you are chasing.' : 'It works normally right now. Ask when it happens, then test.'));
   }
   // vehicle silhouettes: sedan (I4 FWD), SUV (V6 AWD), pickup (V8 RWD)
   function carIcon(cfg) {
@@ -1395,7 +1409,7 @@
     prof.xp += gain; prof.jobs++; if (won) prof.fixed++; prof.streak = streak; prof.best = Math.max(prof.best, streak); prof.stars += stars; saveProfile(); renderHud();
     // ticket state
     $('tk-closed').classList.remove('hidden'); $('tk-closed').classList.toggle('lost', !won); $('tk-closed-txt').textContent = won ? 'Fixed · ' + stars + ' star' + (stars === 1 ? '' : 's') + ' · +' + gain + ' XP' : 'Keys handed back.';
-    $('b-giveup').classList.add('hidden'); $('b-repair').disabled = true;
+    $('b-giveup').classList.add('hidden'); if (!job.verified) $('b-verify').classList.add('hidden'); $('b-repair').disabled = true;
     // win card
     // FRC-04: "Perfect fix!" only for a clean job (right first time, no extra checks, no unsafe probing, no hints, at or under book); stars and score unchanged
     var clean = won && !job.comebacks && !s.wasted_checks && !s.unsafe_probes && !job.hints && job.hours <= job.book;
@@ -1430,6 +1444,7 @@
     var done = doneSet(), did = rv.solution_path.map(function (p) { var ok = !!done[p.tp]; return '<li class="' + (ok ? 'ok' : 'miss') + '">' + (ok ? '' : 'Missed: ') + esc(stepLabel(p)) + (p.condition ? ' <span class="hint">(key ' + esc(KEY[p.condition]) + ')</span>' : '') + '</li>'; });
     if (s.wasted_checks) did.push('<li class="info">' + s.wasted_checks + ' check' + (s.wasted_checks === 1 ? '' : 's') + ' that did not narrow it down. Each one cost shop time.</li>');
     if (s.unsafe_probes) did.push('<li class="miss">Power Probe on a module pin or sensor wire ' + s.unsafe_probes + ' time' + (s.unsafe_probes === 1 ? '' : 's') + '. In a real car that can burn out parts.</li>');
+    did.unshift(job.verified ? '<li class="' + (job.verified.first ? 'ok' : 'info') + '">' + (job.verified.first ? 'Verified the complaint first.' : 'Verified the complaint (next time, before the first test).') + '</li>' : '<li class="info">Tip: verify the complaint first. Turn the key and see it for yourself.</li>');
     if (job.comebacks) did.push('<li class="miss">' + job.comebacks + ' wrong repair' + (job.comebacks === 1 ? '' : 's') + '. Prove the fault before you fix it.</li>');
     else if (won) did.push('<li class="ok">Right repair, first time.</li>');
     if (won && job.hours <= job.book) did.push('<li class="ok">Beat book time.</li>');
@@ -1576,6 +1591,7 @@
     $('keyseg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setKey(b.dataset.c, true); if (st.stTab === 'live' && S) renderScan(); });
     $('b-keyhelp').addEventListener('click', function () { var h = $('kb-help'), open = h.classList.toggle('hidden'); this.setAttribute('aria-expanded', open ? 'false' : 'true'); });
     $('b-ask').addEventListener('click', askTorque);
+    $('b-verify').addEventListener('click', verifyComplaint);
     $('b-giveup').addEventListener('click', function () { if (job && !job.closed) $('ov-giveup').classList.remove('hidden'); });
     $('gu-no').addEventListener('click', function () { $('ov-giveup').classList.add('hidden'); });
     $('gu-yes').addEventListener('click', function () { $('ov-giveup').classList.add('hidden'); finish(false); });

@@ -118,10 +118,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. finish(): Perfect fix! only for 3 stars + clean job; else Fixed!. test_frc title 3/3. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
-- [ ] **FRC-05 · Verify the complaint** · Status: todo · Owner:  · P0
+- [x] **FRC-05 · Verify the complaint** · Status: done · Owner: Hark · P0
   - What: "Verify the complaint" button on the ticket: reports what the tech observes from the engine symptoms(), logs to work notes, credited on the results card; free, not in the scored log (design).
   - Files: public/sim-preview/index.html (#ticket), sim.js, sim.css
   - Acceptance: button >= 46 px; observation text comes only from symptoms(); results show "Verified the complaint first"; tests
+  - Notes: 2026-12-05 Hark. Ticket button + #tk-seen; verifyComplaint() from engine symptoms(); free, unscored (design); results credit. test_frc verify 19/19. Not deployed.
   - Depends on: none (see human-review/FERRARI-CRITIQUE.md)
 
 - [ ] **FRC-06 · Car stage label "connector connector"** · Status: todo · Owner:  · P2

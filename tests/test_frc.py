@@ -132,8 +132,32 @@ def run_title(b):
     check(f'{L} stars and score still shown', stars >= 1 and pg.inner_text('#w-pts').isdigit())
     ctx.close()
 
-PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title}
-ALL = ['score', 'strip', 'hud', 'title']  # add each FRC part when its task is committed
+# ---------------------------------------------------------------- FRC-05 verify the complaint
+def run_verify(b):
+    for lab, w, h, touch in VIEWS:
+        L = 'verify ' + lab
+        ctx, pg = new_page(b, w, h, touch, L)
+        start(pg, 'T-FUSE-OPEN:F10')
+        bb = pg.locator('#b-verify').bounding_box()
+        check(f'{L} Verify the complaint button on the ticket, >= 46 px', pg.is_visible('#b-verify') and bb['height'] >= 46 and bb['width'] >= 46, bb)
+        h0 = pg.evaluate("window.__sim.job.hours")
+        tap(pg, '#b-verify', touch); pg.wait_for_timeout(200)
+        sy = pg.evaluate("window.__sim.scenario.symptoms().symptoms.map(x => x.text)")
+        seen = pg.inner_text('#tk-seen')
+        check(f'{L} observation comes from the engine symptoms()', 'Cranks but does not start' in seen and all(t in sy for t in seen.replace('You saw: ', '').rstrip('.').split(' · ')), (seen, sy))
+        check(f'{L} logged in work notes, free, not a scored test', 'Complaint verified' in pg.text_content('#notes') and pg.evaluate("window.__sim.job.hours") == h0 and pg.evaluate("window.__sim.scenario.log.length") == 0)
+        check(f'{L} button marked done', pg.evaluate("document.getElementById('b-verify').disabled") and 'done' in pg.get_attribute('#b-verify', 'class'))
+        rv = solve_path(pg, touch); repair(pg, rv, touch)
+        check(f'{L} results credit "Verified the complaint first"', 'Verified the complaint first' in pg.inner_text('#w-did'), pg.inner_text('#w-did'))
+        check(f'{L} no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        if lab == 'ipad':
+            pg.click('#w-bay') if not touch else pg.tap('#w-bay'); pg.wait_for_selector('#scr-bay:not(.hidden)')
+            start(pg, 'T-FUSE-OPEN:F10'); rv = solve_path(pg, touch); repair(pg, rv, touch)
+            check(f'{L} skipping it gives the tip', 'verify the complaint first' in pg.inner_text('#w-did'), pg.inner_text('#w-did'))
+        ctx.close()
+
+PARTS = {'score': run_score, 'strip': run_strip, 'hud': run_hud, 'title': run_title, 'verify': run_verify}
+ALL = ['score', 'strip', 'hud', 'title', 'verify']  # add each FRC part when its task is committed
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
     want = ALL if arg == 'all' else arg.split(',')

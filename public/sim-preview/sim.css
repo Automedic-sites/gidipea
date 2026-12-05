@@ -1019,3 +1019,15 @@ body.ro-on .panel-host{padding-bottom:110px}
 }
 @media(max-width:400px){.logo{height:28px;width:auto}}
 @media(max-width:360px){.hud-clock .clk{display:none}}
+
+/* ---------------------------------------------------------------- FRC-05 (2026-12-05, Ferrari critique): Verify the complaint (ticket) */
+.tk-verify{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:4px 0 8px;padding:8px 14px;text-align:left;justify-content:flex-start;border:1.5px solid #16181B;border-radius:12px;background:#FFFDF9;color:#16181B}
+.tk-verify .tv-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid #E85920;color:#E85920;font:900 15px var(--sans)}
+.tk-verify .tv-tx{display:flex;flex-direction:column;min-width:0}
+.tk-verify .tv-tx b{font:800 15px var(--sans)}
+.tk-verify .tv-tx small{font:500 12px var(--sans);color:#5A5E66}
+.tk-verify.done{border-color:#D3C9B8;opacity:1;cursor:default}
+.tk-verify.done .tv-ic{background:#15803D;border-color:#15803D;color:#fff}
+.tk-verify.hidden{display:none}
+.tk-seen{margin:0 0 8px;padding:8px 12px;border-left:4px solid #15803D;border-radius:8px;background:#EEF6F0;font:600 14px/1.4 var(--sans);color:#16181B}
+.tk-seen.hidden{display:none}

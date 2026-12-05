@@ -114,6 +114,9 @@
         </div>
         <blockquote class="tk-quote" id="tk-quote"></blockquote>
         <ul class="tk-noticed" id="tk-noticed" aria-label="What the customer noticed"></ul>
+        <!-- FRC-05: verify the complaint before testing (what the tech sees comes from the engine's symptoms()) -->
+        <button type="button" class="btn ghost tk-verify" id="b-verify"><span class="tv-ic" aria-hidden="true">✓</span><span class="tv-tx"><b>Verify the complaint</b><small>Turn the key and see it for yourself</small></span></button>
+        <p class="tk-seen hidden" id="tk-seen" aria-live="polite"></p>
         <details class="tk-notes" id="tk-notes-wrap"><summary>Work notes&nbsp;<span id="tk-count">(0)</span></summary><ol class="notes" id="notes"></ol></details>
         <div class="tk-closed hidden" id="tk-closed"><span id="tk-closed-txt">Job closed.</span><button type="button" class="btn go" id="b-next2">Next customer</button></div>
         <button type="button" class="link-btn danger" id="b-giveup">Hand the keys back (give up)</button>

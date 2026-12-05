@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · FRC-05 · Verify the complaint · not deployed
+- Ferrari critique #3: the customer says "cranks but does not start", but there was no way to turn the key and see it before reaching for tools. The project's own lesson GDP-DIAG-101 ("The diagnostic process") starts with "Verify the complaint first".
+- `public/sim-preview/index.html`: a "Verify the complaint" button (52 px, "Turn the key and see it for yourself") and an observation line (`#tk-seen`) on the ticket, under what the customer noticed. Nothing removed.
+- `public/sim-preview/sim.js` `verifyComplaint()`: the observation is the engine's own `symptoms()` (crank / start / run, lamps, fans, MIL), with network and code lines left out because those need the scan tool. It is written to the work notes and Torque confirms it. It is free and not a scored test (design choice: a good habit is never penalised). The results card's "How you did" now opens with "Verified the complaint first." (ok), "Verified the complaint (next time, before the first test)." (info), or a tip to verify first. On close the button hides if it was not used.
+- `public/sim-preview/sim.css` FRC-05 block: off-white button with a charcoal edge and a Go Mango check ring (green when done); the observation line has a green edge.
+- Tests: `tests/test_frc.py` part `verify` 19/19 (button >= 46 px; text equals engine symptoms; logged, 0 h, not in the scored log; done state; results credit; tip when skipped; no overflow at 820 / 1280 / 375).
+
 ## 2026-12-05 · Hark · FRC-04 · The results title tells the truth · not deployed
 - Ferrari critique #5: "Perfect fix!" showed for any 3-star job (85 points or more), including one over book time with extra checks, right above Torque's "plan your tests a bit tighter".
 - `public/sim-preview/sim.js` `finish()`: "Perfect fix!" now needs 3 stars and a clean job: the right repair first time, no extra checks, no unsafe Power Probe use, no hints, at or under book. Otherwise the title is "Fixed!". Stars, score and XP are unchanged.
