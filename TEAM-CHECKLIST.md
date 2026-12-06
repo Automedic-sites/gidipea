@@ -155,6 +155,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: relative link by default; >= 46 px target; 0 console errors; Firebase sign-in unchanged; test added.
   - Notes: 2026-12-06 Hark. Config moved to ONE file public/owner-config.js (future-owner empty slot); owner-link.js; OWNER-PORTAL.md for the portal builder. tests/test_owner.py 47/47.
 
+- [ ] **TOUCH-PAN-01 · Car view owns touch: drag pans, pinch zooms (iPad)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder on iPad Safari: one-finger drag in the car view scrolls the page instead of moving the car, so parts (e.g. the alternator) can't be reached, even in Clear view. The car stage must own its gestures: pointer events + touch-action none on the stage; one-finger drag pans, two-finger pinch zooms around the pinch centre, double-tap zooms in / out, taps on hotspots still work (tap vs drag threshold); pan clamped; 46 px recenter / fit button; page still scrollable outside the car (phones: scroll margin / handle); no iOS bounce / page zoom while gesturing. Mouse drag + wheel / trackpad zoom on desktop. Keep crisp zoom swap and collapse. REMOVE NOTHING.
+  - Files: public/sim-preview/ (new touch-pan.js / touch-pan.css + small hooks), tests/test_touchpan.py, scripts/test-all.sh.
+  - Acceptance: Playwright touch tests (drag pans car not page, pinch zoom, tap hotspot after pan, alternator + every hotspot reachable at max zoom on iPad portrait / landscape, phone, desktop); full suite passes; 0 console errors; one CF preview at the end.
+  - Depends on: CAR-CLARITY-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
