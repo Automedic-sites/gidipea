@@ -400,7 +400,13 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 
 ## Site and platform
 
-- [ ] **SYNC-01 · Cross-device progress (Firestore)** · Status: todo · Owner: · P2
+- [ ] **SIGNIN-SYNC-01 · Sign in on Shop Bay + iPad header, progress saved to the account** · Status: in progress · Owner: Hark (branch role/sync) · P0 (founder, 2026-12-06 05:27 ET)
+  - What: visible Sign in button in the lesson-site header at tablet widths (601-1199, not only in the drawer); compact Sign in / account chip in the Shop Bay HUD (same Firebase Google popup); shared public/gdp-sync.js that merges local progress with Firestore users/{uid} on sign-in (never lose progress), keeps localStorage as the offline cache, debounced writes; guests unchanged; silent local fallback.
+  - Files: public/index.html, public/gdp-sync.js (new), public/sim-preview/index.html, public/sim-preview/signin.css + signin.js (new), tests/test_sync.py + tests/test_sync_merge.js (new).
+  - Acceptance: header button visible at 768/1024 (>= 46 px), drawer one kept; Shop Bay chip present; merge unit test passes in node; 0 console errors; all suites pass.
+  - Depends on: Firestore (default) database + rules (users/{uid} only) created by the founder side.
+
+- [ ] **SYNC-01 · Cross-device progress (Firestore)** · Status: in progress (via SIGNIN-SYNC-01) · Owner: Hark (branch role/sync)· P2
   - What: signed-in Google users keep lessons progress, `gdp-player` and `gdp-sim-xp` across devices via Firestore (free Spark plan), guests stay on localStorage, with a merge on first sign-in (never lose local progress).
   - Files: public/index.html (sign-in block), new public/gdp-sync.js, sim-preview/index.html (load it), Firestore security rules (per-user documents only).
   - Acceptance: works on gidipea.netlify.app; offline-safe; security rules reviewed; no secrets in the repo.
