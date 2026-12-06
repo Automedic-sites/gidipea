@@ -17,8 +17,8 @@ def ck(name, ok, info=''):
     if ok: P += 1; print('PASS', name)
     else: F += 1; print('FAIL', name, info)
 # brand names that must not reach players ("Launch" only as the scan tool brand forms, it is a common word)
-BRAND = re.compile(r'power[\s-]?probe|\bFluke\b|Snap-?on|\bAutel\b|\bMatco\b|Mac Tools|\bKlein\b|\bInnova\b|Blue-?Point|\bMilwaukee\b|\bOTC\b|\bBosch\b|\bTopdon\b|\bThinkcar\b|Launch X-?431|Launch Tech|\bHELLA\b|\bDenso\b|\bDelphi\b|Pico[sS]cope|\bFoxwell\b|\bMidtronics\b', re.I)
-BRAND_CS = re.compile(r'\b[Pp]ower[\s-][Pp]robe|POWER PROBE|Fluke|Snap-?[oO]n|Autel|Matco|Mac Tools|Klein|Innova|Blue-?Point|Milwaukee|\bOTC\b|Bosch|Topdon|TOPDON|Thinkcar|Launch X-?431|Launch Tech|HELLA|Hella\b|Denso|DENSO|Delphi|Pico[sS]cope|Foxwell|Midtronics')
+BRAND = re.compile(r'power[\s-]?probe|\bFluke\b|Snap-?on|\bAutel\b|\bMatco\b|Mac Tools|\bKlein\b|\bInnova\b|Blue-?Point|\bMilwaukee\b|\bOTC\b|\bBosch\b|\bTopdon\b|\bThinkcar\b|Launch X-?431|Launch Tech|\bHELLA\b|\bDenso\b|\bDelphi\b|Pico[sS]cope|\bPico\b|\bFoxwell\b|\bMidtronics\b', re.I)
+BRAND_CS = re.compile(r'\b[Pp]ower[\s-][Pp]robe|POWER PROBE|Fluke|Snap-?[oO]n|Autel|Matco|Mac Tools|Klein|Innova|Blue-?Point|Milwaukee|\bOTC\b|Bosch|Topdon|TOPDON|Thinkcar|Launch X-?431|Launch Tech|HELLA|Hella\b|Denso|DENSO|Delphi|Pico[sS]cope|\bPico\b|Foxwell|Midtronics')
 
 # ---------------- (a) static scan of user-facing source strings
 SKIP = {'gdp-fault-engine.js', 'brand-filter.js', 'chart.js', 'datalabels.js'}
@@ -38,7 +38,7 @@ ck(f'static: no brand names in the site\'s HTML / JS strings ({len(hits)} found)
 # lessons: every text field except the third-party YouTube video titles (kept verbatim, as published by their channel)
 lt = open(os.path.join(PUB, 'gidipea-lessons.js'), encoding='utf-8').read(); lhits = []
 for m in re.finditer(r'window\.GDP_LESSONS\["([^"]+)"\]\s*=\s*(\{.*?\});\s*$', lt, flags=re.M):
-    d = json.loads(m.group(2)); d.pop('videos', None)
+    d = json.loads(m.group(2)); d['videos'] = [{k: v for k, v in x.items() if k != 'title'} for x in d.get('videos', [])]  # titles verbatim
     def walk(o, p):
         if isinstance(o, str):
             o2 = re.sub(r'https?://\S+', '', o)
@@ -134,6 +134,7 @@ try:
             tap('#t-repair'); pg.wait_for_timeout(300)
             ck(f'{tag} repair kit plate: Gidipea WrenchHive RK-2', 'WrenchHive RK-2' in pg.text_content('#p-repair .ts-plate'))
             runtime = pg.evaluate(SCAN_JS); ck(f'{tag} job screen (all tools visited): no brand names on screen', not runtime, runtime[:5])
+            ck(f'{tag} display filter covers Pico mentions but keeps the allow-listed YouTube title verbatim', pg.evaluate("GDPBrand.clean('Pico Automotive Diagnostics')") == "a scope maker's channel" and pg.evaluate("GDPBrand.clean('Picoscope Basics Part 1 (scale, time base and trigger settings)')") == 'Picoscope Basics Part 1 (scale, time base and trigger settings)')
             ck(f'{tag} display filter rewrites engine / data text (unit check)', pg.evaluate("GDPBrand.clean('Never touch the high-voltage system with a Power Probe.')") == 'Never touch the high-voltage system with a Circuit Probe.' and not pg.evaluate("GDPBrand.test(GDPBrand.clean('healthy band = Fluke (S1); a Bosch-based GM ECM'))"))
             ck(f'{tag} "Illustrative tool art" note kept', pg.evaluate("[...document.querySelectorAll('.hdt-ill')].filter(e=>/illustrative/i.test(e.textContent)).length") >= 2)
             ck(f'{tag} no horizontal overflow', pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))

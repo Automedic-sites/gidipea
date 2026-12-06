@@ -19,10 +19,12 @@
     [/\bMatco\b/g, 'a tool maker'], [/\bAutel\b/g, 'a tool maker'], [/\bTopdon\b|\bTOPDON\b/g, 'a tool maker'], [/\bThinkcar\b/g, 'a tool maker'],
     [/\bLaunch X-?431\b|\bLaunch Tech\b/g, 'a scan tool'], [/\bInnova\b/g, 'a tool maker'], [/\bKlein Tools\b|\bKlein\b/g, 'a tool maker'],
     [/\bMilwaukee\b/g, 'a tool maker'], [/\bOTC\b/g, 'a tool maker'], [/\bFoxwell\b/g, 'a tool maker'], [/\bMidtronics\b/g, 'a tool maker'],
-    [/\bPico[Ss]cope\b/g, 'lab scope']
+    [/\bPico[Ss]cope\b/g, 'lab scope'], [/\bPico (?:Automotive(?: Diagnostics)?|Technology)\b/g, "a scope maker's channel"], [/\bPico\b/g, 'a scope maker']
   ];
-  var ANY = /POWER PROBE|Power[\s-]?Probe|power[\s-]?probe|Fluke|Bosch|HELLA|Hella|Denso|DENSO|Delphi|Snap-?[oO]n|SNAP-ON|Blue-?Point|Mac Tools|Matco|Autel|Topdon|TOPDON|Thinkcar|Launch X-?431|Launch Tech|Innova|Klein|Milwaukee|\bOTC\b|Foxwell|Midtronics|Pico[Ss]cope/;
-  function clean(s) { if (!s || !ANY.test(s)) return s; MAP.forEach(function (m) { s = s.replace(m[0], m[1]); }); return s; }
+  // third-party YouTube titles shown verbatim (founder: no YouTube changes); never rewritten
+  var KEEP = ['Picoscope Basics Part 1 (scale, time base and trigger settings)'];
+  var ANY = /POWER PROBE|Power[\s-]?Probe|power[\s-]?probe|Fluke|Bosch|HELLA|Hella|Denso|DENSO|Delphi|Snap-?[oO]n|SNAP-ON|Blue-?Point|Mac Tools|Matco|Autel|Topdon|TOPDON|Thinkcar|Launch X-?431|Launch Tech|Innova|Klein|Milwaukee|\bOTC\b|Foxwell|Midtronics|Pico[Ss]cope|\bPico\b/;
+  function clean(s) { if (!s || !ANY.test(s) || KEEP.indexOf(String(s).trim()) >= 0) return s; MAP.forEach(function (m) { s = s.replace(m[0], m[1]); }); return s; }
   var ATTR = ['title', 'aria-label', 'alt', 'placeholder'];
   function fixEl(el) { ATTR.forEach(function (a) { var v = el.getAttribute && el.getAttribute(a); if (v && ANY.test(v)) el.setAttribute(a, clean(v)); }); }
   function walk(root) {
