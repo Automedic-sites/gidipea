@@ -136,6 +136,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: HD-3D-01
   - Notes: 2026-12-05 Hark. Auth solved (Space JWT `accessToken` minted via huggingface.co works as the user). Blocked by free ZeroGPU limits: TRELLIS.2 asks 360 s/task (> free max); Hunyuan3D-2.1 asks 270 s (178 s left today; resets about 22:45 ET 2026-12-06). No GLB, no three.js, no 3D view; nothing deployed for 3D. Details + exact errors: tools/hd-art/README.md.
 
+- [ ] **HD-TOOLS-01 · Studio-made HD tool art (scan tool, power probe, multimeter, tray)** · Status: in progress · Owner: Hark · P1 (founder, 2026-12-05)
+  - What: founder add-on: make the in-sim tools look studio-made and realistic, matching the HD car art. Generated unbranded HD art (Hark's built-in generator) as the material of the existing tool parts (meter housing, knob, jacks, probes; scan tool housing; power probe; tray icons); every live value, display text, hotspot and button stays HTML / SVG on top. Same HD pref (localStorage gdp-car-hd) and save-data rule as the car; vector stays fallback. Labelled illustrative.
+  - Files: new public/sim-preview/hd-tools.css + hd-tools.js, img/hd/tools/, index.html (2 links), tests/test_hdtools.py.
+  - Acceptance: REMOVE NOTHING; gold scanner-only; tools 287, pprobe 43, frc 65, gameux, adaptive etc. pass; tap targets >= 44/46 px; 0 console errors; iPad portrait / landscape no overlap; page weight before / after; before / after shots in human-review/hdtools/.
+  - Depends on: HD-3D-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
