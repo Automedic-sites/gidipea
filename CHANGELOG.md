@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-06 · Hark · CAR-CLARITY-01 + OWNER-LINK-01 (record) · Cloudflare Pages PREVIEW deploy f937e1bb (NOT main, NOT Netlify; founder review first)
+- One preview deploy of the tested tree (tag save-carclarity-final-2026-12-06, commit 4e1ccc7; upload dir work/cf-carclarity = byte-identical copy of `public/`): `python3 work/wr/cf_pages_deploy.py work/cf-carclarity gidipea preview` -> deployment `f937e1bb-f731-41a1-92dc-cb9674a216d7`, https://f937e1bb.gidipea.pages.dev (Shop Bay: /sim-preview/). curl: car-clarity.js, car-stage.js, owner-config.js, img/hd/engine-i4.webp served (200), byte-equal to the repo. Google sign-in on this preview URL needs the domain in Firebase Authorized domains (founder).
+
 ## 2026-12-06 · Hark · CAR-CLARITY-01 + OWNER-LINK-01 · Car view clarity (crisp zoom, declutter, collapse + Clear view); owner portal link
 - **CAR-CLARITY-01** (founder on iPad: "car view blurry when zoomed, everything jumbled, let me minimize things"). New `public/sim-preview/car-clarity.css` + `car-clarity.js` (index.html: 1 link + 1 script, loaded last); hooks in `car-stage.js` and `hd.css`; `img/hd/engine-i4.webp` re-masked (`tools/hd-art/mask_lettering.py`).
   - Crisp zoom: camera animates with a CSS scale then commits (svg redrawn at its real size, translate only, `will-change` only while moving), so vectors / labels / dots are sharp at every zoom. Raster art is fixed-resolution (no real 2x / 3x source exists: the generator caps at 1408 px), so past the point where it would be upscaled (source px per device px < 0.6) the stage swaps that layer to the crisp vector drawing (`data-hdz` vec / vec2) and back on the whole car. iPad swaps at about 1.5x; 1x desktop rarely.

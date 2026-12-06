@@ -10,9 +10,10 @@ Updated: 2026-12-06 ET by Hark (CAR-CLARITY-01 + OWNER-LINK-01). Founder rule: r
 - **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
 
 - **Live (production)**: Netlify `6b13eb216179bde2d5fd3027` (PP-02). Cloudflare Pages main: `cb9f8c1a` (UI-IPAD). Nothing newer is on main.
-- **Newest preview**: `8f063658-1dce-420d-b062-d22e4c2947e0`, https://8f063658.gidipea.pages.dev/sim-preview/ = HD-TOOLS-01 (+ HD-3D-01, UX-GAME-01). Not main, not Netlify.
+- **Newest preview**: `f937e1bb-f731-41a1-92dc-cb9674a216d7`, https://f937e1bb.gidipea.pages.dev/sim-preview/ = CAR-CLARITY-01 + OWNER-LINK-01 (+ HD-TOOLS-01, HD-3D-01, UX-GAME-01). Not main, not Netlify.
+- Previous preview: `8f063658` = HD-TOOLS-01.
 - **Older previews** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
-- **Repo**: `main` branch. Latest tag: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
+- **Repo**: `main` branch. Latest tag: `save-carclarity-final-2026-12-06` (CAR-CLARITY-01 + OWNER-LINK-01; full suite pass). GitHub branch `role/visual` holds this work (PR to main pending founder). Before that: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
 
 ## NOW (2026-12-06): CAR-CLARITY-01 done, OWNER-LINK-01 done
@@ -62,8 +63,9 @@ Done:
 - Phone <= 600, tablet 601-1199, desktop >= 1200; tap targets >= 44 px (46 where tests require); 0 console errors.
 
 ## Open founder decisions
-- GitHub push (Automedic-sites/gidipea): not done. This session had no `github-pat` credential bound (the shell reported "Credential not found: github-pat"), and GitHub is not connected. Once it is bound, run from the repo: `git remote add origin https://github.com/Automedic-sites/gidipea.git && git push -u origin main && git push origin --tags` (secret scan already clean: only the Firebase web config; largest file 14.7 MB).
-- Approve preview 8f063658 (tool art) for main.
+- GitHub: CAR-CLARITY-01 + OWNER-LINK-01 pushed to branch `role/visual` (not main); founder / Art & Site lead opens and merges the PR. Older note: GitHub push (Automedic-sites/gidipea): not done. This session had no `github-pat` credential bound (the shell reported "Credential not found: github-pat"), and GitHub is not connected. Once it is bound, run from the repo: `git remote add origin https://github.com/Automedic-sites/gidipea.git && git push -u origin main && git push origin --tags` (secret scan already clean: only the Firebase web config; largest file 14.7 MB).
+- Approve preview f937e1bb (car clarity + owner link) and 8f063658 (tool art) for main.
+- Owner portal: set the real `OWNER_PORTAL_URL` and the future owner email in `public/owner-config.js` (see OWNER-PORTAL.md); add the portal domain to Firebase Authorized domains.
 - HD-3D-02: wait for tomorrow's free quota and allow one Hunyuan3D-2.1 run (licence excludes EU / UK / South Korea), or buy HF PRO (paid) so TRELLIS.2 (MIT) can run, or drop 3D.
 - HD-TOOLS-01: approve the tool art (preview), or keep the vector tools as default.
 - ROLES.md: assign people to the three OPEN lanes.
