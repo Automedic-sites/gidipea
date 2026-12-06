@@ -1,8 +1,10 @@
 > **New here? Read [ROLES.md](ROLES.md) first, pick an open role.**
+>
+> **Owner portal integration (for the AI / person building it): read [OWNER-PORTAL.md](OWNER-PORTAL.md).**
 
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-06 ET by Hark (CAR-CLARITY-01 + OWNER-LINK-01). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
 
 ## Current state
 - **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
@@ -13,6 +15,17 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 - **Repo**: `main` branch. Latest tag: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
 
+## NOW (2026-12-06): CAR-CLARITY-01 done, OWNER-LINK-01 done
+- **CAR-CLARITY-01** (founder on iPad: car blurry when zoomed, everything jumbled, wants to minimize things). New `public/sim-preview/car-clarity.css` + `car-clarity.js` (index.html: one link + one script, loaded last), hooks in `car-stage.js` and `hd.css`, `img/hd/engine-i4.webp` re-masked.
+  - **Crisp zoom**: the camera animates with a CSS scale, then commits: the svg is redrawn at its real size (translate only), so vectors / labels / dots re-render sharp (no stretched bitmap, no permanent `will-change`). Raster art has a fixed resolution (the generator gives at most 1408 px wide; no real 2x / 3x source exists), so past a zoom where it would be upscaled (source px per device px < 0.6) the stage swaps that layer to the crisp vector drawing (`data-hdz="vec"`: body + bay art; `"vec2"`: engine sprite too) and back on the whole car. iPad: swap at about 1.5x; 1x desktop rarely. `GDPCarStage.clarity()` / `setThreshold()` for tests. How to get real hi-res art later: `tools/hd-art/README.md`.
+  - **Declutter**: hotspot dots keep about 4-6 px on screen at every zoom; dots closer than ~12 px merge into one ringed dot until zoomed in (all still pickable); zone labels hide once zoomed; under-floor driveline / exhaust clipped to bay + rear in HD and the dashed tank outline tucked away in HD (pump spot stays) = no x-ray through the painted cabin; an HD dash rail with module chips puts the dash dots on drawn parts; fake lettering on the I4 block painted out (`tools/hd-art/mask_lettering.py`).
+  - **Minimize**: 46 px minimize on Job card, Torque's tip (+ Ask), Key bar, Tool area, Next-action bar, reading window, dash lamps, build plate; meter symbol legend is a `<details>`. Collapsed = slim bar / chip that restores in one tap (summary shown: complaint, Torque's line, key, tool, lit-lamp count). Remembered per session (`sessionStorage["gdp-cc"]`). **Clear view** (stage bar) collapses all of it, tucks the bars away, grows the stage (full width on iPad landscape / desktop); "Show all" or picking a tool restores the previous layout. Nothing removed (hints, safety notes, spec citations still in the DOM). Phone only: the decorative ignition dial (aria-hidden) gives its room to the key minimize button.
+  - Page weight (iPad portrait 820x1180, job + meter, `human-review/carclarity/shoot.py`): 2.29 MB before, 2.32 MB after (+24 KB: car-clarity css/js, owner files). Zooming loads nothing extra.
+  - Shots: `/workspace/work/human-review/carclarity/before|after/` (phone, ipad, ipadL, desktop: job, stage, zoom engine, zoom dash, zoom cabin floor, meter, clear view); side-by-sides `compare-ipad-zoom-engine.png`, `compare-ipadL-clear-view.png`.
+- **OWNER-LINK-01**: "Owner portal" link for owners only (client-side visibility). ONE config file `public/owner-config.js` (`OWNER_PORTAL_URL` default `/portal/` placeholder; `OWNER_EMAILS` = ntginvests@gmail.com, automedicflorida1@gmail.com + a marked empty slot for the future owner email). `public/owner-link.js` shows the link in the lesson site's account menu and the Shop Bay HUD; the lesson site's Firebase block calls `GDPOwner.set(email)` on sign-in / sign-out (Firebase config and sign-in flow unchanged). **How to set the real URL / owner email and why real access control must live on the portal: [OWNER-PORTAL.md](OWNER-PORTAL.md).**
+- Tests: see CHANGELOG (new `tests/test_carclarity.py`, `tests/test_owner.py`, both in the default run; ports 8831 / 8833 added to the FRC-21 guard; `tests/test_tools.py` battery-zoom check now reads the committed zoom, same intent).
+- Pick up: nothing in progress. Open: real 2x art (regenerate at >= 2816 px), founder review of the preview.
+
 ## NOW (2026-12-05 23:20 ET): HD-3D-02 blocked, HD-TOOLS-01 done, ROLES.md added
 - **ROLES.md** (new): three lanes (Media, Game, Art & Site), all OPEN. New people: claim a role there first, then tasks in TEAM-CHECKLIST.md.
 - **HD-3D-02 (blocked, nothing shipped)**: auth works (Space JWT `accessToken` from `https://huggingface.co/api/spaces/<id>/jwt`; scripts `tools/hd-art/trellis_try2.py` / `hunyuan_try.py`, mode `jwta`). Free ZeroGPU limits block it: TRELLIS.2 asks 360 s per task (above the free max, so it never works on a free account); Hunyuan3D-2.1 asks 270 s, and today's free quota had 178 s left (reset about 22:45 ET 2026-12-06). Exact errors and fixes: `tools/hd-art/README.md`. No GLB, no three.js, no 3D view.
@@ -20,7 +33,6 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 - Pick up: nothing in progress. To redo the tool art: regenerate `/workspace/work/hdtools-src/hdt-*.png`, run `python3 tools/hd-art/build_tools.py`, then `python3 tests/test_hdtools.py`.
 
 ## Coordination (shared files: sim.js, sim-preview/index.html, the engine)
-- Hark (CAR-CLARITY-01), 2026-12-05/06: `public/sim-preview/index.html` (2 links: car-clarity.css / car-clarity.js), `car-stage.js` (crisp camera + zoom swap + declutter hooks), `hd.css`. Until CAR-CLARITY-01 is done.
 - Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
@@ -61,5 +73,6 @@ Done:
 - Deploy freeze on main / Netlify still on.
 
 ## Known issues
-- HD art is generated and illustrative: the cabin interior in the art does not match the vector dash modules exactly (dash dots sit near, not on, the painted parts). Labels already say "illustrative location".
-- Under-floor parts (exhaust, driveline, tank) draw semi-transparent over the HD cabin (x-ray), whereas the vector view tucks them under the cabin.
+- HD art is generated and illustrative, and raster: zoomed past its resolution the stage shows the vector drawing (CAR-CLARITY-01) instead of the painted look. Real 2x art needs a new generation at >= 2816 px wide.
+- (fixed in CAR-CLARITY-01) dash dots off the painted parts; under-floor x-ray through the HD cabin; I4 block lettering.
+- Owner portal link is visibility only; the portal does not exist yet (`/portal/` placeholder 404s).
