@@ -20,7 +20,8 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 - Pick up: nothing in progress. To redo the tool art: regenerate `/workspace/work/hdtools-src/hdt-*.png`, run `python3 tools/hd-art/build_tools.py`, then `python3 tests/test_hdtools.py`.
 
 ## Coordination (shared files: sim.js, sim-preview/index.html, the engine)
-- (none open) Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
+- Hark (CAR-CLARITY-01), 2026-12-05/06: `public/sim-preview/index.html` (2 links: car-clarity.css / car-clarity.js), `car-stage.js` (crisp camera + zoom swap + declutter hooks), `hd.css`. Until CAR-CLARITY-01 is done.
+- Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
 Done:

@@ -18,7 +18,13 @@
    fault engine: lamps lit or dark, dash warning lamps, corroded battery post, cooling fan dead / stuck on, rough-idle shake.
    HD-3D-01 (2026-12-05): HD art mode (default once loaded; "HD" toggle in the bar, line drawing when off). Generated, unbranded,
    illustrative images in img/hd/ (car-plan, bay-plan, engine-i4/v6/v8) traced from this drawing, so hotspots, zoom and picks are
-   unchanged; the job's lamps, corrosion, fan state, driveline, shifter, TCM, labels and hotspot dots stay vector, on top. Styles: hd.css. */
+   unchanged; the job's lamps, corrosion, fan state, driveline, shifter, TCM, labels and hotspot dots stay vector, on top. Styles: hd.css.
+   CAR-CLARITY-01 (2026-12-05): crisp zoom. The camera animates with a CSS scale, then COMMITS: the svg is redrawn at its real
+   size (width = 1000 * fit * zoom, translate only), so vectors, labels and dots re-render sharp instead of a stretched bitmap.
+   Raster art has a fixed resolution, so past a zoom where it would be upscaled (source px per device px < HDZ) the stage swaps
+   that layer to the vector drawing (data-hdz="vec": body + bay art; "vec2": engine sprite too) and back when zoomed out.
+   Declutter: hotspot dots keep one on-screen size at every zoom, zone labels hide once zoomed in, under-floor parts are clipped
+   to the bay / rear in HD (no x-ray through the painted cabin), and an HD dash rail puts the dash dots on drawn modules. */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -161,8 +167,19 @@
     return '<clipPath id="' + NS + 'Shell"><path d="' + shell + '"/></clipPath>' +
       '<linearGradient id="' + NS + 'BayFadeG" x1="0" y1="0" x2="1" y2="0"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<mask id="' + NS + 'BayFade" maskUnits="userSpaceOnUse" x="30" y="14" width="320" height="392"><rect x="30" y="14" width="320" height="392" fill="url(#' + NS + 'BayFadeG)"/></mask>' +
+      // CAR-CLARITY-01: under-floor parts show only outside the painted cabin in HD (bay x < 346, rear x > 790)
+      '<clipPath id="' + NS + 'UF" clipPathUnits="userSpaceOnUse"><rect x="0" y="-80" width="346" height="580"/><rect x="790" y="-80" width="260" height="580"/></clipPath>' +
       '<g class="cs-hd"><image class="cs-hd-car" href="img/hd/car-plan.webp" x="0" y="-62.5" width="1000" height="545.45" preserveAspectRatio="none"/>' +
       '<g clip-path="url(#' + NS + 'Shell)"><image class="cs-hd-bay" href="img/hd/bay-plan.webp" x="30" y="14" width="319.6" height="392" preserveAspectRatio="none" mask="url(#' + NS + 'BayFade)"/></g></g>';
+  }
+  // CAR-CLARITY-01: in HD the painted dash does not line up with the module spots, so a slim drawn instrument-panel rail with
+  // one chip per dash module sits on the art (HD body mode only; the vector car already draws these parts)
+  function hdDash() {
+    var m = [[392, 300, 'IPC'], [420, 250, 'BCM'], [424, 196, 'GWM'], [400, 210, 'HVAC'], [404, 150, 'ACM'], [398, 320, 'PDC-I'], [418, 350, 'DLC'],
+      [402, 290, 'IGNSW'], [402, 278, 'IMMO'], [420, 318, 'APP'], [420, 290, 'BPP'], [420, 304, 'CPP'], [420, 120, 'AB-PS'], [424, 230, 'XFER-SW']];
+    return '<g class="cs-hdd" aria-hidden="true"><rect x="382" y="104" width="54" height="262" rx="10" class="cs-hdd-rail"/>' +
+      m.map(function (q) { return '<rect x="' + (q[0] - 7) + '" y="' + (q[1] - 5) + '" width="14" height="10" rx="2.5" class="cs-hdd-chip"/>'; }).join('') +
+      '<circle cx="392" cy="300" r="13" class="cs-hdd-ring"/><rect x="384" y="306" width="28" height="26" rx="4" class="cs-hdd-box"/><rect x="408" y="342" width="22" height="14" rx="3" class="cs-hdd-box"/></g>';
   }
   function lamp(id, inner) { return '<g class="cs-lp on" data-lamp="' + id + '">' + inner + '</g>'; }
   function svg(v) {
@@ -224,6 +241,7 @@
       '<rect x="470" y="86" width="96" height="84" rx="16" fill="' + g('Seat') + '" class="cs-ol"/><path d="M486 98v60M550 98v60" class="cs-stitch"/>' +
       '<rect x="640" y="78" width="82" height="264" rx="18" fill="' + g('Seat') + '" class="cs-ol"/><path d="M656 96v228M706 96v228" class="cs-stitch"/>' +
       '<rect x="476" y="190" width="150" height="40" rx="10" fill="' + g('Black') + '" stroke="#0E0F11" stroke-width="2"/><rect x="546" y="198" width="28" height="24" rx="4" fill="' + g('Mod') + '" class="cs-ol"/></g>' +
+      hdDash() +
       lamp('DOME', '<circle cx="600" cy="210" r="70" fill="' + g('Dome') + '" class="cs-glow"/><rect x="590" y="202" width="20" height="16" rx="4" class="cs-lens cs-lens-w"/>') +
       // panel gaps, door handles, fuel door
       '<g class="cs-b"><path d="M440 22V40M612 20V40M728 20V44M440 380V398M612 380V400M728 376V400" class="cs-gap"/>' +
@@ -315,21 +333,59 @@
     if (len * A <= view) return (view - len * A) / 2 - a0 * A;
     return Math.min(-a0 * A, Math.max(view - (a0 + len) * A, t));
   }
+  var zc = 1, ctok = 0, ctimer = 0, HDZ = 0.6; // zc = zoom the svg is currently drawn at (committed); HDZ = swap threshold
+  var SRC = { car: 1408 / 1000, eng: 1033 / 164.77 }; // HD art source pixels per svg unit (car-plan / engine sprites)
+  function dpr() { return Math.max(1, window.devicePixelRatio || 1); }
+  function dens(z) { var k = s0 * z * dpr(); return { car: SRC.car / k, eng: SRC.eng / k }; }
+  // CAR-CLARITY-01: which HD layers stay raster at zoom z (attribute removed = all HD art shown)
+  function hdzFor(z) { var d = dens(z); return d.eng < HDZ ? 'vec2' : d.car < HDZ ? 'vec' : ''; }
+  function setHdz(z) { if (!host) return; var v = hdzFor(z); if (v) host.setAttribute('data-hdz', v); else host.removeAttribute('data-hdz'); }
+  // dots keep about the same on-screen radius at every zoom (4 px on the whole car, up to 6 px zoomed in; a bit less on a phone).
+  // Dots closer than ~12 px on screen merge into one ringed dot (.grp) until the camera zooms in far enough to part them;
+  // the hidden ones are still picked by a tap (nearest() works from the spots, not the drawn dots) and a crowded tap zooms first.
+  function dotR(z) {
+    var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return;
+    var k = s0 * z, px = Math.min(6, 3.4 + z * .65) - (window.innerWidth <= 600 ? .5 : 0), r = (px / k).toFixed(2), gap = 12 / k, shown = [];
+    svgEl.querySelectorAll('.cs-hs circle').forEach(function (c) {
+      var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'), rep = null;
+      for (var i = 0; i < shown.length; i++) { var dx = shown[i].x - x, dy = shown[i].y - y; if (dx * dx + dy * dy < gap * gap) { rep = shown[i]; break; } }
+      if (rep) { rep.n++; c.classList.add('cs-hs-x'); } else { shown.push({ x: x, y: y, n: 0, el: c }); c.classList.remove('cs-hs-x'); }
+      c.setAttribute('r', r); c.style.r = r + 'px';
+    });
+    shown.forEach(function (d) { d.el.classList.toggle('grp', d.n > 0); if (d.n) d.el.setAttribute('data-n', d.n + 1); else d.el.removeAttribute('data-n'); });
+  }
+  function commit(z, tx, ty, tok) {
+    if (tok !== ctok || !cam) return;
+    cam.classList.add('instant'); cam.style.width = (W * s0 * z).toFixed(2) + 'px';
+    cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)'; mark.style.setProperty('--z', 1); zc = z;
+    cam.style.willChange = 'auto'; void cam.offsetWidth; if (!RM.matches) cam.classList.remove('instant');
+    setHdz(z); host.dataset.crisp = '1';
+  }
   function apply(c, instant) {
     if (!cam) return;
     var v = host.querySelector('.cs-view'), vw = v.clientWidth, vh = v.clientHeight;
     if (!vw || !vh) return; // hidden (job screen not shown yet): the ResizeObserver applies it once the stage has a size
-    s0 = Math.max(.05, Math.min(vw / BOX[2], vh / BOX[3]));
-    cam.style.width = (W * s0).toFixed(2) + 'px';
+    var s1 = Math.max(.05, Math.min(vw / BOX[2], vh / BOX[3]));
+    if (Math.abs(s1 - s0) > 1e-4) { s0 = s1; instant = true; } // the fit changed (resize): redraw at once
     // side room beside the whole car: the dash lamps and build plate sit there; with no room the dash moves into the bar
     var room = (vw - BOX[2] * s0) / 2, d = host.querySelector('#cs-dash'), bar = host.querySelector('.cs-bar');
     host.dataset.room = room >= 140 ? 'side' : '';
     if (d && bar) { var inBar = room < 120; if (inBar && d.parentNode !== bar) bar.insertBefore(d, bar.querySelector('#cs-read')); else if (!inBar && d.parentNode === bar) host.insertBefore(d, bar); d.classList.toggle('inbar', inBar); }
-    var z = c.z, A = s0 * z, tx = axis(vw, BOX[0], BOX[2], A, c.x), ty = axis(vh, BOX[1], BOX[3], A, c.y);
-    cam.classList.toggle('instant', !!instant || RM.matches);
-    cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + z + ')';
+    var z = c.z, A = s0 * z, tx = axis(vw, BOX[0], BOX[2], A, c.x), ty = axis(vh, BOX[1], BOX[3], A, c.y), tok = ++ctok;
+    if (z > 1.3) host.dataset.zoomed = '1'; else delete host.dataset.zoomed;
+    clearTimeout(ctimer); dotR(z);
     mark.style.left = (c.x / W * 100) + '%'; mark.style.top = (c.y / H * 100) + '%';
-    mark.classList.toggle('hidden', !c.mark); mark.style.setProperty('--z', z);
+    mark.classList.toggle('hidden', !c.mark);
+    if (instant || RM.matches || Math.abs(z - zc) < 1e-3 && !cam.style.transform) { commit(z, tx, ty, tok); }
+    else {
+      // zooming in: swap to the crisp layer first; zooming out: swap back to the art after the move lands
+      if (z > zc) setHdz(z);
+      cam.classList.remove('instant'); cam.style.willChange = 'transform'; host.dataset.crisp = '';
+      cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (z / zc).toFixed(4) + ')';
+      mark.style.setProperty('--z', z / zc);
+      var done = function (e) { if (e && e.target !== cam) return; cam.removeEventListener('transitionend', done); commit(z, tx, ty, tok); };
+      cam.addEventListener('transitionend', done); ctimer = setTimeout(done, 700);
+    }
     if (c.mark && !RM.matches) { mark.classList.remove('ping'); void mark.offsetWidth; mark.classList.add('ping'); }
   }
   function overLabel() {
@@ -355,7 +411,7 @@
     var g = svgEl.querySelector('.cs-hs'); if (g) g.remove();
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cs-hs');
     g.innerHTML = picks.map(function (id) { var p = LOC[id]; return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" data-part="' + id + '"/>'; }).join('');
-    svgEl.appendChild(g); return picks.length;
+    svgEl.appendChild(g); if (cur) dotR(cur.z); return picks.length;
   }
   function nearest(cx, cy) {
     var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl || !picks.length) return null;
@@ -418,5 +474,5 @@
   function lampState(id) { var e = host && host.querySelector('.cs-lp[data-lamp="' + id + '"]'); return e ? e.getAttribute('data-state') : null; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

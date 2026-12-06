@@ -266,8 +266,9 @@ def run_car(b):
         results[f'{L} approximate locations (non-HV)'] = f'{exact[1]} of {exact[0]}'
         tap(pg, '#t-meter', touch)
         pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(700)
-        tf = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transform")
-        check(f'{L} picking the battery zooms the camera', tf != 'none' and 'matrix(1, 0, 0, 1' not in tf and pg.get_attribute('#car-stage', 'data-focus') == 'BAT', tf)
+        # CAR-CLARITY-01: after the move the camera is redrawn at its real size (wider svg, translate only), so check the zoom itself
+        tf = pg.evaluate("(()=>{const c=GDPCarStage.clarity(), v=document.querySelector('#car-stage .cs-view'), cam=document.getElementById('cs-cam'); return [c.z, cam.getBoundingClientRect().width / v.clientWidth];})()")
+        check(f'{L} picking the battery zooms the camera', tf[0] > 1.5 and tf[1] > 1.5 and pg.get_attribute('#car-stage', 'data-focus') == 'BAT', tf)
         check(f'{L} label names the spot', 'Battery' in txt(pg, '#cs-lbl'), txt(pg, '#cs-lbl'))
         dur = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transitionDuration")
         check(f'{L} camera move <= 600 ms', all(float(d.strip().rstrip('s')) <= 0.6 for d in dur.split(',')), dur)

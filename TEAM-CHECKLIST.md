@@ -149,6 +149,10 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: zoom swap + collapse tests; engine / car data untouched; full suite passes; page weight before / after (iPad portrait); before / after shots in human-review/carclarity/; one CF preview at the end.
   - Depends on: HD-3D-01, HD-TOOLS-01
 
+- [ ] **OWNER-LINK-01 · Owner portal link (owners only, client-side visibility)** · Status: in progress · Owner: Hark · P1 (founder, 2026-12-06)
+  - What: the founder's separate owner portal (built elsewhere, same domain family automedic.autos) gets a pathway from the lesson site and the Shop Bay: `public/site-config.js` (OWNER_PORTAL_URL, default relative `/portal/` placeholder; OWNER_EMAILS) and an "Owner portal" link in the account / profile area, shown only when the Firebase-signed-in user's email is in OWNER_EMAILS. Client-side visibility only: real access control must live on the portal.
+  - Acceptance: relative link by default; >= 46 px target; 0 console errors; Firebase sign-in unchanged; test added.
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
