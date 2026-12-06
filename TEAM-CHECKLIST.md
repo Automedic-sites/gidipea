@@ -155,21 +155,28 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: relative link by default; >= 46 px target; 0 console errors; Firebase sign-in unchanged; test added.
   - Notes: 2026-12-06 Hark. Config moved to ONE file public/owner-config.js (future-owner empty slot); owner-link.js; OWNER-PORTAL.md for the portal builder. tests/test_owner.py 47/47.
 
-- [ ] **TOUCH-PAN-01 · Car view owns touch: drag pans, pinch zooms (iPad)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+- [x] **TOUCH-PAN-01 · Car view owns touch: drag pans, pinch zooms (iPad)** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
   - What: founder on iPad Safari: one-finger drag in the car view scrolls the page instead of moving the car, so parts (e.g. the alternator) can't be reached, even in Clear view. The car stage must own its gestures: pointer events + touch-action none on the stage; one-finger drag pans, two-finger pinch zooms around the pinch centre, double-tap zooms in / out, taps on hotspots still work (tap vs drag threshold); pan clamped; 46 px recenter / fit button; page still scrollable outside the car (phones: scroll margin / handle); no iOS bounce / page zoom while gesturing. Mouse drag + wheel / trackpad zoom on desktop. Keep crisp zoom swap and collapse. REMOVE NOTHING.
   - Files: public/sim-preview/ (new touch-pan.js / touch-pan.css + small hooks), tests/test_touchpan.py, scripts/test-all.sh.
   - Acceptance: Playwright touch tests (drag pans car not page, pinch zoom, tap hotspot after pan, alternator + every hotspot reachable at max zoom on iPad portrait / landscape, phone, desktop); full suite passes; 0 console errors; one CF preview at the end.
   - Depends on: CAR-CLARITY-01
+  - Notes: 2026-12-06 Hark. touch-pan.js/css + car-stage.js live/settle hooks: drag pans, pinch zooms around its centre, double-tap, 46 px recenter, clamp, max 6x, iOS gesture/bounce blocked on the stage only, grip strip + max height on touch screens, mouse drag + wheel / ctrl-wheel. tests/test_touchpan.py (also SECTION-FOCUS-01). No momentum.
 
-- [ ] **SECTION-FOCUS-01 · Section view switch: Car | Wiring | Tools | Both** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+- [x] **SECTION-FOCUS-01 · Section view switch: Car | Wiring | Tools | Both** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
   - What: founder wants to minimize whole sections: view ONLY the wiring diagram (car hidden) or ONLY the car (wiring hidden) and swap. A 46 px segmented control collapses whole sections and gives the chosen one the full width / height; choice remembered per session; the wiring diagram gets the same touch pan / pinch / recenter as the car and stays crisp zoomed. Keep Clear view and per-panel minimize. REMOVE NOTHING.
   - Files: public/sim-preview/ (new section-focus.js / .css), diagram-tools.js (small), tests/test_touchpan.py.
   - Depends on: TOUCH-PAN-01, CAR-CLARITY-01
+  - Notes: 2026-12-06 Hark. section-focus.js/css: Car | Wiring | Tools | Both (46 px radios), full width / height for the chosen section, session memory gdp-sf, tool-pick rules; wiring sheet touch parity + crisp. Clear view + minimize kept. tests/test_touchpan.py.
 
-- [ ] **TOOL-SHAPE-01 · Real tool silhouettes (not rectangles)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+- [x] **TOOL-SHAPE-01 · Real tool silhouettes (not rectangles)** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
   - What: founder: tools look square and unnatural. Scan tool = handheld with molded side grips, rounded bumpers, screen up top, keys below, cable port on top (gold trim, scanner only, no brands); multimeter = rounded rubber holster, tapered corners, rotary dial, jacks at bottom, probe leads; power probe = long wand with tip and clip lead; test light = pick-style handle with wire and clip; wrench / others their real shapes. SVG / CSS clip-path or mask around the existing art + shaped shadows; readouts / buttons stay HTML and aligned; tray icons use the same silhouettes. Tap targets >= 46 px; 0 console errors; REMOVE NOTHING.
   - Files: public/sim-preview/ (new tool-shape.css / tool-shape.js), tests/test_toolshape.py, human-review/toolshape/ before / after.
   - Depends on: HD-TOOLS-01
+  - Notes: 2026-12-06 Hark. tool-shape.js/css: SVG clip paths + shaped shadows (meter holster + leads, scan handheld + grips + port, probe wand + plate, test light pick, wiring / repair plates), tray silhouettes. tests/test_toolshape.py. Shots human-review/toolshape/.
+
+- [x] **TOOL-NAMES-01 · No trademarked names; invented Gidipea tool names** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: remove brand names (Power Probe, Fluke, Snap-on, Autel, Bosch ...) from everything players see; Power Probe -> Circuit Probe; Gidipea <name> <XX-n> names on tool labels + tool bar tooltips; web sanity check; test that fails on brand names in user-facing strings.
+  - Notes: 2026-12-06 Hark. Names: Pulse DV-7, GildScan GS-9, TipRunner CP-4, GlowPick TL-1, LoomMap WD-3, Repair Kit RK-2 (placeholder). Collisions + replacements in CHANGELOG. Lessons reworded; brand-filter.js for frozen engine / data text; one YouTube title kept verbatim (founder decision). tests/test_toolshape.py.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.

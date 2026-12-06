@@ -72,6 +72,10 @@ public/                   EVERYTHING the website serves (this folder is what get
                           (Job card > Verify > Diagnose > Repair > Verify fix > Payout), one next action in the tool hotbar (#gx-next)
                           with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
     car-clarity.css / .js CAR-CLARITY-01: minimize controls on every panel around the car, Clear view, session memory (loaded last)
+    touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
+    section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
+    tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
+    brand-filter.js       TOOL-NAMES-01: rewrites real brand names in engine / data text on screen (loaded first; data files unchanged)
     hd.css                HD-3D-01: HD art mode for the car stage (generated, illustrative art in img/hd/; vector car one tap away via the HD toggle)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
                           full screen, Apple Pencil marks / hover / precise pins

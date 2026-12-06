@@ -84,7 +84,7 @@ def run_dmm(b):
         part(pg, 'pb', 'F10', 'F10', touch)
         tap(pg, '#dial-host [data-dial="C"]', touch)
         tap(pg, '#pb [data-pt="F10:in"]', touch); tap(pg, '#pb [data-pt="F10:out"]', touch); pg.wait_for_timeout(100)
-        check(f'{L} continuity good fuse beeps', 'BEEP' in txt(pg, '#ann-mode') and float(txt(pg, '#lcd-v')) < 20 and 'Fluke' in txt(pg, '#dmm-note'), (txt(pg, '#ann-mode'), txt(pg, '#lcd-v')))
+        check(f'{L} continuity good fuse beeps', 'BEEP' in txt(pg, '#ann-mode') and float(txt(pg, '#lcd-v')) < 20 and 'beeper' in txt(pg, '#dmm-note') and 'Fluke' not in txt(pg, '#dmm-note'), (txt(pg, '#ann-mode'), txt(pg, '#lcd-v'), txt(pg, '#dmm-note')))  # TOOL-NAMES-01: the threshold note stays, the brand name is gone
         if lab == 'ipad': shot(pg, '#dmm', 'dmm-continuity-ipad.png')
         # ohms on the open injector: OL, no beep in continuity, out of spec (judging unchanged)
         part(pg, 'pb', 'INJ2', 'INJ2', touch)

@@ -138,6 +138,9 @@ with sync_playwright() as pw:
     ck('daily fix challenge counted', p.evaluate("GDPPlayer.tally().fix")==1)
     ck('toast shown', p.locator('.gp-toast').count()>=1, p.locator('.gp-toast').count())
     p.screenshot(path=OUT+'6-win-ipad.png')
+    # level-up pops 1.7 s after the win (sim.js finish); wait for it instead of racing it (2026-12-06: the race made this flaky)
+    try: p.wait_for_selector('#ov-lvlup:not(.hidden)', timeout=2500)
+    except Exception: pass
     if p.is_visible('#ov-lvlup'): p.click('#lu-ok')
     p.click('#w-lvlpick button[data-lvl=tech]')
     ck('next-job level switch', 'Tech' in p.inner_text('#w-next'), p.inner_text('#w-next'))

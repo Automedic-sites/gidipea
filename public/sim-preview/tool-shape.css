@@ -28,7 +28,7 @@ html[data-hdt="1"] .ts-shell[data-shape="meter"]>.dmm{border-width:20px 22px 30p
 .ts-top{position:absolute;left:50%;top:0;width:120px;height:40px;margin-left:-60px;z-index:2;pointer-events:none}
 .ts-top svg{position:absolute;left:0;top:-22px;width:120px;height:40px;overflow:visible}
 .ts-cable{fill:none;stroke:#16181B;stroke-width:6;stroke-linecap:round}
-.ts-port{position:absolute;left:50%;top:8px;width:46px;height:16px;margin-left:-23px;background:linear-gradient(180deg,#3A3D43,#16181B);border:2px solid #C9A45C;border-bottom:0;-webkit-clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.ts-port{position:absolute;left:50%;top:3px;width:46px;height:15px;margin-left:-23px;background:linear-gradient(180deg,#3A3D43,#16181B);border:2px solid #C9A45C;border-bottom:0;-webkit-clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
 @media (max-width:520px){.ts-shell[data-shape="scan"]{padding:18px 8px 0}.ts-grip{width:18px}}
 
 /* ---------- CIRCUIT PROBE: a wand, not a box; name plate under it ---------- */
