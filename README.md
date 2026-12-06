@@ -65,6 +65,7 @@ public/                   EVERYTHING the website serves (this folder is what get
     gameux.css / .js      UX-GAME-01: game HUD layer, loaded LAST: crisp radii + one button system, objective tracker in the HUD
                           (Job card > Verify > Diagnose > Repair > Verify fix > Payout), one next action in the tool hotbar (#gx-next)
                           with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
+    hd.css                HD-3D-01: HD art mode for the car stage (generated, illustrative art in img/hd/; vector car one tap away via the HD toggle)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
                           full screen, Apple Pencil marks / hover / precise pins
     gdp-fault-engine.js   SERVED COPY of the fault engine (must equal vehicle/engine/gdp-fault-engine.js)
@@ -98,7 +99,9 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_visual.py          VIS-01/02: car fills its stage, headlight-out lamp dark then lit after the fix, corrosion, variants, dash (port 8802)
   test_gameux.py          UX-GAME-01: tracker + next action walk the whole job loop, reaction in the strip, no LCD overlap, radii, keys (port 8807)
   car_visuals_map.js      VIS-02 report: which jobs show a visible symptom on the car (node tests/car_visuals_map.js)
+  test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
   shots.py                screenshot helper (python3 tests/shots.py after)
+tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served
 scripts/
   check-sync.sh           verifies the two engine/data copies are identical
   sync-engine.sh          copies vehicle/ engine + data into public/sim-preview/, then checks
