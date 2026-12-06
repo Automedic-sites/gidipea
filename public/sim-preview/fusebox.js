@@ -2,7 +2,7 @@
    What: the under-hood box (PDC-U) and the interior panel (PDC-I), drawn from the car data (fuses[].box, rating_a,
    description, supply; relays[].box). Lid legend, mini fuses coloured by rating with two top test points each, relays,
    pull-and-inspect with a visible intact / broken link, and a test light.
-   Who uses it: sim.js opens it (GDPFuseBox.open) from the Multimeter and Power Probe boards and passes callbacks.
+   Who uses it: sim.js opens it (GDPFuseBox.open) from the Multimeter and Circuit Probe boards and passes callbacks.
    Every reading and every intact / blown verdict comes from the fault engine through those callbacks; this file only draws.
    Layout is deterministic (fuses sorted by id) so screenshots are stable. Motion honours prefers-reduced-motion. */
 (function () {
@@ -49,13 +49,13 @@
   function render() {
     var b = state.box, box = BOXES.filter(function (x) { return x.id === b; })[0];
     $('fbx-tabs').innerHTML = BOXES.map(function (x) { return '<button type="button" class="chip' + (x.id === b ? ' on' : '') + '" data-box="' + x.id + '" aria-pressed="' + (x.id === b) + '">' + x.name + ' · ' + x.id + '</button>'; }).join('');
-    $('fbx-modes').innerHTML = [['meter', 'Meter (RED lead)'], ['light', 'Test light'], ['pprobe', 'Power Probe tip']].map(function (m) { return '<button type="button" data-mode="' + m[0] + '" role="radio" aria-checked="' + (state.mode === m[0]) + '" class="' + (state.mode === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('');
+    $('fbx-modes').innerHTML = [['meter', 'Meter (RED lead)'], ['light', 'Test light'], ['pprobe', 'Circuit Probe tip']].map(function (m) { return '<button type="button" data-mode="' + m[0] + '" role="radio" aria-checked="' + (state.mode === m[0]) + '" class="' + (state.mode === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('');
     var fs = fuses(b), rs = relays(b);
     $('fbx-box').innerHTML = '<div class="fb-boxhead"><b>' + esc(box.name) + ' fuse box · ' + esc(box.id) + '</b><small>' + esc(box.sub) + ' · ' + fs.length + ' fuses' + (rs.length ? ', ' + rs.length + ' relays' : '') + '</small></div>' +
       '<div class="fb-grid">' + fs.map(fuseCell).join('') + rs.map(relayCell).join('') + '</div>' + legend(b);
     $('fbx-help').textContent = state.mode === 'meter' ? 'Tap a test point on top of a fuse: RED lead there, BLACK on chassis ground. Both sides live = fuse good. One side live, one dead = fuse open.' :
       state.mode === 'light' ? 'Test light clipped to chassis ground: tap a test point. It lights where the engine reads at least 1 V (game design threshold).' :
-        'Power Probe tip on a fuse test point: the display reads the voltage, red LED = live.';
+        'Circuit Probe tip on a fuse test point: the display reads the voltage, red LED = live.';
     if (cfg.marks) markPoints();
   }
   function markPoints() {

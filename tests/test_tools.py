@@ -331,7 +331,7 @@ def run_read(b):
         # Power Probe tip on battery +
         tap(pg, '#t-pprobe', touch); pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(100)
         tap(pg, '#pp .fx.pos', touch); pg.wait_for_timeout(200)
-        g = ro_box_ok(pg, L, 'Power Probe', w)
+        g = ro_box_ok(pg, L, 'Circuit Probe', w)  # TOOL-NAMES-01: renamed (was Power Probe)
         on_tool = txt(pg, '#pp-volts')
         check(f'{L} power probe: mirror equals the probe display (display kept)', g and (g['v'] + (' ' + g['u'] if g['u'] else '')) == on_tool.strip(), (g, on_tool))
         pg.evaluate("window.scrollTo(0, document.getElementById('pp-volt').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(350)

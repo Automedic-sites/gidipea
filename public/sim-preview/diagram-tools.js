@@ -113,7 +113,7 @@
         // one finger pans the sheet (the sheet sets touch-action:none so pinch is ours); what the sheet cannot take scrolls the page
         var dx = (t.px == null ? t.x0 : t.px) - t.x, dy = (t.py == null ? t.y0 : t.py) - t.y; t.px = t.x; t.py = t.y;
         var l0 = wrap.scrollLeft, t0 = wrap.scrollTop; wrap.scrollLeft += dx; wrap.scrollTop += dy;
-        var ry = dy - (wrap.scrollTop - t0); if (Math.abs(ry) > 0.5 && !document.body.classList.contains('dia-full-open')) window.scrollBy(0, ry);
+        var ry = dy - (wrap.scrollTop - t0); if (Math.abs(ry) > 0.5 && !document.body.classList.contains('dia-full-open') && !document.body.classList.contains('sf-wiring')) window.scrollBy(0, ry); // SECTION-FOCUS-01: no page chaining when the sheet is the whole view
         e.preventDefault();
       }
       return;

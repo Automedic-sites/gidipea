@@ -353,7 +353,7 @@
     return s + '</svg>';
   }
 
-  // ---------------------------------------------------------------- probe boards (Multimeter: RED + BLACK leads; Power Probe: one tip)
+  // ---------------------------------------------------------------- probe boards (Multimeter: RED + BLACK leads; Circuit Probe: one tip)
   function boardHTML(pp) {
     var FIXED_PTS = [['BAT/POS', 'Battery +', 'pos'], ['BAT/NEG', 'Battery −', 'neg'], ['CHASSIS', 'Chassis ground', 'gnd']];
     var k = pp ? 'pp' : 'pb';
@@ -409,7 +409,7 @@
     var cm = E.cm(S.cm.id), c = E.connectors[id], f = cm.fuseById[id], P = partInfo(id);
     window.GDPCarStage.focus(id, { zone: c && c.zone, owner: c && (cm.connOwner[id] || c.owner), box: f ? f.box : c && c.kind === 'relay' && cm.relayById[id] ? cm.relayById[id].box : null, title: P ? P.title : null });
   }
-  // CAR-02 (2026-12-05): a tap on a part of the car opens that part on the meter (or the Power Probe if it is in hand) right
+  // CAR-02 (2026-12-05): a tap on a part of the car opens that part on the meter (or the Circuit Probe if it is in hand) right
   // next to the car, and the page stays where it is: the car stage zooms instead. Fuse boxes open the fuse box overlay.
   function pickFromCar(id) {
     if (!job || !S) return;
@@ -499,8 +499,8 @@
     return res.r;
   }
 
-  // ---------------------------------------------------------------- Power Probe
-  // PP-01 (2026-12-05): the tip READS like a real Power Probe: the voltage of the point to battery negative (the probe's own
+  // ---------------------------------------------------------------- Circuit Probe
+  // PP-01 (2026-12-05): the tip READS like a real Circuit Probe: the voltage of the point to battery negative (the probe's own
   // ground clip), from the engine (S.resolveProbe + S.probe, same check and same log as a meter lead on that point).
   // LED thresholds are GAME DESIGN, not a sourced spec: red when the tip sees >= 1 V, green when the engine says the node is
   // wired to ground (or the tip is on chassis / battery −) and reads under 0.1 V, no LED otherwise (open / floating).
@@ -518,7 +518,7 @@
       if (!rs || rs.error) r = { available: false, value: null, note: (rs && rs.error) || 'The probe cannot read that point.' };
       else if (bill && !job.closed) {
         // billed like a meter reading (KIND_COST), logged in the work notes; the key stays where the tech put it
-        var e = Object.assign({}, entryFor(rs.tp)); e.cond = null; e.leads = [pt, 'BAT/NEG']; e.title = 'Power Probe read: ' + e.title;
+        var e = Object.assign({}, entryFor(rs.tp)); e.cond = null; e.leads = [pt, 'BAT/NEG']; e.title = 'Circuit Probe read: ' + e.title;
         if (opts.unplug) e.unplug = opts.unplug; else e.unplug = null;
         var res = measure(e, function (cond, o) { return S.probe(pt, 'BAT/NEG', 'V', cond, o); }); r = res ? res.r : null;
       } else { try { r = S.probe(pt, 'BAT/NEG', 'V', st.key, opts); } catch (err) { r = { available: false, value: null, note: err.message }; } }
@@ -544,7 +544,7 @@
     $('pp-led-r').setAttribute('aria-label', 'red LED ' + (led === 'red' ? 'on' : 'off')); $('pp-led-g').setAttribute('aria-label', 'green LED ' + (led === 'green' ? 'on' : 'off'));
     var pv = $('pp-volt'); pv.dataset.led = led;
     if (pt && r && !RM.matches) { pv.classList.remove('settle'); void pv.offsetWidth; pv.classList.add('settle'); }
-    if (pt && r) { var ps = roSplit(txt); roShow({ tool: 'Power Probe', label: 'Tip volts', value: ps[0], unit: ps[1], state: state, tone: led === 'red' ? 'pos' : led === 'green' ? 'gnd' : '', where: ptLabel(pt) + ' · key ' + KEY[st.key] }); }
+    if (pt && r) { var ps = roSplit(txt); roShow({ tool: 'Circuit Probe', label: 'Tip volts', value: ps[0], unit: ps[1], state: state, tone: led === 'red' ? 'pos' : led === 'green' ? 'gnd' : '', where: ptLabel(pt) + ' · key ' + KEY[st.key] }); }
   }
   function ppApply(mode) {
     if (!S || !job || job.closed) return;
@@ -555,11 +555,11 @@
     var out = $('pp-out'); out.className = 'pp-out ' + (r.breaker_tripped ? 'trip' : r.result === 'runs' ? 'ok' : r.result === 'refused' ? 'trip' : '') + (r.damage_risk ? ' warn' : '');
     $('pp-amps').textContent = r.breaker_tripped ? 'TRIP' : r.result === 'refused' ? '----' : (r.amps_text || '0.0 A');
     $('pp-state').textContent = r.breaker_tripped ? 'BREAKER TRIPPED · reset' : r.result === 'refused' ? 'NOT APPLIED' : (mode === 'power' ? '+12 V ON TIP' : 'GROUND ON TIP');
-    var pa = roSplit($('pp-amps').textContent); roShow({ tool: 'Power Probe', label: mode === 'power' ? '+ Power applied · amps' : '− Ground applied · amps', value: pa[0], unit: pa[1], state: $('pp-state').textContent, tone: r.breaker_tripped || r.damage_risk ? 'out' : '', where: ptLabel(pt) });
+    var pa = roSplit($('pp-amps').textContent); roShow({ tool: 'Circuit Probe', label: mode === 'power' ? '+ Power applied · amps' : '− Ground applied · amps', value: pa[0], unit: pa[1], state: $('pp-state').textContent, tone: r.breaker_tripped || r.damage_risk ? 'out' : '', where: ptLabel(pt) });
     var icons = (r.ran || []).map(function (x) { return '<li class="ran ' + esc(x.kind) + '"><i class="ico ' + (/^FAN/.test(x.component) ? 'fan' : x.component === 'FP' ? 'pump' : x.kind === 'lamp' ? 'lamp' : x.kind === 'relay_coil' ? 'relay' : 'coil') + '"></i><b>' + esc(x.label) + '</b> ' + esc(x.verb) + '<small>' + h1(x.amps) + ' A' + (x.basis === 'design' ? ' (typical)' : '') + '</small></li>'; }).join('');
     $('pp-res').innerHTML = (r.warning ? '<p class="pp-warn">' + esc(r.warning) + ' <b>−10 pts</b></p>' : '') + (icons ? '<ul class="pp-ran">' + icons + '</ul>' : '') + '<p>' + esc(r.note || '') + '</p>';
     var resTxt = r.breaker_tripped ? 'breaker tripped' : r.result === 'refused' ? 'not applied' : r.ran.length ? r.ran.map(function (x) { return x.label + ' ' + x.verb; }).join(', ') + ', ' + r.amps_text : 'nothing ran, 0.0 A';
-    note('Power Probe: ' + (mode === 'power' ? '+12 V' : 'ground') + ' on ' + esc(ptLabel(pt)) + ' <span class="t">' + esc(KEY[st.key]) + '</span> → <b' + (r.breaker_tripped ? ' class="out"' : '') + '>' + esc(resTxt) + '</b>' + (r.damage_risk ? ' <b class="out">damage risk −10 pts</b>' : ''), 0.1);
+    note('Circuit Probe: ' + (mode === 'power' ? '+12 V' : 'ground') + ' on ' + esc(ptLabel(pt)) + ' <span class="t">' + esc(KEY[st.key]) + '</span> → <b' + (r.breaker_tripped ? ' class="out"' : '') + '>' + esc(resTxt) + '</b>' + (r.damage_risk ? ' <b class="out">damage risk −10 pts</b>' : ''), 0.1);
     var pc = r.breaker_tripped || r.damage_risk ? 'out' : r.result === 'runs' ? 'in' : 'na';
     setPill('pin:' + (/\//.test(pt) ? pt : pt.split(':')[0]), (r.breaker_tripped ? 'TRIP' : r.amps_text || '') + ' · ' + (r.breaker_tripped ? 'short' : r.ran && r.ran.length ? r.ran[0].verb.split(' ')[0] : 'no response'), pc);
     if (r.damage_risk) say(r.warning + ' That costs 10 points.');
@@ -573,7 +573,7 @@
   // Test points FUSE:<id>/in and /out to chassis (key as set), pull + inspect = the ohms check across the fuse (FUSE:<id>, key off),
   // relays = the bench test (RELAY:<id>). All billed and logged through measure() like any other check.
   // The engine has no "fuse removed" state, so pull + inspect is a read-only inspection and the fuse goes back in automatically.
-  // Test light threshold (lights at >= 1 V) is GAME DESIGN, the same as the Power Probe red LED (PP_RED_V).
+  // Test light threshold (lights at >= 1 V) is GAME DESIGN, the same as the Circuit Probe red LED (PP_RED_V).
   var fbMarks = {};
   function fbNum(r) { return r && r.available !== false && typeof r.value === 'number'; }
   function fbHtml(pt, r, extra) {
@@ -600,7 +600,7 @@
       roShow({ tool: 'Test light', label: 'Clipped to chassis ground', value: lit ? 'ON' : 'OFF', unit: '', state: fbNum(r) ? (lit ? 'Lamp lit: power here' : 'Lamp dark: no power here') : 'No reading at this point', tone: lit ? 'pos' : fbNum(r) ? '' : 'na', where: ptLabel(pt) + ' · key ' + KEY[st.key] });
     }
     if (fbNum(r)) fbMarks[pt] = r.value >= PP_RED_V ? 'live' : 'dead';
-    return { html: fbHtml(pt, r, mode === 'light' ? (lit ? 'test light ON' : 'test light off') : mode === 'meter' ? 'RED here, BLACK on chassis' : 'Power Probe tip'), lit: lit };
+    return { html: fbHtml(pt, r, mode === 'light' ? (lit ? 'test light ON' : 'test light off') : mode === 'meter' ? 'RED here, BLACK on chassis' : 'Circuit Probe tip'), lit: lit };
   }
   function fbPull(id) {
     if (!S || !job || job.closed) return null;
@@ -975,7 +975,7 @@
     ['empty', 'meter', 'scan', 'diagram', 'pprobe', 'repair'].forEach(function (p) { $('p-' + p).classList.toggle('hidden', (t || 'empty') !== p); });
     if (!job) return;
     if (t === 'meter') tipOnce('meter', job.lvl === 'master' ? 'Meter ready.' : 'Tap a cavity to place the RED lead, then the BLACK lead. Or pick a test from the list. I set the key for each test.');
-    if (t === 'pprobe') tipOnce('pprobe', job.lvl === 'master' ? 'Power Probe ready.' : 'Power Probe: touch a point, then press + Power or − Ground to run a part. Never on module pins or sensor wires: that can burn them out.');
+    if (t === 'pprobe') tipOnce('pprobe', job.lvl === 'master' ? 'Circuit Probe ready.' : 'Circuit Probe: touch a point, then press + Power or − Ground to run a part. Never on module pins or sensor wires: that can burn them out.');
     if (t === 'scan') scanBoot();
     if (t === 'scan' && job) carFocus('DLC');
     if (t === 'scan') tipOnce('scan', job.lvl === 'master' ? 'Scan tool connected.' : 'Press SCAN. Codes point to a circuit, not a part.');
@@ -1007,7 +1007,7 @@
       if (job && !job.closed && st.pb.red && st.pb.black) { pbRead(); return; }
       $('lcd-v').textContent = '----'; $('lcd-u').textContent = k === 'V' ? 'V' : 'Ω'; $('ann-mode').textContent = DIAL_ANN[k];
       $('dmm-j').textContent = ''; $('dmm-j').className = 'pill'; $('dmm-spec').textContent = '';
-      $('dmm-note').textContent = k === 'C' ? 'Continuity: the meter beeps when the resistance between the leads is under ' + window.GDPDmm.CONT_BEEP_OHM + ' Ω (Fluke 115/117 beeper spec). Resistance tests are key off, part unplugged.' : '';
+      $('dmm-note').textContent = k === 'C' ? 'Continuity: the meter beeps when the resistance between the leads is under ' + window.GDPDmm.CONT_BEEP_OHM + ' Ω (a common handheld-meter beeper spec). Resistance tests are key off, part unplugged.' : '';
       $('dmm-where').textContent = 'Place the RED and BLACK leads.';
     } else if (k === 'off') {
       $('lcd-v').textContent = ''; $('lcd-u').textContent = ''; $('ann-mode').textContent = 'OFF'; $('dmm-j').textContent = ''; $('dmm-j').className = 'pill'; $('dmm-spec').textContent = ''; $('dmm-note').textContent = '';
@@ -1021,7 +1021,7 @@
     $('dmm-where').textContent = k === 'A' ? 'Amps (A)' : 'AC volts (V~)';
     if (st.pb.red && st.pb.black) roShow({ tool: 'Multimeter', label: DIAL_ANN[k], value: '----', unit: k === 'A' ? 'A' : 'V~', state: 'No value on this car yet', tone: 'na', where: k === 'A' ? 'Amps (A)' : 'AC volts (V~)' });
     $('dmm-note').textContent = k === 'A'
-      ? 'This training car does not model current through the meter yet, so the display shows ---- instead of a made-up number. Measuring amps puts the meter in series with the circuit (red lead in the A jack). Use V⎓ or Ω for now; the Power Probe shows load current when it runs a part.'
+      ? 'This training car does not model current through the meter yet, so the display shows ---- instead of a made-up number. Measuring amps puts the meter in series with the circuit (red lead in the A jack). Use V⎓ or Ω for now; the Circuit Probe shows load current when it runs a part.'
       : 'This training car does not model AC volts on this circuit yet, so the display shows ---- instead of a made-up number. Use V⎓ (DC volts) for this car\'s 12 V circuits.';
     if (job && st.pb.red && st.pb.black) say(job.lvl === 'master' ? 'No reading in that dial position.' : 'Wrong dial position for this car: there is no ' + (k === 'A' ? 'amps' : 'AC volts') + ' value to read. Turn the dial to V⎓ or Ω.');
   }
@@ -1474,7 +1474,7 @@
     var fill = $('w-xpfill'); fill.style.transition = 'none'; fill.style.width = (newLvl > oldLvl ? 0 : lvlPct(oldXp)) + '%'; void fill.offsetWidth; fill.style.transition = ''; setTimeout(function () { fill.style.width = lvlPct(TX) + '%'; }, 250);
     var br = '<dt>Diagnosis score (path ' + Math.round(s.coverage * 100) + '%, order ' + Math.round(s.order * 100) + '%)</dt><dd>' + (won ? s.score : '-') + '</dd>';
     if (s.wasted_checks) br += '<dt>Extra checks: ' + s.wasted_checks + ' (already in the score)</dt><dd class="neg">−' + Math.min(30, s.wasted_checks * 3) + '</dd>';
-    if (s.unsafe_probes) br += '<dt>Unsafe Power Probe use: ' + s.unsafe_probes + ' (already in the score)</dt><dd class="neg">−' + s.unsafe_probes * 10 + '</dd>';
+    if (s.unsafe_probes) br += '<dt>Unsafe Circuit Probe use: ' + s.unsafe_probes + ' (already in the score)</dt><dd class="neg">−' + s.unsafe_probes * 10 + '</dd>';
     if (job.comebacks) br += '<dt>Comebacks: ' + job.comebacks + ' (already in the score)</dt><dd class="neg">−' + job.comebacks * 10 + '</dd>';
     if (hintCost) br += '<dt>Hints from Torque (' + job.hints + ')</dt><dd class="neg">−' + hintCost + '</dd>';
     if (overPen) br += '<dt>Over book time by ' + h1(over) + ' h</dt><dd class="neg">−' + overPen + '</dd>';
@@ -1486,7 +1486,7 @@
     $('w-fix').textContent = 'Fix: ' + (rv.repair || repairPlain(rv.fix[0])) + (rv.required_codes && rv.required_codes.length ? ' Codes it set: ' + rv.required_codes.join(', ') + '.' : '');
     var done = doneSet(), did = rv.solution_path.map(function (p) { var ok = !!done[p.tp]; return '<li class="' + (ok ? 'ok' : 'miss') + '">' + (ok ? '' : 'Missed: ') + esc(stepLabel(p)) + (p.condition ? ' <span class="hint">(key ' + esc(KEY[p.condition]) + ')</span>' : '') + '</li>'; });
     if (s.wasted_checks) did.push('<li class="info">' + s.wasted_checks + ' check' + (s.wasted_checks === 1 ? '' : 's') + ' that did not narrow it down. Each one cost shop time.</li>');
-    if (s.unsafe_probes) did.push('<li class="miss">Power Probe on a module pin or sensor wire ' + s.unsafe_probes + ' time' + (s.unsafe_probes === 1 ? '' : 's') + '. In a real car that can burn out parts.</li>');
+    if (s.unsafe_probes) did.push('<li class="miss">Circuit Probe on a module pin or sensor wire ' + s.unsafe_probes + ' time' + (s.unsafe_probes === 1 ? '' : 's') + '. In a real car that can burn out parts.</li>');
     did.unshift(job.verified ? '<li class="' + (job.verified.first ? 'ok' : 'info') + '">' + (job.verified.first ? 'Verified the complaint first.' : 'Verified the complaint (next time, before the first test).') + '</li>' : '<li class="info">Tip: verify the complaint first. Turn the key and see it for yourself.</li>');
     if (job.comebacks) did.push('<li class="miss">' + job.comebacks + ' wrong repair' + (job.comebacks === 1 ? '' : 's') + '. Prove the fault before you fix it.</li>');
     else if (won) did.push('<li class="ok">Right repair, first time.</li>');
@@ -1524,7 +1524,7 @@
     if (!won) return 'Keys back is not the end. Read what was wrong, then go get the next one.';
     if (job.comebacks) return 'Fixed, but that comeback stung. Prove it on the meter before you swap parts.';
     if (job.hints && job.lvl !== 'apprentice') return 'Good fix. Try the next one without my whispers.';
-    if (s.unsafe_probes) return 'Fixed. Keep that Power Probe off module pins and sensor wires.';
+    if (s.unsafe_probes) return 'Fixed. Keep that Circuit Probe off module pins and sensor wires.';
     if (n <= pathN + 1 && job.hours <= job.book) return 'Clean diagnosis. Only ' + nw + ' test' + (n === 1 ? '' : 's') + '.';
     if (job.hours > job.book) return 'Got it fixed. Book was ' + h1(job.book) + ' h, so plan your tests a bit tighter.';
     return 'Fixed in ' + nw + ' tests. A tighter plan gets you the third star.';
@@ -1555,7 +1555,7 @@
   // ---------------------------------------------------------------- tutorial (first run, 4 steps)
   var TUT = [
     ['#ticket', 'Read the ticket', 'This is the repair order: who the customer is, what car it is, and what they say is wrong.'],
-    ['#tray', 'Grab a tool', 'Scan Tool reads codes. Multimeter: tap pins to place the red and black leads. Power Probe runs a part. Wiring Diagrams show where to probe. Repair fixes what you proved.'],
+    ['#tray', 'Grab a tool', 'Scan Tool reads codes. Multimeter: tap pins to place the red and black leads. Circuit Probe runs a part. Wiring Diagrams show where to probe. Repair fixes what you proved.'],
     ['#clock', 'Watch the clock', 'Every check bills shop time. Finish near the book time and skip guesswork for more stars and XP.'],
     ['#t-repair', 'Fix it once', 'Only repair what your tests proved. A wrong repair is a comeback: points lost, time added and your streak resets.']
   ];

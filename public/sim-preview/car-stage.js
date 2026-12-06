@@ -24,7 +24,8 @@
    Raster art has a fixed resolution, so past a zoom where it would be upscaled (source px per device px < HDZ) the stage swaps
    that layer to the vector drawing (data-hdz="vec": body + bay art; "vec2": engine sprite too) and back when zoomed out.
    Declutter: hotspot dots keep one on-screen size at every zoom, zone labels hide once zoomed in, under-floor parts are clipped
-   to the bay / rear in HD (no x-ray through the painted cabin), and an HD dash rail puts the dash dots on drawn modules. */
+   to the bay / rear in HD (no x-ray through the painted cabin), and an HD dash rail puts the dash dots on drawn modules.
+   TOUCH-PAN-01 (2026-12-06): live() / settle() / view() / toCar() let touch-pan.js drag, pinch and wheel-zoom the camera (max 6x). */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -392,6 +393,27 @@
     var v = look && look.variant; if (!v || !v.name) return 'Gidipea Reference Vehicle · plan view';
     return 'Gidipea Reference Vehicle · ' + v.name.split(',')[0] + ' · ' + v.drive + ' · ' + TRANS[v.trans] + ' · generic body, illustrative';
   }
+  // TOUCH-PAN-01 (2026-12-06): a live camera for finger / mouse gestures (touch-pan.js). live(x, y, z) moves the camera at
+  // once (a transform on the drawn svg, no transition); settle() then commits it sharp (the CAR-CLARITY-01 crisp redraw + HD
+  // swap). The centre is clamped with the same rule as apply(), so the car can never be dragged out of the stage.
+  var ZMIN = 1, ZMAX = 6;
+  function clampC(x, y, z) {
+    var v = host.querySelector('.cs-view'), A = s0 * z;
+    function cl(view, a0, len, pt) { return (view / 2 - axis(view, a0, len, A, pt)) / A; }
+    return [cl(v.clientWidth, BOX[0], BOX[2], x), cl(v.clientHeight, BOX[1], BOX[3], y)];
+  }
+  function live(x, y, z) {
+    if (!cam || !host) return null; var v = host.querySelector('.cs-view'), vw = v.clientWidth, vh = v.clientHeight; if (!vw || !vh) return null;
+    z = Math.max(ZMIN, Math.min(ZMAX, z)); var c = clampC(x, y, z), A = s0 * z;
+    cur = { x: c[0], y: c[1], z: z, mark: false }; ++ctok; clearTimeout(ctimer);
+    var tx = axis(vw, BOX[0], BOX[2], A, c[0]), ty = axis(vh, BOX[1], BOX[3], A, c[1]);
+    cam.classList.add('instant'); cam.style.willChange = 'transform'; host.dataset.crisp = '';
+    cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (z / zc).toFixed(4) + ')';
+    mark.classList.add('hidden'); if (z > 1.3) host.dataset.zoomed = '1'; else delete host.dataset.zoomed;
+    if (z > zc) setHdz(z); host.dataset.focus = '';
+    return cur;
+  }
+  function settle() { if (cur) apply(cur, true); }
   function overview() { cur = { x: BOX[0] + BOX[2] / 2, y: H / 2, z: 1, mark: false }; apply(cur); if (lbl) lbl.textContent = overLabel(); if (host) host.dataset.focus = ''; }
   function focus(id, meta) {
     if (!host || !id) return null;
@@ -474,5 +496,5 @@
   function lampState(id) { var e = host && host.querySelector('.cs-lp[data-lamp="' + id + '"]'); return e ? e.getAttribute('data-state') : null; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { live: live, settle: settle, toCar: toCar, view: function () { return cur ? { x: cur.x, y: cur.y, z: cur.z, fit: s0, zmax: ZMAX } : null; }, clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

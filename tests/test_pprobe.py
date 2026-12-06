@@ -59,7 +59,7 @@ def run(b, label, touch):
     check(f'{L} tip on Battery + reads ~12 V', v.endswith(' V') and 11.5 < float(v.split()[0]) < 13.5, v)
     check(f'{L} Battery + lights the red LED only', led(pg) == [True, False], led(pg))
     check(f'{L} tip read is billed like a meter test', pg.evaluate("window.__sim.job.tests") == t0 + 1 and pg.evaluate("window.__sim.job.hours") > h0, (t0, h0))
-    check(f'{L} tip read logged in work notes', 'Power Probe read' in pg.text_content('#notes'), pg.text_content('#notes')[-200:])
+    check(f'{L} tip read logged in work notes', 'Circuit Probe read' in pg.text_content('#notes'), pg.text_content('#notes')[-200:])  # TOOL-NAMES-01: tool renamed (was Power Probe)
     check(f'{L} pp-res names the reading', 'reads' in pg.inner_text('#pp-res'), pg.inner_text('#pp-res'))
     if touch:
         pg.evaluate("document.getElementById('pp-out').scrollIntoView({block:'center'})"); pg.wait_for_timeout(400)

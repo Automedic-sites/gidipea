@@ -1,0 +1,23 @@
+/* Gidipea Shop Bay: the car view owns its gestures (TOUCH-PAN-01, 2026-12-06). Loaded after car-clarity.css. See touch-pan.js. */
+/* the car stage takes every finger gesture itself (drag pans the car, pinch zooms it); no page scroll / zoom starts on it */
+.car-stage .cs-view{touch-action:none;-ms-touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.car-stage.tp-drag .cs-view{cursor:grabbing}
+.car-stage .cs-view svg,.car-stage .cs-view image{-webkit-user-drag:none}
+/* recenter / fit: 46 px, top-right over the car, only once zoomed / panned */
+.tp-fit{position:absolute;right:8px;top:8px;z-index:6;width:46px;height:46px;min-width:46px;min-height:46px;display:grid;place-items:center;padding:0;border-radius:12px;border:1.5px solid #D3C9B8;background:rgba(255,253,249,.94);color:#16181B;box-shadow:0 4px 12px -4px rgba(22,24,27,.35);cursor:pointer;touch-action:manipulation;opacity:0;visibility:hidden;transition:opacity .18s}
+.tp-fit svg{width:22px;height:22px}
+.tp-fit.tp-on{opacity:1;visibility:visible}
+.tp-fit:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tp-fit{transition:none}}
+/* grip strip under the car: touch screens only; it always scrolls the page (the car keeps the finger) */
+.tp-grip{display:none}
+@media (pointer:coarse){
+  .tp-grip{display:flex;align-items:center;justify-content:center;gap:8px;height:24px;touch-action:pan-y;color:#7A7368;font:600 11px var(--sans,Inter,system-ui,sans-serif);border-top:1px dashed #DCD2C1;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(22,24,27,.035) 6px 7px)}
+  .tp-grip i{width:34px;height:4px;border-radius:3px;background:#C8BFB0}
+  /* the stage never fills the whole screen on a touch device: there is always page above / below to scroll with */
+  .car-stage .cs-view{max-height:calc(100vh - var(--hud-h,56px) - 120px);max-height:calc(100svh - var(--hud-h,56px) - 120px)}
+}
+/* wiring sheet: grab cursor for mouse drag-to-pan; Fit (recenter) and zoom buttons at 46 px */
+.sheet-wrap:not(.trace-on){cursor:grab}
+.sheet-wrap.tp-drag{cursor:grabbing;user-select:none}
+#p-diagram .zoom .zb .btn{min-width:46px;min-height:46px}

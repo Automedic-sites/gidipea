@@ -1,0 +1,27 @@
+/* Gidipea Shop Bay: section view switch (SECTION-FOCUS-01, 2026-12-06). Loaded after touch-pan.css. See section-focus.js.
+   Hidden sections stay in the page (display none while another section is chosen); nothing is removed. */
+.sf-switch{display:flex;align-items:center;gap:4px;margin:0 0 8px;padding:4px;border-radius:14px;background:#EFE9DE;border:1px solid #DCD2C1;width:max-content;max-width:100%}
+.sf-switch .sf-lbl{font:700 11px var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:#7A7368;padding:0 6px 0 8px}
+.sf-switch button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;min-width:46px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:#3A3D43;font:700 13px var(--sans,Inter,system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+.sf-switch button svg{width:18px;height:18px;flex:none}
+.sf-switch button.on{background:#16181B;color:#FFFDF9;box-shadow:0 2px 6px -2px rgba(22,24,27,.5)}
+.sf-switch button:focus-visible{outline:3px solid #E85920;outline-offset:1px}
+@media (max-width:600px){.sf-switch{width:100%}.sf-switch button{flex:1 1 0;padding:0 6px}.sf-switch .sf-lbl{display:none}}
+@media (max-width:380px){.sf-switch button span{display:none}}
+
+/* every focused mode: one column, the chosen section first, a column with nothing left folds away */
+body.sf-on #scr-job .job-grid{grid-template-columns:minmax(0,1fr)!important}
+body.sf-on #scr-job .job-grid>.sf-main{order:-1}
+body.sf-on #scr-job .job-grid>.sf-empty{display:none!important}
+body.sf-on #scr-job .col-left,body.sf-on #scr-job .col-car{position:static!important;max-height:none!important;overflow:visible!important}
+/* the job card, Torque and Ask are tucked away in every focused mode (the per-panel bars too) */
+body.sf-on #ticket,body.sf-on #torque-row,body.sf-on #b-ask,body.sf-on .cc-bar[data-cc="ticket"],body.sf-on .cc-bar[data-cc="torque"]{display:none!important}
+/* CAR only */
+body.sf-car #panel-host,body.sf-car .cc-bar[data-cc="tool"]{display:none!important}
+body.sf-car .car-stage .cs-view{height:var(--sf-stage-h,60vh)!important}
+/* WIRING / TOOLS only: the car is tucked away, the tool panel spans the width */
+body.sf-wiring #car-stage,body.sf-tools #car-stage,body.sf-wiring #ro-dock,body.sf-tools #ro-dock{display:none!important}
+body.sf-wiring #panel-host,body.sf-tools #panel-host{max-width:none}
+body.sf-wiring #panel-host.cc-hide,body.sf-tools #panel-host.cc-hide{display:block!important}
+body.sf-wiring #p-diagram .sheet-wrap{max-height:var(--sf-sheet-h,70vh)!important;height:var(--sf-sheet-h,70vh)}
+body.sf-wiring .cc-bar[data-cc="tool"],body.sf-tools .cc-bar[data-cc="tool"]{display:none!important}

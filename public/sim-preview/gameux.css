@@ -4,7 +4,7 @@
    What this layer does (style only; every element, hint and control is still there):
      1. De-bubble: small radii (chrome 6 px, buttons 5 px, chips / pills 3 px), hard 2 px "edge" depth instead of soft
         glossy blobs, one button system: primary (Go Mango, the one action), secondary (paper + ink line), icon (square).
-        Tools themselves (meter holster, scan tool, Power Probe body, knobs, LEDs, jacks) keep their device shapes.
+        Tools themselves (meter holster, scan tool, Circuit Probe body, knobs, LEDs, jacks) keep their device shapes.
      2. Objective tracker (#gx-trk, built by gameux.js) as the HUD's second row; Torque's corner reaction shows as a
         notification inside that strip, so no floater ever covers the ticket, the tool or the reading.
      3. Hotbar: the tool tray with number keys and an active slot, plus the one highlighted next action (#gx-next).

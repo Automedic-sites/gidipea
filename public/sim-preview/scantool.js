@@ -1,4 +1,4 @@
-/* Gidipea Shop Bay: pro scan tool screens (SCN-01, 2026-12-05), modelled on tablet scanners (Topdon / Thinkcar / Autel style):
+/* Gidipea Shop Bay: pro scan tool screens (SCN-01, 2026-12-05), modelled on tablet scanners (generic tablet-scanner style):
    status bar (VCI link, battery volts at the DLC, clock), breadcrumb, boot screen, vehicle ID, system list with a scan sweep,
    DTC rows with a freeze-frame button, live-data graphs, clear-codes confirm.
    Who uses it: sim.js (scan tool section) calls window.GDPScan to build HTML. It only formats what sim.js hands it:
@@ -17,7 +17,7 @@
   }
   function crumb(parts) { return parts.map(function (p, i) { return '<span' + (i === parts.length - 1 ? ' class="here"' : '') + '>' + esc(p) + '</span>'; }).join('<b aria-hidden="true">›</b>'); }
   function boot(words) {
-    return '<div class="st-boot" aria-live="polite"><img src="gidipea-logo-gold.png" alt="" width="132" height="55"><div class="bt-t">GDP SCAN · OBD-II / CAN</div><div class="bt-bar"><i></i></div><div class="bt-s">Linking to the vehicle… ' + esc(words) + '</div></div>';
+    return '<div class="st-boot" aria-live="polite"><img src="gidipea-logo-gold.png" alt="" width="132" height="55"><div class="bt-t">GILDSCAN GS-9 · OBD-II / CAN</div><div class="bt-bar"><i></i></div><div class="bt-s">Linking to the vehicle… ' + esc(words) + '</div></div>';
   }
   function vehicle(o) {
     return '<div class="st-veh"><div class="vh-h">Vehicle identified</div>' +

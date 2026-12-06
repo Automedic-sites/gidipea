@@ -49,7 +49,9 @@ with sync_playwright() as pw:
         pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'))")
         pg.wait_for_function("document.documentElement.dataset.hdt==='1'", timeout=8000)
         ck(f'{tag} HD tool art on with the car HD art', pg.evaluate("GDPHdTools.on() && GDPCarStage.hd()"))
-        ck(f'{tag} tray icons are the tool photos, svg kept in the DOM', all('tray-' + k in bg(pg, f'#tray .tool[data-tool="{k}"] .tic') for k in ['meter', 'scan', 'pprobe', 'diagram', 'repair']) and pg.evaluate("document.querySelectorAll('#tray .tic svg').length") >= 5)
+        # TOOL-SHAPE-01 (2026-12-06, founder): the tray shows each tool's silhouette (vector, reads at 36-42 px even for thin tools) instead of a
+        # square photo tile; the photo rules stay in hd-tools.css and the old svg stays in the DOM
+        ck(f'{tag} tray icons are the tool silhouettes (old svg kept in the DOM)', pg.evaluate("[...document.querySelectorAll('#tray .tool')].every(t => !!t.querySelector('.tic .ts-ico') && getComputedStyle(t.querySelector('.tic')).backgroundImage === 'none')") and pg.evaluate("document.querySelectorAll('#tray .tic svg:not(.ts-ico)').length") >= 5)
         ck(f'{tag} tray buttons >= 44 px', pg.evaluate(MIN_TAP, '#tray .tool'))
         tap(pg, '#t-meter', touch); pg.wait_for_timeout(300); tap(pg, '#m-list button', touch); pg.wait_for_timeout(900)
         ck(f'{tag} meter housing + jacks + probes use the art', 'meter-frame' in bg(pg, '#dmm') and 'jack-v' in bg(pg, '.jack.red', '::before') and 'probe-red' in bg(pg, '.lead.red i'))

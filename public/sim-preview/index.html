@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="hd.css">
 <link rel="stylesheet" href="hd-tools.css">
 <link rel="stylesheet" href="car-clarity.css">
+<link rel="stylesheet" href="touch-pan.css">
+<link rel="stylesheet" href="section-focus.css">
+<link rel="stylesheet" href="tool-shape.css">
 </head>
 <body>
 <header class="hud" id="hud">
@@ -36,7 +39,7 @@
     <li><b>Read the ticket.</b> What does the customer say is wrong?</li>
     <li><b>Scan</b> for codes. A code points to a circuit, not a part.</li>
     <li><b>Probe.</b> Multimeter: tap a pin for the RED lead, then a pin or ground for the BLACK lead. I set the key for you.</li>
-    <li><b>Power Probe</b> runs a part (pump, fan, relay, lamp). Never on module pins or sensor wires.</li>
+    <li><b>Circuit Probe</b> runs a part (pump, fan, relay, lamp). Never on module pins or sensor wires.</li>
     <li><b>Diagram</b> (top right) is one tap away. Tap a part or pin on it to probe it.</li>
     <li><b>Repair</b> only what you proved. A wrong guess is a comeback.</li>
   </ol>
@@ -167,7 +170,7 @@
         <section class="panel hidden" id="p-meter" aria-label="Multimeter">
           <div class="dmm" id="dmm">
             <div class="dmm-face">
-              <div class="dmm-brand"><span>GDP</span> DIGITAL MULTIMETER</div>
+              <div class="dmm-brand"><span>GIDIPEA</span> PULSE DV-7 · DIGITAL MULTIMETER</div>
               <div class="lcd" id="lcd">
                 <div class="lcd-ann"><span id="ann-mode">DC V</span><span id="ann-cond">KEY OFF</span><span id="ann-auto">AUTO</span></div>
                 <div class="lcd-digits"><span id="lcd-v">----</span></div>
@@ -199,7 +202,7 @@
           </div>
         </section>
 
-        <!-- FUSE BOXES (FUS-01): overlay drawn by fusebox.js, opened from the Multimeter / Power Probe boards -->
+        <!-- FUSE BOXES (FUS-01): overlay drawn by fusebox.js, opened from the Multimeter / Circuit Probe boards -->
         <div class="fbx hidden" id="fbx" role="dialog" aria-modal="true" aria-label="Fuse boxes">
           <div class="fbx-panel">
             <div class="fbx-head"><b>Fuse boxes</b><button type="button" class="btn ghost sq" id="fbx-close" aria-label="Close fuse boxes">✕</button></div>
@@ -238,7 +241,7 @@
                 <div class="st-msg" id="st-msg"></div>
               </div>
             </div>
-            <div class="st-model">GDP SCAN · OBD-II / CAN · GOLD</div>
+            <div class="st-model">GIDIPEA GILDSCAN GS-9 · OBD-II / CAN</div>
             <div class="st-keys">
               <button type="button" class="st-key go" id="b-scan">SCAN<small>0.2 h</small></button>
               <button type="button" class="st-key" id="b-clear">CLEAR<small>0.1 h</small></button>
@@ -261,10 +264,10 @@
           <p class="hint">Pin-by-pin checks (voltage at a pin, continuity, resistance) are in the Multimeter list.</p>
         </section>
 
-        <!-- POWER PROBE -->
-        <section class="panel hidden" id="p-pprobe" aria-label="Power Probe">
-          <div class="pp-tool" aria-hidden="true"><span class="pp-body"><i></i>GDP POWER PROBE</span><span class="pp-clip r">+</span><span class="pp-clip b">−</span></div>
-          <div class="pb" id="pp" aria-label="Apply power or ground with the Power Probe"></div>
+        <!-- CIRCUIT PROBE (was "Power Probe": TOOL-NAMES-01; internal ids stay pprobe) -->
+        <section class="panel hidden" id="p-pprobe" aria-label="Circuit Probe">
+          <div class="pp-tool" aria-hidden="true"><span class="pp-body"><i></i>TIPRUNNER CP-4</span><span class="pp-clip r">+</span><span class="pp-clip b">−</span></div>
+          <div class="pb" id="pp" aria-label="Apply power or ground with the Circuit Probe"></div>
           <p class="explain"><b>Power</b> puts 12 V on the tip; <b>Ground</b> puts ground on it. If the part runs, the part and the rest of its circuit are good. A dead short trips the probe's breaker. Never use it on module pins, sensor signal wires or airbag circuits. Each use: 0.1 h.</p>
         </section>
 
@@ -301,7 +304,7 @@
   <nav class="tray" id="tray" aria-label="Tool tray">
     <button type="button" class="tool" data-tool="meter" id="t-meter"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="5" width="12" height="7" rx="1.5" fill="currentColor"/><circle cx="16" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16" y1="19" x2="18.5" y2="16.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="26.5" r="1.3" fill="currentColor"/><circle cx="20" cy="26.5" r="1.3" fill="currentColor"/></svg></span><span class="tl">Multimeter</span></button>
     <button type="button" class="tool" data-tool="scan" id="t-scan"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 2h16a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6" width="16" height="12" rx="1.5" fill="currentColor"/><circle cx="11" cy="24" r="1.6" fill="currentColor"/><circle cx="16" cy="24" r="1.6" fill="currentColor"/><circle cx="21" cy="24" r="1.6" fill="currentColor"/></svg></span><span class="tl">Scan Tool</span></button>
-    <button type="button" class="tool" data-tool="pprobe" id="t-pprobe"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28l7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="7" width="9" height="17" rx="3" transform="rotate(45 14.5 15.5)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 4l-3 6h4l-3 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 18l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="tl">Power Probe</span></button>
+    <button type="button" class="tool" data-tool="pprobe" id="t-pprobe"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28l7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="7" width="9" height="17" rx="3" transform="rotate(45 14.5 15.5)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 4l-3 6h4l-3 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 18l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="tl">Circuit Probe</span></button>
     <button type="button" class="tool" data-tool="diagram" id="t-diagram"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11h6v10h12M13 16h7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16" r="2" fill="currentColor"/><rect x="21" y="8" width="5" height="5" fill="currentColor"/></svg></span><span class="tl">Wiring Diagrams</span></button>
     <button type="button" class="tool" data-tool="repair" id="t-repair"><span class="tic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 3a7 7 0 0 0-6.6 9.3L4 22.7 9.3 28l10.4-10.4A7 7 0 0 0 29 11l-4.3 4.3-4.6-1.4-1.4-4.6L23 5a7 7 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="tl">Repair</span></button>
   </nav>
@@ -408,6 +411,7 @@
   </div>
 </div>
 
+<script src="brand-filter.js"></script>
 <script src="../owner-config.js"></script>
 <script src="../owner-link.js"></script>
 <script src="../gdp-player.js"></script>
@@ -425,5 +429,8 @@
 <script src="gameux.js"></script>
 <script src="hd-tools.js"></script>
 <script src="car-clarity.js"></script>
+<script src="touch-pan.js"></script>
+<script src="section-focus.js"></script>
+<script src="tool-shape.js"></script>
 </body>
 </html>
