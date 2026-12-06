@@ -21,6 +21,7 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 
 ## Coordination (shared files: sim.js, sim-preview/index.html, the engine)
 - Hark (CAR-CLARITY-01), 2026-12-05/06: `public/sim-preview/index.html` (2 links: car-clarity.css / car-clarity.js), `car-stage.js` (crisp camera + zoom swap + declutter hooks), `hd.css`. Until CAR-CLARITY-01 is done.
+- Hark (CONTENT-01/02, branch `role/content`, worktree `../fbdeploy-content`), 2026-12-06: `public/index.html` (small hooks only: lesson renderer calls into new `gdp-watch.js` / `gdp-forms.js`, one new track in TRACKS, library link). Until CONTENT-02 is merged.
 - Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
