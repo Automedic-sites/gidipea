@@ -14,6 +14,7 @@ Updated: 2026-12-06 ET by Hark (TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 
 - Previous preview: `8f063658` = HD-TOOLS-01.
 - **Older previews** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
 - **Repo**: `main` branch. Latest tag: `save-carclarity-final-2026-12-06` (CAR-CLARITY-01 + OWNER-LINK-01; full suite pass). GitHub branch `role/visual` holds this work (PR to main pending founder). Before that: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
+- **TOUCH-PAN-01 / SECTION-FOCUS-01 / TOOL-SHAPE-01 / TOOL-NAMES-01 preview deploy (2026-12-06)**: `f1a9caca-e79e-468b-95a2-1c74553e198a`, https://f1a9caca.gidipea.pages.dev/sim-preview/. Ignore `737487b2-1b1b-4aa2-96fb-0899da1bfee8` (empty upload, broken). Not main, not Netlify.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
 
 ## NOW (2026-12-06, ~03:00 ET): TOUCH-PAN-01, SECTION-FOCUS-01, TOOL-SHAPE-01, TOOL-NAMES-01 done (branch role/visual)

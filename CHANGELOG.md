@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-06 Preview deploy for touch-pan pass: f1a9caca-e79e-468b-95a2-1c74553e198a (good); 737487b2-1b1b-4aa2-96fb-0899da1bfee8 empty, ignore.
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
