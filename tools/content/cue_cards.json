@@ -1,0 +1,379 @@
+[
+ {
+  "id": "GDP-SHOP-101",
+  "title": "Tire wear reading",
+  "rows": [
+   [
+    "Both edges worn",
+    "Pressure vs placard (cold); slow leak; load",
+    "Running underinflated",
+    "Correct pressure, fix the leak, then reassess the tires"
+   ],
+   [
+    "Center worn",
+    "Pressure vs placard; who set it; tire size",
+    "Running overinflated",
+    "Set to placard; explain sidewall max vs placard"
+   ],
+   [
+    "One shoulder worn",
+    "Ride height, joint and bushing play, bent parts, then camber",
+    "Camber out of range, or the parts that set it",
+    "Repair worn or bent parts, then align to OEM window"
+   ],
+   [
+    "Feathered ribs",
+    "Palm test; tie rod ends, inner tie rods; toe reading",
+    "Toe out of range or loose linkage",
+    "Repair linkage, set toe to OEM spec"
+   ],
+   [
+    "Cupping / scalloping",
+    "Dampers, joint and bearing play, balance, runout",
+    "Uncontrolled bounce or shimmy",
+    "Fix the cause before new tires"
+   ],
+   [
+    "Flat spot",
+    "That corner's brake drag, parking brake, ABS; ask about a hard stop",
+    "Lock-up skid; or long parking",
+    "Repair brake cause; replace tire if unsafe"
+   ],
+   [
+    "Diagonal wipe",
+    "Rear toe, rear bushings, rotation history",
+    "Rear toe or worn bushings (often FWD rears)",
+    "Correct toe or bushings; set a rotation plan"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   4,
+   6,
+   10
+  ],
+  "safety": [
+   "Check pressure with the tires cold, and never exceed the maximum pressure printed on the sidewall when inflating.",
+   "A tire with a bulge, exposed cords or a deep cut is unsafe: do not release the vehicle without telling the customer and recording it.",
+   "Raise and support the vehicle on rated jack stands or lift locks before checking for play or spinning wheels by hand; never work under a vehicle held only by a jack."
+  ]
+ },
+ {
+  "id": "GDP-SHOP-102",
+  "title": "Brake pad wear reading",
+  "rows": [
+   [
+    "Inner pad worn more",
+    "Slide pins and boots; caliper slides by hand; piston retraction; pad in bracket",
+    "Caliper not floating; piston slow to release",
+    "Service or replace slides/caliper per OEM; new pads as an axle set"
+   ],
+   [
+    "Outer pad worn more",
+    "Housing on pins; outer pad ears, abutments and clips; fixed-caliper outer pistons",
+    "Outer pad held on the rotor after release",
+    "Clean abutments, new hardware, repair caliper as verified"
+   ],
+   [
+    "Tapered pad",
+    "Both ends measured; OEM taper limit; abutments; pin bushings; bracket",
+    "Pad not meeting rotor square",
+    "Correct hardware/bracket/caliper; replace pads past limit"
+   ],
+   [
+    "One side worn faster",
+    "That side's piston, slides and hose; rotor temps after a safe drive; pull on braking",
+    "One corner dragging or working harder",
+    "Repair the dragging corner; pads as an axle set"
+   ],
+   [
+    "Front vs rear different",
+    "What is normal for this vehicle; service history; OEM information",
+    "Often by design (brake balance)",
+    "Fault only if outside what is normal; verify first"
+   ],
+   [
+    "Glazed lining",
+    "Signs of drag or overheating; rotor heat marks",
+    "Overheating",
+    "Find the drag; replace pads/rotors as measured"
+   ],
+   [
+    "Contaminated lining",
+    "Caliper seal, wheel cylinder, axle seal, grease",
+    "A leak onto the friction material",
+    "Fix the leak first, then replace the pads as a set"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   4,
+   10
+  ],
+  "safety": [
+   "Always pump the brake pedal until it is high and firm after any brake work, before the vehicle is moved.",
+   "Never blow brake dust off with compressed air. Use a wet-cleaning method or a brake washer and the respirator your shop requires; older or unknown linings may contain asbestos.",
+   "Support the vehicle on lift locks or rated jack stands, never on a jack alone, and chock the wheels that stay on the ground."
+  ]
+ },
+ {
+  "id": "GDP-SHOP-103",
+  "title": "Wheel play checks: 12–6 and 3–9",
+  "rows": [
+   [
+    "Play at 12 and 6",
+    "Rock top/bottom; then repeat with brake applied",
+    "Wheel bearing/hub, ball joints, arm bushings, strut mount",
+    "Split it with the brake; watch each joint"
+   ],
+   [
+    "12–6 play gone with brake on",
+    "Bearing endplay per OEM method",
+    "Wheel bearing or hub more likely",
+    "Measure vs OEM limit; recommend with evidence"
+   ],
+   [
+    "12–6 play stays with brake on",
+    "Watch ball joints and bushings while a helper rocks",
+    "Ball joint or arm bushing",
+    "Load/unload per OEM, dial indicator vs limit"
+   ],
+   [
+    "Play at 3 and 9 (steer axle)",
+    "Hold outer tie rod ends; squeeze inner tie rod boots; rack mounts",
+    "Tie rod end, inner tie rod, rack/gear mounting",
+    "Dry-park check; measure; align after repair"
+   ],
+   [
+    "Play at 3 and 9 (non-steer)",
+    "Toe links, trailing/control-arm bushings, bearing",
+    "Worn link or bushing; bearing",
+    "Verify per OEM; align after repair"
+   ],
+   [
+    "Movement found, any joint",
+    "Design and load; OEM method and limit; boot condition",
+    "Movement alone is not a verdict",
+    "Within limit: record. Beyond: recommend with reading + source"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   6,
+   3,
+   10
+  ],
+  "safety": [
+   "Never work under or rock a wheel on a vehicle held only by a jack. Use rated jack stands at the manufacturer's support points or the lift's locks.",
+   "Chock the wheels that stay on the ground and confirm the vehicle is stable before you push on it.",
+   "Use pry bars gently and keep your face and fingers clear of pinch points between arms, springs and the knuckle."
+  ]
+ },
+ {
+  "id": "GDP-SHOP-104",
+  "title": "Steering & suspension noise clues",
+  "rows": [
+   [
+    "Clunk / knock over bumps",
+    "Bounce + gentle pry: links, arm bushings, ball joint, strut mount, fasteners; exhaust/shields",
+    "Stabilizer link or bushing; worn joint or mount; loose part",
+    "Isolate the part that moves; measure vs OEM; repair what you proved"
+   ],
+   [
+    "Pop / groan turning parked",
+    "Helper turns wheel; listen at strut tops, joints, tie rods, intermediate shaft",
+    "Strut mount bearing; dry joint; tie rod; I-shaft",
+    "Check bulletins; repair verified part"
+   ],
+   [
+    "Click in tight turns under power",
+    "Boots torn? flung grease; road test each direction",
+    "Outer CV joint",
+    "Confirm side; replace joint/axle per OEM"
+   ],
+   [
+    "Clunk / shudder accelerating",
+    "Inner CV movement; engine and transmission mounts",
+    "Inner CV joint or mounts",
+    "Isolate before replacing an axle"
+   ],
+   [
+    "Hum that tracks road speed",
+    "Tread (cupping); play + brake split; spin test; chassis ears; louder in which sweep",
+    "Wheel bearing (outside of the louder turn) or tires",
+    "Confirm with two checks before replacing"
+   ],
+   [
+    "Whine / squeal when steering",
+    "PS fluid level and foam; leaks; belt slip at full lock; EPS bulletins",
+    "Low or aerated fluid; pump; belt slip",
+    "Fix the leak; specified fluid; verify pump/belt"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   3,
+   6,
+   14
+  ],
+  "safety": [
+   "Road test only on a safe, approved route, obeying traffic laws; have a second person take notes or operate chassis ears.",
+   "Support the vehicle on rated jack stands or lift locks before inspecting under it; never work under a vehicle on a jack alone.",
+   "Keep hands, tools and clothing away from rotating axles, belts and fans when the engine or wheels are turning."
+  ]
+ },
+ {
+  "id": "GDP-SHOP-105",
+  "title": "Fluid leak ID by color & location",
+  "rows": [
+   [
+    "Front, behind bumper; thin, sweet, colored",
+    "Coolant level (cold); radiator, hoses, clamps; pressure test per OEM",
+    "Cooling system leak",
+    "Trace to source; repair; specified coolant"
+   ],
+   [
+    "Under engine; amber to black, slick",
+    "Oil level; trace up from pan: drain plug, filter, seals, valve cover",
+    "Engine oil leak",
+    "Clean, run, recheck; repair the highest wet point"
+   ],
+   [
+    "Middle; often red/red-brown, oily",
+    "Transmission level per OEM method; pan, lines, seals",
+    "Transmission fluid leak",
+    "Trace; specified fluid; repair"
+   ],
+   [
+    "At a wheel; clear to amber, slippery",
+    "Brake fluid level; caliper, wheel cylinder, hose; pads",
+    "Brake fluid leak (safety)",
+    "Do not release until diagnosed; inform customer"
+   ],
+   [
+    "Rear center or axle end; thick, sulfur smell",
+    "Differential/axle level per OEM; seals, cover",
+    "Gear oil leak",
+    "Trace; repair seal or cover; refill to spec"
+   ],
+   [
+    "Strong fuel smell; evaporates",
+    "Lines, tank, injectors/rail area, filler; no ignition sources",
+    "Fuel leak (fire risk)",
+    "Stop work; ventilate; follow shop procedure"
+   ],
+   [
+    "Clear water near passenger firewall",
+    "A/C running? no smell, no residue",
+    "A/C condensate (normal)",
+    "Explain it is normal; no repair needed"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   1,
+   6,
+   5
+  ],
+  "safety": [
+   "Wear nitrile gloves and safety glasses when handling any vehicle fluid; wash skin contact off promptly.",
+   "Never open a hot radiator or coolant reservoir cap; let the system cool first.",
+   "Fuel leaks are a fire hazard: no sparks, flames or heat sources, ventilate the area, and follow your shop's procedure before continuing."
+  ]
+ },
+ {
+  "id": "GDP-SHOP-106",
+  "title": "Belt & hose condition",
+  "rows": [
+   [
+    "Cracks, chunks, fraying",
+    "Full length, both sides; belt maker's guidance",
+    "Age, heat, damage",
+    "Replace belt; check tensioner and pulleys"
+   ],
+   [
+    "Ribs worn, few cracks",
+    "Rib-wear gauge (belt maker)",
+    "Normal wear of modern belt material",
+    "Replace when the gauge says worn"
+   ],
+   [
+    "Squeal",
+    "Tensioner marks and steadiness; glazing; contamination; stiff accessory",
+    "Belt slip",
+    "Fix tension/contamination/accessory, then belt"
+   ],
+   [
+    "Chirp / edge wear",
+    "Straightedge alignment; brackets; pulley seating",
+    "Pulley misalignment",
+    "Correct alignment; recheck"
+   ],
+   [
+    "Rumble / growl",
+    "Belt off: spin idlers, tensioner pulley, accessories by hand",
+    "Pulley or tensioner bearing",
+    "Replace the verified part"
+   ],
+   [
+    "Oil or coolant on belt",
+    "Trace the leak above; pressure test per OEM",
+    "Leak onto the belt",
+    "Fix the leak first, then replace the belt"
+   ],
+   [
+    "Hose soft, hard, swollen or crusty",
+    "Squeeze when cool; clamps, bends, chafe points; pressure test",
+    "Internal deterioration or leak",
+    "Replace hose; fix chafe or support"
+   ]
+  ],
+  "note": "A pattern alone does not prove a failed part. Treat each likely cause as a possibility, prove it with the check, and verify against the OEM procedure and specification before you recommend or replace anything.",
+  "cols": [
+   "What you see",
+   "What to check",
+   "Likely cause (verify)",
+   "Next step"
+  ],
+  "worksheets": [
+   6,
+   5,
+   1
+  ],
+  "safety": [
+   "Inspect belts and hoses with the engine off and the key out or the vehicle powered down; never reach near a running belt.",
+   "Electric cooling fans can start with the engine off: keep hands, hair and clothing clear of the fan.",
+   "Never open a hot radiator or coolant reservoir cap; let the system cool first."
+  ]
+ }
+]

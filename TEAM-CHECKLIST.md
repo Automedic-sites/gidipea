@@ -418,6 +418,17 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 - [ ] **LES-01 · Lesson depth expansion** · Status: todo · Owner: · P2 · split each module into several deep lessons; curriculum stays data-driven in gidipea-lessons.js. Every fact cited.
 - [ ] **ILL-01 · Illustration overhaul** · Status: todo · Owner: · P2 · technical-illustration-grade diagrams per lesson (FND-101 first), 2x PNG review, no label overlaps.
 
+## Content (worksheets, shop-floor lessons)
+
+- [x] **CONTENT-01 · Edition 3 worksheets as site downloads** · Status: done (branch role/content, not merged, not deployed) · Owner: Hark (branch role/content) · P1 (founder, 2026-12-06)
+  - What: the founder's Edition 3 worksheet pack (19 fillable A4 PDFs + 3 bundles) served as files under `public/worksheets/`: a Worksheets / Shop Forms page (thumbnail, title, one-line use, download link, README usage + limitations note) and a "Shop forms for this lesson" block on each relevant lesson. Relative links; PDFs as files, never inlined. Logo space stays blank (no logo supplied).
+  - Notes (2026-12-06): shipped `public/worksheets/` (19 PDFs + 3 bundles + thumbnails + README/ATTRIBUTIONS), Shop forms page, `gdp-forms.js` lesson blocks on all 26 lessons, library link card. tests/test_content.py.
+  - Acceptance: every PDF link resolves; thumbnails lazy-load; lesson blocks map to the right sheets (brake/tire sheet on brake lessons, safety check on FND-101); tests in `tests/test_content.py`; full suite passes.
+- [x] **CONTENT-02 · Shop-floor diagnostic lessons ("what you see -> what to check -> why")** · Status: done (branch role/content, not merged, not deployed) · Owner: Hark (branch role/content) · P1 (founder, 2026-12-06)
+  - What: gap audit of the 20 lessons, then ~6 new lessons in the existing format (Read / Slides / Watch / quiz): tire wear, brake pad wear, wheel play 12-6 / 3-9, steering & suspension noise, fluid leak ID, belts & hoses. Watch = silent animated slides with captions (no TTS, no YouTube). Each lesson: animated SVG diagrams, quiz, printable Job Cue Card, link to the matching Edition 3 worksheet. Cue-card PDFs in the worksheet style.
+  - Notes (2026-12-06): gap audit `docs/CONTENT-GAP-AUDIT.md`; GDP-SHOP-101..106 (tire wear, brake pad wear, wheel play 12-6/3-9, steering & suspension noise, fluid leak ID, belts & hoses) from `tools/content/build_shop_lessons.py`; silent animated Watch `gdp-watch.js`; cue cards HTML + PDF (`tools/content/build_cue_cards.py`). Founder brand rule (2026-12-06) applied and test-guarded for the new content. Next candidates in the audit: vibration by speed, cooling/overheating, warning-lamp triage, exhaust leaks.
+  - Acceptance: no invented specs (likely causes are possibilities to verify; "verify with OEM procedure/spec"; a wear pattern alone does not prove a failed part); nothing removed from existing lessons; tap targets >= 46 px; 0 console errors; tests added; full suite passes.
+
 ## Deferred / founder-only
 
 - [ ] **TTS-01 · Narration voice quality** · Status: deferred · Owner: founder · Do not work on TTS or narration voice until the founder reopens it.

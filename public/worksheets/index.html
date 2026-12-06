@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- worksheets/index.html · CONTENT-01 (2026-12-06, Hark)
+     The Worksheets / Shop Forms page of the lesson site: Edition 3 fillable worksheets + bundles + Job Cue Cards.
+     Data and lesson mapping come from ../gdp-forms.js. PDFs are plain files (pdf/, bundles/, cue-cards/), never inlined.
+     All links are relative. Styles: worksheets.css (same tokens as the lesson site). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop forms & worksheets · GIDIPEA</title>
+    <meta name="description" content="Fillable A4 shop worksheets and Job Cue Cards for automotive technicians: inspection, measurements, diagnostics, safety and customer handoff." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="worksheets.css" />
+  </head>
+  <body>
+    <a class="wk-skip" href="#main">Skip to content</a>
+    <header class="wk-head">
+      <div class="wk-wrap wk-head__in">
+        <a class="wk-brand" href="../#home" aria-label="GIDIPEA home"><img src="../gidipea-gdp-mark.png" alt="" width="34" height="34" /><span>GIDIPEA</span></a>
+        <nav class="wk-nav" aria-label="Site">
+          <a href="../#learn">Learn</a><a href="../#library">Library</a><a href="./" aria-current="page">Shop forms</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="wk-hero">
+        <div class="wk-wrap">
+          <p class="wk-label">Knowledge Library · Shop forms · Edition 3</p>
+          <h1>Shop forms &amp; worksheets</h1>
+          <p class="wk-lead">Nineteen fillable A4 worksheets for the bay: intake, measurements, diagnostics, safety, closeout and the customer handoff. Plus a Job Cue Card for each shop-floor lesson. Download, fill on screen or print.</p>
+          <div class="wk-ctas">
+            <a class="wk-btn wk-btn--primary" href="#sheets">Browse the 19 worksheets</a>
+            <a class="wk-btn wk-btn--outline" href="#cues">Job Cue Cards</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wk-sec" aria-labelledby="note-h">
+        <div class="wk-wrap"><div class="wk-note" id="note"></div></div>
+      </section>
+
+      <section class="wk-sec" id="bundles" aria-labelledby="bundles-h">
+        <div class="wk-wrap">
+          <p class="wk-label">Bundles</p>
+          <h2 id="bundles-h">Everything in one file</h2>
+          <div class="wk-grid wk-grid--b" id="bundle-grid"></div>
+        </div>
+      </section>
+
+      <section class="wk-sec" id="sheets" aria-labelledby="sheets-h">
+        <div class="wk-wrap">
+          <p class="wk-label">Individual worksheets</p>
+          <h2 id="sheets-h">Pick the form for the job</h2>
+          <div class="wk-chips" role="group" aria-label="Filter worksheets" id="chips"></div>
+          <p class="wk-mono wk-muted" id="count" aria-live="polite"></p>
+          <div class="wk-grid" id="sheet-grid"></div>
+        </div>
+      </section>
+
+      <section class="wk-sec" id="cues" aria-labelledby="cues-h">
+        <div class="wk-wrap">
+          <p class="wk-label">Job Cue Cards</p>
+          <h2 id="cues-h">What you see, what to check, why</h2>
+          <p class="wk-lead wk-lead--s">One A4 page per shop-floor lesson: pattern, check, likely cause, next step. Likely causes are possibilities to verify with the OEM procedure and spec; a pattern alone does not prove a failed part.</p>
+          <div class="wk-grid" id="cue-grid"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="wk-foot">
+      <div class="wk-wrap"><p>Educational use. Follow the manufacturer's procedures and specifications. Files: <a href="README.txt">README</a> · <a href="ATTRIBUTIONS.txt">Attributions</a></p><a class="wk-btn wk-btn--outline wk-btn--dark" href="../#library">Back to the Library</a></div>
+    </footer>
+    <noscript><p class="wk-wrap">This page lists its downloads with JavaScript. Without it, download the <a href="bundles/Automedic_Illustrated_All_Printable_Worksheets.pdf">complete worksheet collection</a> or the <a href="cue-cards/Job_Cue_Cards_All.pdf">six Job Cue Cards</a>.</p></noscript>
+    <script src="../gdp-forms.js"></script>
+    <script>
+      /* Worksheets page renderer: reads window.GDPForms (../gdp-forms.js). */
+      (function () {
+        var F = window.GDPForms; if (!F) return;
+        var esc = F.esc, pad = F.pad, $ = function (s) { return document.querySelector(s); };
+        $("#note").innerHTML = '<p class="wk-label" id="note-h">Read first</p><h2>' + esc(F.NOTE.h) + '</h2>' + F.NOTE.p.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join("");
+        $("#bundle-grid").innerHTML = F.BUNDLES.map(function (b) {
+          return '<article class="wk-card"><img src="img/' + b.f + '.webp" alt="" width="360" height="509" loading="lazy" decoding="async" />' +
+            '<div class="wk-card__b"><span class="wk-id">' + b.pages + ' pages</span><h3>' + esc(b.t) + '</h3><p>' + esc(b.use) + '</p>' +
+            '<a class="wk-btn wk-btn--outline" href="bundles/' + b.f + '.pdf" download aria-label="' + esc("Download " + b.t + ", PDF " + F.size(b.kb)) + '">' + F.DL + '<span>PDF · ' + F.size(b.kb) + '</span></a></div></article>';
+        }).join("");
+        var cats = ["All"].concat(F.SHEETS.map(function (s) { return s.c; }).filter(function (c, i, a) { return a.indexOf(c) === i; })), cur = "All";
+        function chips() {
+          $("#chips").innerHTML = cats.map(function (c) { return '<button type="button" class="wk-chip" data-c="' + esc(c) + '" aria-pressed="' + (c === cur) + '">' + esc(c) + '</button>'; }).join("");
+        }
+        function grid() {
+          var list = F.SHEETS.filter(function (s) { return cur === "All" || s.c === cur; });
+          $("#count").textContent = list.length + " of " + F.SHEETS.length + " worksheets";
+          $("#sheet-grid").innerHTML = list.map(function (s) {
+            var ls = F.lessonsFor(s.n);
+            return '<article class="wk-card" id="ws-' + pad(s.n) + '"><img src="img/' + s.f + '.webp" alt="Preview of worksheet ' + pad(s.n) + ', ' + esc(s.t) + '" width="360" height="509" loading="lazy" decoding="async" />' +
+              '<div class="wk-card__b"><span class="wk-id">WS ' + pad(s.n) + ' · ' + esc(s.c) + '</span><h3>' + esc(s.t) + '</h3><p>' + esc(s.use) + '</p>' +
+              '<a class="wk-btn wk-btn--outline" href="pdf/' + s.f + '.pdf" download aria-label="' + esc("Download worksheet " + pad(s.n) + ", " + s.t + ", PDF " + F.size(s.kb)) + '">' + F.DL + '<span>PDF · ' + F.size(s.kb) + '</span></a>' +
+              (ls.length ? '<details class="wk-used"><summary>Used in ' + ls.length + ' lesson' + (ls.length > 1 ? 's' : '') + '</summary><ul>' + ls.map(function (id) { return '<li><a href="../#lesson/' + id + '"><span class="wk-id">' + id + '</span>' + esc(F.NAMES[id] || id) + '</a></li>'; }).join("") + '</ul></details>' : '') +
+              '</div></article>';
+          }).join("");
+        }
+        $("#chips").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; cur = b.getAttribute("data-c"); chips(); grid(); var f = document.querySelector('[data-c="' + cur + '"]'); if (f) f.focus(); });
+        chips(); grid();
+        $("#cue-grid").innerHTML = F.CUES.map(function (c) {
+          return '<article class="wk-card"><img src="cue-cards/img/' + c.f + '.webp" alt="Preview of the ' + esc(c.t) + ' cue card" width="360" height="509" loading="lazy" decoding="async" />' +
+            '<div class="wk-card__b"><span class="wk-id">' + c.id + '</span><h3>' + esc(c.t) + '</h3>' +
+            '<a class="wk-btn wk-btn--outline" href="cue-cards/' + c.f + '.pdf" download aria-label="' + esc("Download the " + c.t + " cue card, PDF") + '">' + F.DL + '<span>Cue card PDF</span></a>' +
+            '<a class="wk-btn wk-btn--ghost" href="../#lesson/' + c.id + '">Open the lesson</a></div></article>';
+        }).join("");
+      })();
+    </script>
+  </body>
+</html>
