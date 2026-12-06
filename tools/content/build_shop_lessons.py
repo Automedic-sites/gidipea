@@ -16,6 +16,8 @@ steps[h, body, diagram{caption, svg}, tip, mistake, slide{bullets, notes}], lab,
 ACCURACY RULES (founder, 2026-12-06): no invented specs or numbers. Likely causes are possibilities to verify;
 every check says to verify with the OEM procedure / spec; safety notes stay; a wear pattern (or a code, or movement)
 alone does not prove a failed part. The only figures used are ones already cited in the existing lessons.
+BRAND RULE (founder, 2026-12-06): no trademarked tool brand names; use generic terms or the Gidipea names
+(GoldScan GS-9 scan tool, Pulse DM-7 multimeter, LivePin CP-4 circuit probe, GlowPick TL-1 test light).
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

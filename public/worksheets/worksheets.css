@@ -31,7 +31,7 @@ main:focus { outline: none; }
 
 .wk-head { position: sticky; top: 0; z-index: 20; background: rgba(22,24,27,.95); color: var(--paper); }
 .wk-head__in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
-.wk-brand { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); text-decoration: none; font: 800 17px/1 var(--font); letter-spacing: .06em; }
+.wk-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--tap); min-width: var(--tap); text-decoration: none; font: 800 17px/1 var(--font); letter-spacing: .06em; }
 .wk-brand img { border-radius: 6px; }
 .wk-nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .wk-nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 12px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--steel); border-radius: 6px; }

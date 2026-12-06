@@ -36,6 +36,7 @@
 
 /* ---------- Watch: silent animated lesson */
 .gw { display: grid; gap: 12px; }
+.gw-ch button { min-height: 46px; }
 .gw-main { display: grid; gap: 10px; min-width: 0; }
 @media (min-width: 1000px) { .gw { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
 .gw-stage { --k: 1; position: relative; overflow: hidden; border: 1px solid var(--steel-dark, #3A3F45); border-radius: var(--r, 7px); background: var(--charcoal, #16181B); color: var(--paper, #F6F3EE);
@@ -55,7 +56,8 @@
 .gw-h { color: #fff; font-size: calc(var(--k) * clamp(20px, 2.7vw, 32px)); letter-spacing: -0.025em; line-height: 1.12; }
 .gw-title, .gw-end { display: grid; gap: calc(var(--k) * 14px); max-width: 760px; }
 .gw-title .gw-h, .gw-end .gw-h { font-size: calc(var(--k) * clamp(28px, 4.6vw, 54px)); letter-spacing: -0.04em; }
-.gw-sum, .gw-bul, .gw-cue__t { max-width: none; }
+.gw p, .gw ul { max-width: none; } /* index.html sets .x-ph p { max-width: 620px } */
+.gw .gw-sum { max-width: 62ch; }
 .gw-sum { max-width: 62ch; color: var(--paper, #F6F3EE); opacity: .9; max-width: 62ch; font-size: calc(var(--k) * clamp(14.5px, 1.5vw, 18px)); }
 .gw-note { font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mango-tint, #FF7A45); }
 .gw-in { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease, ease), transform .5s var(--ease, ease); }
