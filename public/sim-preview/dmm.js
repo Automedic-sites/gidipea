@@ -4,15 +4,15 @@
    It draws and plays sound only: every number still comes from the fault engine through sim.js. No reading is made here.
 
    Sourced numbers used here (meter behaviour, not car data):
-   - Continuity beeper: "Beeper on < 20 Ω, off > 250 Ω" (Fluke 115 / 117 specifications,
+   - Continuity beeper: "Beeper on < 20 Ω, off > 250 Ω" (a common handheld meter's published specifications,
      https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115 ).
-   - Ohms auto-range steps 600.0 Ω / 6.000 kΩ / 60.00 kΩ / 600.0 kΩ / 6.000 MΩ / 40.00 MΩ (same Fluke 115 page).
+   - Ohms auto-range steps 600.0 Ω / 6.000 kΩ / 60.00 kΩ / 600.0 kΩ / 6.000 MΩ / 40.00 MΩ (same published page).
      The game only switches the unit (Ω, kΩ, MΩ) by magnitude; it never adds digits the engine did not give.
    Game design (not sourced): the 300 ms settling roll, the beep tone (2.7 kHz square, 180 ms) and the dial angles. */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var CONT_BEEP_OHM = 20; // Fluke 115/117: beeper on below 20 ohm (see header)
+  var CONT_BEEP_OHM = 20; // common handheld meter: beeper on below 20 ohm (see header)
   // dial positions, left to right; angle 0 = straight up
   var POS = [
     { k: 'off', lab: 'OFF', name: 'Off', ang: -120 },
@@ -105,8 +105,8 @@
   function continuity(r) {
     var v = r && typeof r.value === 'number' ? r.value : null;
     if (v == null) return { beep: false, text: r && r.value === 'OL' ? 'OL: open, no beep' : 'No ohms value, no beep' };
-    if (v < CONT_BEEP_OHM) return { beep: true, text: 'BEEP: under ' + CONT_BEEP_OHM + ' Ω (Fluke 115/117 beeper threshold)' };
-    return { beep: false, text: 'No beep: ' + v + ' Ω is not under ' + CONT_BEEP_OHM + ' Ω (Fluke 115/117 beeper threshold)' };
+    if (v < CONT_BEEP_OHM) return { beep: true, text: 'BEEP: under ' + CONT_BEEP_OHM + ' Ω (common handheld-meter beeper threshold)' };
+    return { beep: false, text: 'No beep: ' + v + ' Ω is not under ' + CONT_BEEP_OHM + ' Ω (common handheld-meter beeper threshold)' };
   }
   window.GDPDmm = { mount: mount, set: set, get pos() { return cur; }, autoRange: autoRange, settle: settle, beep: beep, unlock: unlock, continuity: continuity, CONT_BEEP_OHM: CONT_BEEP_OHM, get muted() { return muted; } };
 })();

@@ -1,0 +1,11 @@
+ATTRIBUTIONS — AUTOMEDIC WORKSHEET COLLECTION, EDITION 3
+
+Worksheet topics and workflow prompts: adapted and revised from the user-provided Automedic compiled worksheet PDF and overhaul checklist.
+
+Automotive technical illustrations: purpose-created AI-generated generic artwork (vehicle side/front/rear profiles, plan-view car, tread-wear-pattern examples, and brake-pad gauge illustration). Artwork is illustrative, not to scale, not a repair procedure and not a source of specifications. Tread patterns are cues only and do not establish cause.
+
+Layout, worksheet forms, table graphics, instructional copy and field treatment: created for this Edition 3 package.
+
+Branding: no logo was embedded. The only wordmark available in the reference PDF was not verified as the user’s actual logo; no logo has been copied or reconstructed. The header retains clear space for the actual asset.
+
+No third-party technical limits, legal requirements, torque values or fitment specifications are asserted. Consult vehicle-specific OEM service information and qualified counsel as appropriate.

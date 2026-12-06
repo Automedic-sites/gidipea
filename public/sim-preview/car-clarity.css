@@ -1,0 +1,106 @@
+/* Gidipea Shop Bay: car view clarity (CAR-CLARITY-01, 2026-12-05). Loaded last (after hd-tools.css).
+   What: styles for car-clarity.js (minimize buttons, collapsed bars / chips, Clear view) and the car stage declutter hooks
+   from car-stage.js (zone labels hide once zoomed in; the camera is redrawn at its real size after each move, so it needs no
+   permanent compositing layer). Industrial: charcoal on warm off-white, mono labels, no gold, mango only on focus rings. */
+
+/* ---- crisp camera: no permanent bitmap layer (car-stage.js sets will-change only while it moves) */
+.cs-cam{will-change:auto}
+.car-stage[data-zoomed] .cs-labels{opacity:0}
+.cs-labels{transition:opacity .2s ease}
+@media (prefers-reduced-motion:reduce){.cs-labels{transition:none}}
+
+/* ---- declutter: overlapping hotspot dots merge into one ringed dot until zoomed in (car-stage.js dotR) */
+.cs-hs circle.cs-hs-x{display:none}
+.cs-hs circle.grp{stroke:#E85920;stroke-width:2.4}
+.cs-bar .cs-lbl{flex:1 1 auto}
+
+/* ---- collapse */
+.cc-hide{display:none!important}
+.cc-min{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:10px;
+  border:1.5px solid #D3C9B8;background:#FFFDF9;color:#16181B;cursor:pointer;box-shadow:0 1px 0 #fff inset,0 2px 0 #D3C9B8;touch-action:manipulation}
+.cc-min svg{width:20px;height:20px}
+.cc-min:focus-visible,.cc-bar:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+.cc-min:active{transform:translateY(1px)}
+/* on the dark bars (key, hotbar, readout, stage lamps) */
+.keybar .cc-min,.gx-act .cc-min,.ro .cc-min,.cc-lamps,.cc-plate{background:#22252A;border-color:#3A3D43;color:#F6F3EE;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tk-head .cc-min{margin-left:6px}
+#torque-row{position:relative}
+#torque-row .cc-min{align-self:flex-start;margin-left:6px}
+.keybar .cc-min{margin-left:6px}
+#panel-host{position:relative}
+.cc-in-tool{position:absolute;top:8px;right:8px;z-index:6;background:rgba(255,253,249,.94)}
+#panel-host[data-tool="scan"] .cc-in-tool,#panel-host[data-tool="pprobe"] .cc-in-tool{top:10px;right:10px}
+
+/* the slim bar a collapsed region leaves behind: tap anywhere on it to bring the region back */
+.cc-bar{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:0 0 8px;padding:4px 6px 4px 14px;border:1.5px solid #D3C9B8;border-radius:12px;
+  background:linear-gradient(180deg,#FFFDF9,#F6F3EE);color:#16181B;text-align:left;cursor:pointer;font:600 13px var(--sans,Inter,system-ui,sans-serif);box-shadow:0 1px 0 #fff inset,0 2px 0 #D3C9B8}
+.cc-bar[hidden]{display:none}
+.cc-t{flex:none;font:800 11px var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:#50555C}
+.cc-s{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#16181B}
+.cc-plus{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1.5px solid #D3C9B8;background:#FFFDF9}
+.cc-plus svg{width:18px;height:18px}
+.cc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body[data-lay="tabletL"] .cc-bar,body[data-lay="desk"] .cc-bar{margin-bottom:10px}
+
+/* next action bar: collapses to a small "Next +" chip at its end */
+.gx-act .cc-min{margin-left:8px;align-self:center}
+body.cc-next-min #gx-next{display:none}
+body.cc-next-min .gx-act{justify-content:flex-end}
+body.cc-next-min .gx-act .cc-min{width:auto;padding:0 12px;gap:6px;grid-auto-flow:column}
+body.cc-next-min .gx-act .cc-min::before{content:attr(data-lbl);font:800 11px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+body.cc-next-min[data-lay="phone"] .gx-act,body.cc-next-min[data-lay="tabletP"] .gx-act{flex:0 0 auto;order:0;margin-left:auto}
+
+/* readout window: minimize sits beside Hide; collapsed = just the tool name and the restore button */
+.cc-rox{display:flex;gap:6px;align-items:center;grid-area:x;pointer-events:auto}
+.ro .cc-min{pointer-events:auto;width:46px}
+.ro.cc-min-ro .ro-box,.ro.cc-min-ro .ro-st,.ro.cc-min-ro .ro-where,.ro.cc-min-ro .ro-x{display:none!important}
+.ro.cc-min-ro:not(.docked){width:auto;left:auto;grid-template-areas:"tool x";grid-template-columns:auto auto}
+.ro-dock .ro.docked.cc-min-ro{grid-template-areas:"tool x";grid-template-columns:minmax(0,1fr) auto}
+
+/* car stage: lamps cluster and build plate each get a corner button; collapsed = the button alone (lamps keep a lit count) */
+.cc-lamps{position:absolute;top:4px;right:6px;z-index:4}
+.cc-lamps.inbar{position:static}
+.cc-lamps[hidden]{display:none}
+.car-stage .cs-dash:not(.inbar){right:58px}
+.car-stage.cc-lamps-min .cs-dash{display:none!important}
+.cc-lamps.warn::after{content:attr(data-sum);position:absolute;right:-4px;top:-6px;padding:1px 5px;border-radius:8px;background:#FF9500;color:#16181B;font:800 9px var(--mono,monospace);white-space:nowrap}
+.cc-lamps.inbar.warn::after{position:static;margin-left:4px}
+.cc-lamps.inbar.warn{width:auto;padding:0 8px;grid-auto-flow:column}
+.cc-plate{position:absolute;left:6px;bottom:4px;z-index:3}
+.car-stage .cs-plate{left:58px}
+.car-stage.cc-plate-min .cs-plate,.car-stage:not([data-room="side"]) .cc-plate,.car-stage:not([data-focus=""]) .cc-plate{display:none}
+.car-stage.cc-plate-min:not([data-room="side"]) .cc-plate{display:none}
+
+/* meter symbol legend: native details, open by default */
+details.cc-legend{margin:4px 0 6px}
+details.cc-legend>summary{min-height:46px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:800 11px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#50555C}
+details.cc-legend>summary::-webkit-details-marker{display:none}
+details.cc-legend>summary::before{content:"\2212";display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1.5px solid currentColor;font:800 14px var(--mono,monospace)}
+details.cc-legend:not([open])>summary::before{content:"+"}
+details.cc-legend>.m-legend{margin-top:0}
+
+/* ---- Clear view: everything around the car collapsed, the bars that would bring each back are tucked away too (one tap on
+   "Show all" restores the previous layout), the stage takes the room left and spans the full width on two / three columns */
+.cs-btn.cc-clear{display:inline-flex;align-items:center;gap:6px;min-height:46px}
+.cs-bar .cs-btn{min-height:46px}
+.cs-btn.cc-clear svg{width:18px;height:18px;flex:none}
+.cs-btn.cc-clear[aria-pressed="true"]{background:#16181B;color:#FFFDF9;border-color:#16181B;box-shadow:none}
+@media (max-width:600px){.cs-btn.cc-clear span{display:none}.cs-btn.cc-clear{padding:4px 10px}}
+body.cc-clear .cc-bar{display:none}
+body.cc-clear .cs-view{height:var(--cc-stage-h,60vh)!important}
+body.cc-clear[data-lay="tabletL"] .job-grid,body.cc-clear[data-lay="desk"] .job-grid{grid-template-columns:minmax(0,1fr)!important}
+body.cc-clear[data-lay="desk"] .col-car{order:-1}
+body.cc-clear .car-stage{margin-bottom:8px}
+
+/* OWNER-LINK-01: Owner portal link in the HUD (owners only; owner-link.js). Same 46 px icon-button size as Help */
+.hud-owner{display:inline-grid;place-items:center;flex:none;min-width:46px;min-height:46px;margin-left:auto;margin-right:6px;padding:0 10px;border-radius:10px;border:1.5px solid #3A3D43;color:#F6F3EE;text-decoration:none;gap:6px;grid-auto-flow:column;font:700 13px var(--sans,Inter,system-ui,sans-serif)}
+.hud-owner[hidden]{display:none}
+.hud-owner svg{width:18px;height:18px}
+.hud-owner:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+@media (max-width:820px){.hud-owner span{display:none}}
+/* phone: the key bar gives its decorative ignition dial's room (aria-hidden; the lit key button already shows the position) to
+   the minimize button, so the five key buttons keep >= 44 px. Collapsed only on phone, still in the page. */
+@media (max-width:600px){.keybar .cc-min{margin-left:0}.keybar .ign{display:none}}
+/* tablet landscape (car in the narrower left column, dash lamps in the bar): Clear view is icon-only so the label keeps room */
+body[data-lay="tabletL"] .cs-btn.cc-clear span{display:none}
+body[data-lay="tabletL"] .cs-btn.cc-clear{padding:4px 10px}

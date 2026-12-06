@@ -84,7 +84,7 @@ def run_dmm(b):
         part(pg, 'pb', 'F10', 'F10', touch)
         tap(pg, '#dial-host [data-dial="C"]', touch)
         tap(pg, '#pb [data-pt="F10:in"]', touch); tap(pg, '#pb [data-pt="F10:out"]', touch); pg.wait_for_timeout(100)
-        check(f'{L} continuity good fuse beeps', 'BEEP' in txt(pg, '#ann-mode') and float(txt(pg, '#lcd-v')) < 20 and 'Fluke' in txt(pg, '#dmm-note'), (txt(pg, '#ann-mode'), txt(pg, '#lcd-v')))
+        check(f'{L} continuity good fuse beeps', 'BEEP' in txt(pg, '#ann-mode') and float(txt(pg, '#lcd-v')) < 20 and 'beeper' in txt(pg, '#dmm-note') and 'Fluke' not in txt(pg, '#dmm-note'), (txt(pg, '#ann-mode'), txt(pg, '#lcd-v'), txt(pg, '#dmm-note')))  # TOOL-NAMES-01: the threshold note stays, the brand name is gone
         if lab == 'ipad': shot(pg, '#dmm', 'dmm-continuity-ipad.png')
         # ohms on the open injector: OL, no beep in continuity, out of spec (judging unchanged)
         part(pg, 'pb', 'INJ2', 'INJ2', touch)
@@ -266,8 +266,9 @@ def run_car(b):
         results[f'{L} approximate locations (non-HV)'] = f'{exact[1]} of {exact[0]}'
         tap(pg, '#t-meter', touch)
         pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(700)
-        tf = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transform")
-        check(f'{L} picking the battery zooms the camera', tf != 'none' and 'matrix(1, 0, 0, 1' not in tf and pg.get_attribute('#car-stage', 'data-focus') == 'BAT', tf)
+        # CAR-CLARITY-01: after the move the camera is redrawn at its real size (wider svg, translate only), so check the zoom itself
+        tf = pg.evaluate("(()=>{const c=GDPCarStage.clarity(), v=document.querySelector('#car-stage .cs-view'), cam=document.getElementById('cs-cam'); return [c.z, cam.getBoundingClientRect().width / v.clientWidth];})()")
+        check(f'{L} picking the battery zooms the camera', tf[0] > 1.5 and tf[1] > 1.5 and pg.get_attribute('#car-stage', 'data-focus') == 'BAT', tf)
         check(f'{L} label names the spot', 'Battery' in txt(pg, '#cs-lbl'), txt(pg, '#cs-lbl'))
         dur = pg.evaluate("getComputedStyle(document.getElementById('cs-cam')).transitionDuration")
         check(f'{L} camera move <= 600 ms', all(float(d.strip().rstrip('s')) <= 0.6 for d in dur.split(',')), dur)
@@ -330,7 +331,7 @@ def run_read(b):
         # Power Probe tip on battery +
         tap(pg, '#t-pprobe', touch); pg.evaluate("window.__sim.showPart('BAT')"); pg.wait_for_timeout(100)
         tap(pg, '#pp .fx.pos', touch); pg.wait_for_timeout(200)
-        g = ro_box_ok(pg, L, 'Power Probe', w)
+        g = ro_box_ok(pg, L, 'Circuit Probe', w)  # TOOL-NAMES-01: renamed (was Power Probe)
         on_tool = txt(pg, '#pp-volts')
         check(f'{L} power probe: mirror equals the probe display (display kept)', g and (g['v'] + (' ' + g['u'] if g['u'] else '')) == on_tool.strip(), (g, on_tool))
         pg.evaluate("window.scrollTo(0, document.getElementById('pp-volt').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(350)

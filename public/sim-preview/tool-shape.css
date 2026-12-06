@@ -1,0 +1,79 @@
+/* Gidipea Shop Bay: real tool silhouettes (TOOL-SHAPE-01, 2026-12-06). Loaded last. See tool-shape.js.
+   The tool body is clipped to its real outline (SVG clip paths in object-bounding-box units); the drop shadow sits on the
+   .ts-shell wrapper so it follows that outline. Readings / keys / buttons are untouched HTML inside the safe area. */
+
+/* ---------- shared ---------- */
+.ts-shell{position:relative;filter:drop-shadow(0 16px 14px rgba(22,24,27,.32)) drop-shadow(0 2px 2px rgba(22,24,27,.25))}
+.ts-shell>.dmm,.ts-shell>.scantool{box-shadow:none!important;filter:none!important}
+#ts-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- MULTIMETER: rubber holster, tapered lower corners, grip waist, probe leads out of the jacks ---------- */
+.ts-shell[data-shape="meter"]{max-width:640px;margin:0 auto 34px;padding:0}
+.ts-shell[data-shape="meter"]>.dmm{-webkit-clip-path:url(#ts-clip-meter);clip-path:url(#ts-clip-meter);border-radius:0;padding:16px 18px 30px;margin:0}
+html[data-hdt="1"] .ts-shell[data-shape="meter"]>.dmm{border-width:20px 22px 30px;padding:0}
+.ts-shell[data-shape="meter"] .dmm-face{border-radius:18px 18px 30px 30px}
+.dmm-brand small{display:inline;font-size:inherit;color:inherit;opacity:.75}
+.ts-leads{position:absolute;left:0;right:0;bottom:-34px;height:40px;pointer-events:none}
+.ts-leads svg{width:100%;height:100%;overflow:visible}
+.ts-leads path{fill:none;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ts-lead-b{stroke:#16181B}.ts-lead-r{stroke:#C62828}
+
+/* ---------- SCAN TOOL: handheld, molded side grips, rounded bumpers, cable port + cable on top (gold trim: scanner only) ---------- */
+.ts-shell[data-shape="scan"]{padding:20px 12px 0;margin:0 auto;max-width:564px}
+.ts-shell[data-shape="scan"]>.scantool{position:relative;z-index:1;-webkit-clip-path:url(#ts-clip-scan);clip-path:url(#ts-clip-scan);border-radius:0;padding-bottom:18px}
+.ts-grips{position:absolute;inset:20px 0 0 0;pointer-events:none;z-index:0}
+.ts-grip{position:absolute;top:40%;bottom:2.5%;width:26px;background:repeating-linear-gradient(180deg,#2A2D32 0 6px,#1C1E22 6px 9px);border:1.5px solid #0E0F11}
+.ts-grip.l{left:0;border-radius:18px 8px 8px 22px;box-shadow:inset 2px 0 0 rgba(255,255,255,.08),inset -2px 0 0 #C9A45C}
+.ts-grip.r{right:0;border-radius:8px 18px 22px 8px;box-shadow:inset -2px 0 0 rgba(255,255,255,.08),inset 2px 0 0 #C9A45C}
+.ts-top{position:absolute;left:50%;top:0;width:120px;height:40px;margin-left:-60px;z-index:2;pointer-events:none}
+.ts-top svg{position:absolute;left:0;top:-22px;width:120px;height:40px;overflow:visible}
+.ts-cable{fill:none;stroke:#16181B;stroke-width:6;stroke-linecap:round}
+.ts-port{position:absolute;left:50%;top:3px;width:46px;height:15px;margin-left:-23px;background:linear-gradient(180deg,#3A3D43,#16181B);border:2px solid #C9A45C;border-bottom:0;-webkit-clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+@media (max-width:520px){.ts-shell[data-shape="scan"]{padding:18px 8px 0}.ts-grip{width:18px}}
+
+/* ---------- CIRCUIT PROBE: a wand, not a box; name plate under it ---------- */
+.pp-tool{flex-wrap:wrap;background-color:transparent}
+.pp-tool .ts-name{flex:1 0 100%;text-align:center}
+html[data-hdt="1"] .pp-tool{filter:drop-shadow(0 10px 8px rgba(22,24,27,.28))}
+html[data-hdt="1"] .pp-tool>.ts-name{visibility:visible}
+.pp-body{-webkit-clip-path:polygon(0 50%,7% 18%,92% 0,100% 30%,100% 70%,92% 100%,7% 82%);clip-path:polygon(0 50%,7% 18%,92% 0,100% 30%,100% 70%,92% 100%,7% 82%);padding-left:26px;padding-right:22px}
+
+/* ---------- name plates (wiring manual, repair kit, probe) ---------- */
+.ts-name{display:block;font:700 10px var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:#7A7368}
+.ts-plate{display:flex;align-items:center;gap:6px;margin:-2px 0 8px}
+.ts-mini{width:22px;height:22px;flex:none}
+
+/* ---------- silhouette icons (tool bar + fuse-box modes) ---------- */
+.ts-ico,.ts-mini{overflow:visible}
+.ts-ico .ts-b,.ts-mini .ts-b{fill:#F6F3EE;stroke:#16181B;stroke-width:1.6;stroke-linejoin:round}
+.ts-ico .ts-b.gold,.ts-mini .ts-b.gold{fill:#E3C77A;stroke:#5C4520}
+.ts-ico .ts-s,.ts-mini .ts-s{fill:#24272C}
+.ts-ico .ts-k,.ts-mini .ts-k{fill:#3A3D43;stroke:#16181B;stroke-width:1}
+.ts-ico .ts-kp,.ts-mini .ts-kp{stroke:#F6F3EE;stroke-width:1.4;stroke-linecap:round}
+.ts-ico .ts-j,.ts-mini .ts-j{fill:#16181B}.ts-ico .ts-j.r,.ts-mini .ts-j.r{fill:#C62828}
+.ts-ico .ts-g,.ts-mini .ts-g{fill:none;stroke:#16181B;stroke-width:3.2;stroke-linecap:round}
+.ts-ico .ts-c,.ts-mini .ts-c{stroke:#16181B;stroke-width:2.4;stroke-linecap:round}
+.ts-ico .ts-pt,.ts-mini .ts-pt{fill:#24272C;stroke:#5C4520;stroke-width:.8}
+.ts-ico .ts-kb,.ts-mini .ts-kb{fill:#24272C}
+.ts-ico .ts-tip,.ts-mini .ts-tip{stroke:#B9BEC5;stroke-width:2;stroke-linecap:round}
+.ts-ico .ts-led,.ts-mini .ts-led{fill:#E85920}
+.ts-ico .ts-bulb,.ts-mini .ts-bulb{fill:#FFE08A;stroke:#16181B;stroke-width:.8}
+.ts-ico .ts-lead,.ts-mini .ts-lead{fill:none;stroke:#16181B;stroke-width:1.8;stroke-linecap:round}
+.ts-ico .ts-clip,.ts-mini .ts-clip{fill:#C62828;stroke:#16181B;stroke-width:.8}
+.ts-ico .ts-fold,.ts-mini .ts-fold{fill:#DCD2C1;stroke:#16181B;stroke-width:1.4;stroke-linejoin:round}
+.ts-ico .ts-w,.ts-mini .ts-w{fill:none;stroke:#E85920;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ts-ico .ts-n,.ts-mini .ts-n{fill:#16181B}
+/* the tool bar: the silhouette IS the icon (no square tile); the selected tool gets a Go Mango glow around its outline */
+#tray .tool .tic.ts-tic,html[data-hdt="1"] #tray .tool .tic.ts-tic{background:none!important;box-shadow:none!important;border-radius:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+#tray .tool .tic.ts-tic>svg:not(.ts-ico){display:none}
+#tray .tool .tic.ts-tic .ts-ico{width:100%;height:100%;visibility:visible}
+#tray .tool.on .tic.ts-tic{filter:drop-shadow(0 0 2px #E85920) drop-shadow(0 0 8px var(--glow,rgba(232,89,32,.6)))}
+.fbx-modes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fbx-modes button .ts-sub{flex:1 0 100%;font:600 10px var(--mono,ui-monospace,monospace);letter-spacing:.06em;opacity:.7}
+/* keep the "illustrative" tags and the probe name plate inside the outline / off the photo */
+html[data-hdt="1"] .ts-shell[data-shape="meter"]>.dmm>.hdt-ill{bottom:16px;right:auto;left:5%}
+html[data-hdt="1"] .ts-shell[data-shape="scan"]>.scantool>.hdt-ill{bottom:10px;right:12%}
+html[data-hdt="1"] .pp-tool{padding-bottom:30px;background-origin:content-box}
+.pp-tool{position:relative}
+.pp-tool>.ts-name{position:absolute;left:8px;bottom:14px;text-align:left;width:auto}
+html:not([data-hdt="1"]) .pp-tool{padding-bottom:30px}

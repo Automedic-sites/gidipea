@@ -125,6 +125,7 @@
       .x-menu a, .x-menu button { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 12px; border: 0; background: none; text-align: left;
         text-decoration: none; color: inherit; border-radius: var(--r-s); cursor: pointer; font-size: 15px; }
       .x-menu a:hover, .x-menu button:hover { background: var(--paper); }
+      .x-menu a.x-owner { min-height: 46px; gap: 8px; font-weight: 700; } .x-menu a.x-owner[hidden] { display: none; }
       .x-menu hr { border: 0; border-top: 1px solid var(--steel); margin: 6px 0; }
       .x-av--g { border-radius: 50%; overflow: hidden; }
       .x-av--g img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -484,6 +485,7 @@
       .x-seg button .x-soon { display: block; font-size: 9.5px; letter-spacing: .04em; opacity: .75; margin-top: 3px; text-transform: none; }
     </style>
     <link rel="stylesheet" href="gdp-adaptive.css" />
+    <link rel="stylesheet" href="gdp-content.css" />
     <script>
       /* Beta feature gates. Everything unfinished is hidden, not deleted: set a flag to true to switch it back on.
          community, projects, simulator: their views, nav/footer links, Home sections and CTAs (hashes redirect to Home while off)
@@ -833,7 +835,8 @@
         </section>
         <section class="x-view x-ph" data-view="library" aria-labelledby="h-library">
           <div class="x-wrap"><p class="x-label">02 · Knowledge Library</p><h1 id="h-library"><span data-feature="sampleLibrary">Guides, reference sheets and videos.</span><span data-feature-off="sampleLibrary">Every lesson, searchable.</span></h1>
-            <p class="x-lead"><span data-feature="sampleLibrary">Search and filter every resource by category and difficulty.</span><span data-feature-off="sampleLibrary">Search and filter all 20 lessons by track and difficulty.</span></p>
+            <p class="x-lead"><span data-feature="sampleLibrary">Search and filter every resource by category and difficulty.</span><span data-feature-off="sampleLibrary">Search and filter all 26 lessons by track and difficulty.</span></p>
+            <a class="gf-lib" href="worksheets/" aria-label="Shop forms and worksheets: 19 fillable A4 PDFs and Job Cue Cards"><span class="x-label">New · Shop forms</span><b>19 fillable shop worksheets + Job Cue Cards</b><span class="x-muted">Inspection, measurements, diagnostics, safety and handoff. Download as PDF.</span></a>
             <div class="x-lib-bar" role="search">
               <div class="x-field"><label for="lib-q">Search</label><input class="x-input" id="lib-q" type="search" placeholder="Title, system or ID (GDP-…)" autocomplete="off" /></div>
               <div class="x-field"><label for="lib-c">Category</label><select class="x-input" id="lib-c"><option value="">All categories</option></select></div>
@@ -908,6 +911,9 @@
     <script src="hark.js"></script>
     <script src="chart.js"></script>
     <script src="gidipea-lessons.js"></script>
+    <script src="gidipea-lessons-shop.js"></script>
+    <script src="gdp-forms.js"></script>
+    <script src="gdp-watch.js"></script>
     <script src="gidipea-videos.js"></script>
     <script>
       /* GIDIPEA app core. Later phases add view logic through G.hooks[view]. */
@@ -1072,7 +1078,9 @@
           { k: "ELEC", n: "Electrical", m: ["DC Basics & Ohm's Law", "Reading Wiring Diagrams", "Batteries & Charging", "Starting Systems", "Ignition Systems"] },
           { k: "DRV", n: "Drivetrain & Chassis", m: ["Transmissions", "Brakes", "Suspension & Steering"] },
           { k: "DIAG", n: "Diagnostics", m: ["OBD-II & Scan Tools", "Sensors & Actuators", "Oscilloscope Basics", "CAN Bus Networks"] },
-          { k: "EVH", n: "Electric & Hybrid", m: ["High-Voltage Safety", "Battery Packs & BMS", "Motors & Inverters", "Charging Systems"] }
+          { k: "EVH", n: "Electric & Hybrid", m: ["High-Voltage Safety", "Battery Packs & BMS", "Motors & Inverters", "Charging Systems"] },
+          /* CONTENT-02: shop-floor diagnostics (gidipea-lessons-shop.js) */
+          { k: "SHOP", n: "Shop Floor Diagnostics", m: ["Tire Wear Reading", "Brake Pad Wear Reading", "Wheel Play Checks", "Steering & Suspension Noise", "Fluid Leak ID", "Belts & Hoses"] }
         ], path = [];
         TRACKS.forEach(function (t) { t.m.forEach(function (n, i) { path.push({ id: "GDP-" + t.k + "-" + (101 + i), n: n, t: t, i: path.length }); }); });
         var pad = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -1270,6 +1278,7 @@
           }).join("") + '</div>');
           if (l.quiz && l.quiz.length) h += sec("check", "Check · " + l.quiz.length + " questions", "Test what you learned", '<div class="x-card"><p class="x-muted">' + l.quiz.length + ' questions, one at a time, with the answer explained after each.</p><div class="x-ctas"><button class="x-btn x-btn--primary" type="button" data-take-quiz>Take the quiz</button></div></div>');
           read.innerHTML = h;
+          if (window.GDPWatch) GDPWatch.enhanceRead(read, l, curId); /* CONTENT-01/02: cue card, shop forms, diagram reveal */
           drawCharts(); watchSteps();
         }
         function drawCharts() {
@@ -1364,6 +1373,7 @@
             $("#ls-sc").textContent = (cur + 1) + " / " + N;
             $("#ls-prev").disabled = cur === 0; $("#ls-next").disabled = cur === N - 1;
             seen[cur] = true;
+            if (window.GDPWatch) GDPWatch.revealIn(stage); /* CONTENT-02: diagram reveal */
             if (N && Object.keys(seen).length >= N && G.progress && !(G.progress.get(curId) || {}).slides) G.progress.mark(curId, "slides");
           }
           bar();
@@ -1404,10 +1414,12 @@
               new Intl.DateTimeFormat("en-US", Object.assign({ hour: "numeric", minute: "2-digit" }, o)).format(ms) + " ET";
           } catch (e) { return new Date(ms).toLocaleString(); }
         }
-        function clearWatch() { if (wTimer) { clearInterval(wTimer); wTimer = null; } watch.innerHTML = ""; }
+        function clearWatch() { if (wTimer) { clearInterval(wTimer); wTimer = null; } if (window.GDPWatch) GDPWatch.stop(); watch.innerHTML = ""; }
         function renderWatch() {
           clearWatch();
           var v = V[curId];
+          /* CONTENT-02: lessons with `watch: true` and no video play as a silent animated lesson with captions (gdp-watch.js) */
+          if (!v && window.GDPWatch && GDPWatch.has(les)) { watch.className = "x-w"; GDPWatch.mount(watch, les, curId, { done: function () { if (G.progress && curId) G.progress.mark(curId, "video"); } }); return; }
           if (!v && !(window.GDP_FEATURES || {}).watchPlaceholder) { setMode("read"); return; }
           if (!v) {
             watch.className = "x-w";
@@ -1566,7 +1578,7 @@
           $("#ls-meta").innerHTML = '<span class="x-diff" data-l="' + esc(les.difficulty) + '">' + esc(les.difficulty) + '</span><span>' + esc(les.minutes) + ' min</span><span>' + N + ' steps</span>' + (les.quiz && les.quiz.length ? '<span>' + les.quiz.length + '-question check</span>' : '');
           $("#ls-sum").textContent = les.summary || ""; $("#ls-sum").hidden = !les.summary;
           /* Watch tab only for lessons with their own video in GDP_VIDEOS (or when the placeholder flag is on) */
-          $("#tab-watch").hidden = !(V[id] || (window.GDP_FEATURES || {}).watchPlaceholder);
+          $("#tab-watch").hidden = !(V[id] || (window.GDP_FEATURES || {}).watchPlaceholder || (window.GDPWatch && GDPWatch.has(les)));
           $("#tab-quiz").hidden = !(les.quiz && les.quiz.length);
           renderRead(); quiz(); setMode(V[id] && Date.now() >= V[id].releaseMs ? "watch" : "read"); bar();
           var tw = $("#tab-watch"); if (V[id] && Date.now() < V[id].releaseMs) tw.innerHTML = 'Watch<span class="x-soon">premieres ' + esc(etDate(V[id].releaseMs).split(" · ")[0]) + '</span>'; else tw.textContent = "Watch";
@@ -1840,6 +1852,8 @@
         var id0 = G.lessonId && G.lessonId(); if (id0) G.renderQuest(id0);
       })();
     </script>
+    <script src="owner-config.js"></script>
+    <script src="owner-link.js"></script>
     <script src="firebase-config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1876,11 +1890,13 @@
             em.textContent = u.email || "";
             em.hidden = !u.email;
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = name;
+            try { if (window.GDPOwner) GDPOwner.set(u.email || null); } catch (e) {} /* OWNER-LINK-01: owners see the portal link (visibility only) */
           }
           function clearUser() {
             userBtn.innerHTML = origBtn; userBtn.setAttribute("aria-label", "Account menu");
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = "Your profile";
             var em = menu.querySelector(".x-menu__email"); if (em) em.parentNode.removeChild(em);
+            try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {}
           }
 
           auth.onAuthStateChanged(function (u) {
@@ -1890,7 +1906,9 @@
                 if (window.G) G.uid = u.uid || null;
                 if (window.G && G.setUser) G.setUser(true);
                 var d = document.getElementById("signin"); if (d && d.open) d.close();
-              } else if (googleOn) {
+              } else if (!googleOn) {
+                try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {} /* OWNER-LINK-01: signed out on load: no portal link */
+              } else {
                 googleOn = false; clearUser();
                 if (window.G) G.uid = null;
                 if (window.G && G.setUser) G.setUser(false);

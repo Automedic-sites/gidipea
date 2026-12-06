@@ -543,8 +543,9 @@ def run_overhaul(b, label, touch):
     check(f'{L} secondary text darker than before (#6B6F76)', lum(pg.evaluate("getComputedStyle(document.querySelector('.tk-car small')).color")) < lum('rgb(107, 111, 118)') - 0.05)
     # tool tray (FRC-07, 2026-12-05): product palette. Off-white tiles with charcoal icons, the scan tile carries the scanner's gold,
     # the selected tool gets a Go Mango ring + glow and scales; panels take ink (gold for the scanner). Replaces the old 5-colour check.
-    got = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t => [t.dataset.tool, getComputedStyle(t.querySelector('.tic')).backgroundColor + ' ' + getComputedStyle(t.querySelector('.tic')).backgroundImage]))")
-    check(f'{L} tray: off-white tiles, gold only on the scan tile (FRC-07)', all(got[k].startswith('rgb(246, 243, 238)') for k in ['meter', 'pprobe', 'diagram', 'repair']) and 'gradient' in got['scan'], got)
+    # TOOL-SHAPE-01 (2026-12-06): the tiles became the tools' own silhouettes (off-white bodies); gold stays on the scan tool only
+    got = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t => { const b = t.querySelector('.ts-ico .ts-b'); return [t.dataset.tool, b ? getComputedStyle(b).fill : 'none']; }))")
+    check(f'{L} tray: off-white silhouettes, gold only on the scan tool (FRC-07 + TOOL-SHAPE-01)', all(got[k] == 'rgb(246, 243, 238)' for k in ['meter', 'pprobe', 'diagram', 'repair']) and got['scan'] == 'rgb(227, 199, 122)', got)
     open_tool(pg, 'meter', touch); pg.wait_for_timeout(350)
     tf = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).transform"); sh = pg.evaluate("getComputedStyle(document.getElementById('t-meter')).boxShadow")
     check(f'{L} selected tool glows Go Mango and scales', tf.startswith('matrix(1.05') and 'rgba(232, 89, 32' in sh, (tf, sh))

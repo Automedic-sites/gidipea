@@ -138,6 +138,9 @@ with sync_playwright() as pw:
     ck('daily fix challenge counted', p.evaluate("GDPPlayer.tally().fix")==1)
     ck('toast shown', p.locator('.gp-toast').count()>=1, p.locator('.gp-toast').count())
     p.screenshot(path=OUT+'6-win-ipad.png')
+    # level-up pops 1.7 s after the win (sim.js finish); wait for it instead of racing it (2026-12-06: the race made this flaky)
+    try: p.wait_for_selector('#ov-lvlup:not(.hidden)', timeout=2500)
+    except Exception: pass
     if p.is_visible('#ov-lvlup'): p.click('#lu-ok')
     p.click('#w-lvlpick button[data-lvl=tech]')
     ck('next-job level switch', 'Tech' in p.inner_text('#w-next'), p.inner_text('#w-next'))
@@ -152,7 +155,7 @@ with sync_playwright() as pw:
     ck('tech job closed after comeback', 'Fixed' in p.inner_text('#win-title') or 'fix' in p.inner_text('#win-title').lower(), p.inner_text('#win-title'))
     # back on the site
     p.goto(B+'#profile'); p.wait_for_timeout(800)
-    ck('garage: rank path + quest board', p.locator('#garage-x .gp-ranks li').count()==7 and p.locator('#garage-x .x-plist li').count()==20)
+    ck('garage: rank path + quest board', p.locator('#garage-x .gp-ranks li').count()==7 and p.locator('#garage-x .x-plist li').count()==p.evaluate('Object.keys(window.GDP_LESSONS).length'))  # CONTENT-02: 20 -> 26 lessons, counted from the data
     ck('garage: weekly challenges card (GAM-01)', p.locator('#garage-weekly .gp-ch').count()==3 and p.locator('#garage-weekly [role=progressbar]').count()==3 and 'resets monday' in p.inner_text('#garage-weekly').lower())
     ck('garage: badges grid (GAM-02)', p.locator('#garage-badges .gp-b').count()>=18 and p.locator('#garage-badges .gp-b.is-on').count()>=1)
     p.screenshot(path=OUT+'7-garage-ipad.png', full_page=True)
@@ -160,7 +163,7 @@ with sync_playwright() as pw:
     ck('roadmap quest marks', p.locator('.x-mod__q').count()>=1)
     ck('learn next box', p.is_visible('#road-next'))
     p.goto(B+'#library'); p.wait_for_timeout(500)
-    ck('library status badges', p.locator('#lib-grid .x-libst').count()==20)
+    ck('library status badges', p.locator('#lib-grid .x-libst').count()==p.evaluate('Object.keys(window.GDP_LESSONS).length'))  # CONTENT-02: counted from the data
     # GAM-02: unlock pop-up for an existing player (no auto-dismiss here): one summary dialog, focus on its button, Escape closes
     c=br.new_context(viewport={'width':375,'height':812},has_touch=True,is_mobile=True); p=c.new_page()
     p.on('console',lambda m: E.append('badge: '+m.text) if m.type=='error' and '407' not in m.text else None)

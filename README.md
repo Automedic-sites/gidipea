@@ -1,4 +1,6 @@
 > **New here? Read [ROLES.md](ROLES.md) first, pick an open role.**
+>
+> **Owner portal integration (for the AI / person building it): read [OWNER-PORTAL.md](OWNER-PORTAL.md).**
 
 # Gidipea: guide for AI agents and collaborators
 
@@ -49,6 +51,8 @@ public/                   EVERYTHING the website serves (this folder is what get
   gdp-player.js           shared player layer for BOTH apps: rank/XP/streak, daily work orders, lesson quests,
                           practice links, toasts. localStorage key "gdp-player"
   firebase-config.js      PUBLIC Firebase web config (safe to ship; it is not a secret)
+  owner-config.js         OWNER-LINK-01: OWNER_PORTAL_URL + OWNER_EMAILS (the one file to edit; see OWNER-PORTAL.md)
+  owner-link.js           OWNER-LINK-01: shows the "Owner portal" link to owners only (client-side visibility, not access control)
   gdp-adaptive.css        UI-IPAD: phone / tablet / desktop spacing for the lesson site (loaded after index.html's inline styles)
   hark-*.css / hark-*.js  the UI component kit the site was built on (cards, hero, charts). Keep the names; index.html links them
   chart.js, datalabels.js vendored third-party libraries (Chart.js + datalabels plugin); don't edit
@@ -67,6 +71,11 @@ public/                   EVERYTHING the website serves (this folder is what get
     gameux.css / .js      UX-GAME-01: game HUD layer, loaded LAST: crisp radii + one button system, objective tracker in the HUD
                           (Job card > Verify > Diagnose > Repair > Verify fix > Payout), one next action in the tool hotbar (#gx-next)
                           with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
+    car-clarity.css / .js CAR-CLARITY-01: minimize controls on every panel around the car, Clear view, session memory (loaded last)
+    touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
+    section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
+    tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
+    brand-filter.js       TOOL-NAMES-01: rewrites real brand names in engine / data text on screen (loaded first; data files unchanged)
     hd.css                HD-3D-01: HD art mode for the car stage (generated, illustrative art in img/hd/; vector car one tap away via the HD toggle)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
                           full screen, Apple Pencil marks / hover / precise pins
@@ -101,6 +110,8 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_visual.py          VIS-01/02: car fills its stage, headlight-out lamp dark then lit after the fix, corrosion, variants, dash (port 8802)
   test_gameux.py          UX-GAME-01: tracker + next action walk the whole job loop, reaction in the strip, no LCD overlap, radii, keys (port 8807)
   car_visuals_map.js      VIS-02 report: which jobs show a visible symptom on the car (node tests/car_visuals_map.js)
+  test_carclarity.py      CAR-CLARITY-01: crisp zoom + HD->vector swap, declutter, collapse controls, Clear view (port 8831)
+  test_owner.py           OWNER-LINK-01: owner portal link visibility, relative URL, 46 px (port 8833)
   test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
   shots.py                screenshot helper (python3 tests/shots.py after)
 tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served

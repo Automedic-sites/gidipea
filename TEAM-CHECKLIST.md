@@ -143,6 +143,41 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: HD-3D-01
   - Notes: 2026-12-05 Hark. hd-tools.css / hd-tools.js / img/hd/tools (14 webp, about 145 KB). Multimeter holster + photo knob (rotates with the dial) + jacks + probes; scan tool housing with gold trim; power probe photo; tray photos. Readings / buttons / hotspots unchanged HTML on top; same HD toggle and save-data rule; vector fallback. tests/test_hdtools.py 67/67; full suite pass. iPad page weight 2.10 -> 2.26 MB. Shots in /workspace/work/human-review/hdtools/. Not done: fuse box overlay art (still vector).
 
+- [x] **CAR-CLARITY-01 · Car view clarity: crisp zoom, declutter, collapsible panels** · Status: done · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder on iPad: car view is blurry when zoomed and everything feels jumbled; wants to minimize / collapse things. (1) Zoom stays sharp: hi-res HD sources (2x/3x) and/or auto-swap to the vector layer past a zoom threshold; labels, hotspots, symptoms stay vector / HTML. (2) Declutter: fewer overlapping labels / dots / overlays; fix dash dots off the painted parts, exhaust / driveline / tank showing through the HD cabin, faint fake lettering on the I4 block. (3) Every panel / overlay around the car gets a collapse control (>= 46 px), state remembered per session, plus one-tap "Clear view". REMOVE NOTHING (collapse only).
+  - Files: public/sim-preview/ (new car-clarity.css / car-clarity.js + small hooks), img/hd/, tests/test_carclarity.py.
+  - Acceptance: zoom swap + collapse tests; engine / car data untouched; full suite passes; page weight before / after (iPad portrait); before / after shots in human-review/carclarity/; one CF preview at the end.
+  - Depends on: HD-3D-01, HD-TOOLS-01
+  - Notes: 2026-12-06 Hark. Crisp camera commit + HD->vector swap past the art's resolution (no real 2x art exists); dots fixed size + merged when crowded, labels hide zoomed, HD under-floor clip, HD dash rail, I4 lettering masked; 46 px minimize on 8 regions + legend details, Clear view, session memory. tests/test_carclarity.py 128/128; full suite pass. iPad weight 2.29 -> 2.32 MB. Shots human-review/carclarity/. CF preview: see CHANGELOG.
+
+- [x] **OWNER-LINK-01 · Owner portal link (owners only, client-side visibility)** · Status: done · Owner: Hark · P1 (founder, 2026-12-06)
+  - What: the founder's separate owner portal (built elsewhere, same domain family automedic.autos) gets a pathway from the lesson site and the Shop Bay: `public/owner-config.js` (OWNER_PORTAL_URL, default relative `/portal/` placeholder; OWNER_EMAILS) and an "Owner portal" link in the account / profile area, shown only when the Firebase-signed-in user's email is in OWNER_EMAILS. Client-side visibility only: real access control must live on the portal.
+  - Acceptance: relative link by default; >= 46 px target; 0 console errors; Firebase sign-in unchanged; test added.
+  - Notes: 2026-12-06 Hark. Config moved to ONE file public/owner-config.js (future-owner empty slot); owner-link.js; OWNER-PORTAL.md for the portal builder. tests/test_owner.py 47/47.
+
+- [x] **TOUCH-PAN-01 · Car view owns touch: drag pans, pinch zooms (iPad)** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder on iPad Safari: one-finger drag in the car view scrolls the page instead of moving the car, so parts (e.g. the alternator) can't be reached, even in Clear view. The car stage must own its gestures: pointer events + touch-action none on the stage; one-finger drag pans, two-finger pinch zooms around the pinch centre, double-tap zooms in / out, taps on hotspots still work (tap vs drag threshold); pan clamped; 46 px recenter / fit button; page still scrollable outside the car (phones: scroll margin / handle); no iOS bounce / page zoom while gesturing. Mouse drag + wheel / trackpad zoom on desktop. Keep crisp zoom swap and collapse. REMOVE NOTHING.
+  - Files: public/sim-preview/ (new touch-pan.js / touch-pan.css + small hooks), tests/test_touchpan.py, scripts/test-all.sh.
+  - Acceptance: Playwright touch tests (drag pans car not page, pinch zoom, tap hotspot after pan, alternator + every hotspot reachable at max zoom on iPad portrait / landscape, phone, desktop); full suite passes; 0 console errors; one CF preview at the end.
+  - Depends on: CAR-CLARITY-01
+  - Notes: 2026-12-06 Hark. touch-pan.js/css + car-stage.js live/settle hooks: drag pans, pinch zooms around its centre, double-tap, 46 px recenter, clamp, max 6x, iOS gesture/bounce blocked on the stage only, grip strip + max height on touch screens, mouse drag + wheel / ctrl-wheel. tests/test_touchpan.py (also SECTION-FOCUS-01). No momentum.
+
+- [x] **SECTION-FOCUS-01 · Section view switch: Car | Wiring | Tools | Both** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder wants to minimize whole sections: view ONLY the wiring diagram (car hidden) or ONLY the car (wiring hidden) and swap. A 46 px segmented control collapses whole sections and gives the chosen one the full width / height; choice remembered per session; the wiring diagram gets the same touch pan / pinch / recenter as the car and stays crisp zoomed. Keep Clear view and per-panel minimize. REMOVE NOTHING.
+  - Files: public/sim-preview/ (new section-focus.js / .css), diagram-tools.js (small), tests/test_touchpan.py.
+  - Depends on: TOUCH-PAN-01, CAR-CLARITY-01
+  - Notes: 2026-12-06 Hark. section-focus.js/css: Car | Wiring | Tools | Both (46 px radios), full width / height for the chosen section, session memory gdp-sf, tool-pick rules; wiring sheet touch parity + crisp. Clear view + minimize kept. tests/test_touchpan.py.
+
+- [x] **TOOL-SHAPE-01 · Real tool silhouettes (not rectangles)** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder: tools look square and unnatural. Scan tool = handheld with molded side grips, rounded bumpers, screen up top, keys below, cable port on top (gold trim, scanner only, no brands); multimeter = rounded rubber holster, tapered corners, rotary dial, jacks at bottom, probe leads; power probe = long wand with tip and clip lead; test light = pick-style handle with wire and clip; wrench / others their real shapes. SVG / CSS clip-path or mask around the existing art + shaped shadows; readouts / buttons stay HTML and aligned; tray icons use the same silhouettes. Tap targets >= 46 px; 0 console errors; REMOVE NOTHING.
+  - Files: public/sim-preview/ (new tool-shape.css / tool-shape.js), tests/test_toolshape.py, human-review/toolshape/ before / after.
+  - Depends on: HD-TOOLS-01
+  - Notes: 2026-12-06 Hark. tool-shape.js/css: SVG clip paths + shaped shadows (meter holster + leads, scan handheld + grips + port, probe wand + plate, test light pick, wiring / repair plates), tray silhouettes. tests/test_toolshape.py. Shots human-review/toolshape/.
+
+- [x] **TOOL-NAMES-01 · No trademarked names; invented Gidipea tool names** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: remove brand names (Power Probe, Fluke, Snap-on, Autel, Bosch ...) from everything players see; Power Probe -> Circuit Probe; Gidipea <name> <XX-n> names on tool labels + tool bar tooltips; web sanity check; test that fails on brand names in user-facing strings.
+  - Notes: 2026-12-06 Hark. Names: Pulse DV-7, GildScan GS-9, TipRunner CP-4, GlowPick TL-1, LoomMap WD-3, WrenchHive RK-2 (founder let us choose, 2026-12-06; was placeholder Repair Kit RK-2). Collisions + replacements in CHANGELOG. Lessons reworded; brand-filter.js for frozen engine / data text; one YouTube title kept verbatim (founder decision). tests/test_toolshape.py.
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
@@ -320,6 +355,16 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 
 ## Shop Bay content and engine
 
+- [ ] **MASTER-MULTI-01 · Master faults with more than one cause** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: Master tier faults with more than one cause for the same condition (e.g. two faults combining); the student must find all of them before the job closes.
+
+- [ ] **PWM-01 · PWM / duty-cycle diagnostics** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: PWM / duty-cycle diagnostics lessons + Shop Bay jobs (meter duty-cycle / Hz modes, PWM-controlled components). Every spec sourced; do not invent values.
+
+- [ ] **SCOPE-01 · Gidipea oscilloscope tool + waveform jobs** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: design an invented-brand Gidipea oscilloscope tool (traditional handheld scope silhouette, live waveform canvas, V/div, time/div, trigger; no real brand names), plus waveform-based jobs (injector, ignition, CKP/CMP, PWM).
+  - Depends on: TOOL-SHAPE-01, TOOL-NAMES-01; PWM-01 for the PWM jobs.
+
 - [ ] **JOB-01 · Drivetrain Shop Bay jobs (ABS wheel-speed sensor)** · Status: todo · Owner: · P2
   - What: Shop Bay jobs so the Drivetrain lesson quests (GDP-DRV-101..103) get a "Prove it" step. Most realistic first job: an ABS wheel-speed sensor circuit fault (car data already has WSS-LF/RF/LR/RR components, BRK circuits, and the sourced WSS-1 expected values).
   - Files: vehicle/gen_car.py (test points for BRK), vehicle/engine/fault-templates.json and gdp-fault-engine.js (template + monitor + codes), vehicle/gen_svg.py (BRK sheet, see SVG-03), then scripts/sync-engine.sh; public/gdp-player.js (PRACTICE entries for GDP-DRV-*); sim.js (system names).
@@ -372,6 +417,17 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 - [ ] **PRJ-01 · Projects view** · Status: todo · Owner: · P3 · placeholder exists (data-view="projects").
 - [ ] **LES-01 · Lesson depth expansion** · Status: todo · Owner: · P2 · split each module into several deep lessons; curriculum stays data-driven in gidipea-lessons.js. Every fact cited.
 - [ ] **ILL-01 · Illustration overhaul** · Status: todo · Owner: · P2 · technical-illustration-grade diagrams per lesson (FND-101 first), 2x PNG review, no label overlaps.
+
+## Content (worksheets, shop-floor lessons)
+
+- [x] **CONTENT-01 · Edition 3 worksheets as site downloads** · Status: done (branch role/content, not merged, not deployed) · Owner: Hark (branch role/content) · P1 (founder, 2026-12-06)
+  - What: the founder's Edition 3 worksheet pack (19 fillable A4 PDFs + 3 bundles) served as files under `public/worksheets/`: a Worksheets / Shop Forms page (thumbnail, title, one-line use, download link, README usage + limitations note) and a "Shop forms for this lesson" block on each relevant lesson. Relative links; PDFs as files, never inlined. Logo space stays blank (no logo supplied).
+  - Notes (2026-12-06): shipped `public/worksheets/` (19 PDFs + 3 bundles + thumbnails + README/ATTRIBUTIONS), Shop forms page, `gdp-forms.js` lesson blocks on all 26 lessons, library link card. tests/test_content.py.
+  - Acceptance: every PDF link resolves; thumbnails lazy-load; lesson blocks map to the right sheets (brake/tire sheet on brake lessons, safety check on FND-101); tests in `tests/test_content.py`; full suite passes.
+- [x] **CONTENT-02 · Shop-floor diagnostic lessons ("what you see -> what to check -> why")** · Status: done (branch role/content, not merged, not deployed) · Owner: Hark (branch role/content) · P1 (founder, 2026-12-06)
+  - What: gap audit of the 20 lessons, then ~6 new lessons in the existing format (Read / Slides / Watch / quiz): tire wear, brake pad wear, wheel play 12-6 / 3-9, steering & suspension noise, fluid leak ID, belts & hoses. Watch = silent animated slides with captions (no TTS, no YouTube). Each lesson: animated SVG diagrams, quiz, printable Job Cue Card, link to the matching Edition 3 worksheet. Cue-card PDFs in the worksheet style.
+  - Notes (2026-12-06): gap audit `docs/CONTENT-GAP-AUDIT.md`; GDP-SHOP-101..106 (tire wear, brake pad wear, wheel play 12-6/3-9, steering & suspension noise, fluid leak ID, belts & hoses) from `tools/content/build_shop_lessons.py`; silent animated Watch `gdp-watch.js`; cue cards HTML + PDF (`tools/content/build_cue_cards.py`). Founder brand rule (2026-12-06) applied and test-guarded for the new content. Next candidates in the audit: vibration by speed, cooling/overheating, warning-lamp triage, exhaust leaks.
+  - Acceptance: no invented specs (likely causes are possibilities to verify; "verify with OEM procedure/spec"; a wear pattern alone does not prove a failed part); nothing removed from existing lessons; tap targets >= 46 px; 0 console errors; tests added; full suite passes.
 
 ## Deferred / founder-only
 

@@ -1,4 +1,5 @@
 # ROLES: who works on what (read this first)
+> **Owner portal integration (for the AI / person building it): read [OWNER-PORTAL.md](OWNER-PORTAL.md).**
 
 Added 2026-12-05 by the founder's request. Each person who joins works from their own tools (any editor, any AI assistant, any OS). Nothing here depends on a particular tool.
 

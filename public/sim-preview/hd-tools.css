@@ -1,7 +1,7 @@
 /* Gidipea Shop Bay: HD tool art (HD-TOOLS-01, 2026-12-05). Loaded after hd.css.
    What: when hd-tools.js sets html[data-hdt="1"] (same HD switch and save-data rule as the car stage), generated studio art
    (img/hd/tools/, unbranded, illustrative) becomes the material of the existing tool parts: multimeter housing, knob, jacks and
-   probes; scan tool housing; power probe; tool tray icons. Every reading, display text, hotspot and button stays HTML / SVG on top,
+   probes; scan tool housing; circuit probe; tool tray icons. Every reading, display text, hotspot and button stays HTML / SVG on top,
    in the same place. html without data-hdt = the vector tools exactly as before. Gold stays on the scan tool only. */
 .hdt-ill,.k-hd{display:none}
 html[data-hdt="1"] .hdt-ill{display:block;position:absolute;right:12px;bottom:4px;font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,253,249,.55);pointer-events:none;z-index:1}

@@ -1,7 +1,7 @@
 /* Gidipea Shop Bay: the floating readout window (UI-READ, 2026-12-05).
    What: a small pinned window that MIRRORS the reading the tool just gave, in its own clear box: tool + mode label,
    large mono digits, unit, and one short state line (in / out of spec only on levels that judge readings, LED state,
-   lamp on/off). It is an extra, never a replacement: every tool keeps its own display (DMM LCD, Power Probe screen,
+   lamp on/off). It is an extra, never a replacement: every tool keeps its own display (DMM LCD, Circuit Probe screen,
    scan tool live data, fuse box result), and notes / explanations stay on the tool, below its display.
    The window floats above the tool tray (bottom right; full width on a phone) and moves to the top while the fuse box
    overlay is open, so it never covers the part being tested. It also mirrors the value as a chip on the car stage bar,
