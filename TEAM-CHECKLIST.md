@@ -161,6 +161,16 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Acceptance: Playwright touch tests (drag pans car not page, pinch zoom, tap hotspot after pan, alternator + every hotspot reachable at max zoom on iPad portrait / landscape, phone, desktop); full suite passes; 0 console errors; one CF preview at the end.
   - Depends on: CAR-CLARITY-01
 
+- [ ] **SECTION-FOCUS-01 · Section view switch: Car | Wiring | Tools | Both** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder wants to minimize whole sections: view ONLY the wiring diagram (car hidden) or ONLY the car (wiring hidden) and swap. A 46 px segmented control collapses whole sections and gives the chosen one the full width / height; choice remembered per session; the wiring diagram gets the same touch pan / pinch / recenter as the car and stays crisp zoomed. Keep Clear view and per-panel minimize. REMOVE NOTHING.
+  - Files: public/sim-preview/ (new section-focus.js / .css), diagram-tools.js (small), tests/test_touchpan.py.
+  - Depends on: TOUCH-PAN-01, CAR-CLARITY-01
+
+- [ ] **TOOL-SHAPE-01 · Real tool silhouettes (not rectangles)** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-06)
+  - What: founder: tools look square and unnatural. Scan tool = handheld with molded side grips, rounded bumpers, screen up top, keys below, cable port on top (gold trim, scanner only, no brands); multimeter = rounded rubber holster, tapered corners, rotary dial, jacks at bottom, probe leads; power probe = long wand with tip and clip lead; test light = pick-style handle with wire and clip; wrench / others their real shapes. SVG / CSS clip-path or mask around the existing art + shaped shadows; readouts / buttons stay HTML and aligned; tray icons use the same silhouettes. Tap targets >= 46 px; 0 console errors; REMOVE NOTHING.
+  - Files: public/sim-preview/ (new tool-shape.css / tool-shape.js), tests/test_toolshape.py, human-review/toolshape/ before / after.
+  - Depends on: HD-TOOLS-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
