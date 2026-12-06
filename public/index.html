@@ -125,6 +125,7 @@
       .x-menu a, .x-menu button { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 12px; border: 0; background: none; text-align: left;
         text-decoration: none; color: inherit; border-radius: var(--r-s); cursor: pointer; font-size: 15px; }
       .x-menu a:hover, .x-menu button:hover { background: var(--paper); }
+      .x-menu a.x-owner { min-height: 46px; gap: 8px; font-weight: 700; } .x-menu a.x-owner[hidden] { display: none; }
       .x-menu hr { border: 0; border-top: 1px solid var(--steel); margin: 6px 0; }
       .x-av--g { border-radius: 50%; overflow: hidden; }
       .x-av--g img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1840,6 +1841,8 @@
         var id0 = G.lessonId && G.lessonId(); if (id0) G.renderQuest(id0);
       })();
     </script>
+    <script src="site-config.js"></script>
+    <script src="owner-link.js"></script>
     <script src="firebase-config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1876,11 +1879,13 @@
             em.textContent = u.email || "";
             em.hidden = !u.email;
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = name;
+            try { if (window.GDPOwner) GDPOwner.set(u.email || null); } catch (e) {} /* OWNER-LINK-01: owners see the portal link (visibility only) */
           }
           function clearUser() {
             userBtn.innerHTML = origBtn; userBtn.setAttribute("aria-label", "Account menu");
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = "Your profile";
             var em = menu.querySelector(".x-menu__email"); if (em) em.parentNode.removeChild(em);
+            try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {}
           }
 
           auth.onAuthStateChanged(function (u) {
@@ -1890,7 +1895,9 @@
                 if (window.G) G.uid = u.uid || null;
                 if (window.G && G.setUser) G.setUser(true);
                 var d = document.getElementById("signin"); if (d && d.open) d.close();
-              } else if (googleOn) {
+              } else if (!googleOn) {
+                try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {} /* OWNER-LINK-01: signed out on load: no portal link */
+              } else {
                 googleOn = false; clearUser();
                 if (window.G) G.uid = null;
                 if (window.G && G.setUser) G.setUser(false);
