@@ -176,7 +176,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
 
 - [x] **TOOL-NAMES-01 · No trademarked names; invented Gidipea tool names** · Status: done · Owner: Hark · P0 (founder, 2026-12-06)
   - What: remove brand names (Power Probe, Fluke, Snap-on, Autel, Bosch ...) from everything players see; Power Probe -> Circuit Probe; Gidipea <name> <XX-n> names on tool labels + tool bar tooltips; web sanity check; test that fails on brand names in user-facing strings.
-  - Notes: 2026-12-06 Hark. Names: Pulse DV-7, GildScan GS-9, TipRunner CP-4, GlowPick TL-1, LoomMap WD-3, Repair Kit RK-2 (placeholder). Collisions + replacements in CHANGELOG. Lessons reworded; brand-filter.js for frozen engine / data text; one YouTube title kept verbatim (founder decision). tests/test_toolshape.py.
+  - Notes: 2026-12-06 Hark. Names: Pulse DV-7, GildScan GS-9, TipRunner CP-4, GlowPick TL-1, LoomMap WD-3, WrenchHive RK-2 (founder let us choose, 2026-12-06; was placeholder Repair Kit RK-2). Collisions + replacements in CHANGELOG. Lessons reworded; brand-filter.js for frozen engine / data text; one YouTube title kept verbatim (founder decision). tests/test_toolshape.py.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
@@ -354,6 +354,16 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes: 2026-12-05 Hark. gdp-player nudge() (daily → weekly → badge → streak → level, always from state), one NEXT GOAL line above Next customer on the bay screen and the results card. tests/test_nudge.js 7/7, game core 27/27. NOT DEPLOYED: Netlify production deploys paused (team out of credits for the billing cycle). Update 2026-12-05: hosting is moving to Cloudflare Pages and the founder froze all deploys; GAM-03 ships in work/gidipea-deploy-ferrari.zip when he lifts the freeze.
 
 ## Shop Bay content and engine
+
+- [ ] **MASTER-MULTI-01 · Master faults with more than one cause** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: Master tier faults with more than one cause for the same condition (e.g. two faults combining); the student must find all of them before the job closes.
+
+- [ ] **PWM-01 · PWM / duty-cycle diagnostics** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: PWM / duty-cycle diagnostics lessons + Shop Bay jobs (meter duty-cycle / Hz modes, PWM-controlled components). Every spec sourced; do not invent values.
+
+- [ ] **SCOPE-01 · Gidipea oscilloscope tool + waveform jobs** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+  - What: design an invented-brand Gidipea oscilloscope tool (traditional handheld scope silhouette, live waveform canvas, V/div, time/div, trigger; no real brand names), plus waveform-based jobs (injector, ignition, CKP/CMP, PWM).
+  - Depends on: TOOL-SHAPE-01, TOOL-NAMES-01; PWM-01 for the PWM jobs.
 
 - [ ] **JOB-01 · Drivetrain Shop Bay jobs (ABS wheel-speed sensor)** · Status: todo · Owner: · P2
   - What: Shop Bay jobs so the Drivetrain lesson quests (GDP-DRV-101..103) get a "Prove it" step. Most realistic first job: an ABS wheel-speed sensor circuit fault (car data already has WSS-LF/RF/LR/RR components, BRK circuits, and the sourced WSS-1 expected values).

@@ -21,7 +21,7 @@
     pprobe: { brand: 'Gidipea TipRunner CP-4', kind: 'circuit probe' },
     light: { brand: 'Gidipea GlowPick TL-1', kind: 'test light' },
     diagram: { brand: 'Gidipea LoomMap WD-3', kind: 'wiring manual' },
-    repair: { brand: 'Gidipea Repair Kit RK-2', kind: 'repair kit' }
+    repair: { brand: 'Gidipea WrenchHive RK-2', kind: 'repair kit' }
   };
   var NS = 'http://www.w3.org/2000/svg';
   function $(id) { return document.getElementById(id); }

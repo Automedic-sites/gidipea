@@ -3,6 +3,10 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-06 · Hark · REPAIR-KIT-NAME + backlog · repair kit named Gidipea WrenchHive RK-2
+- Founder let us choose the repair-kit name: placeholder "Gidipea Repair Kit RK-2" -> **Gidipea WrenchHive RK-2** (short form WrenchHive RK-2) on the repair-kit name plate and tool bar tooltip (`public/sim-preview/tool-shape.js`); `tests/test_toolshape.py` expects the new name. Web sanity check 2026-12-06 found no tool / kit product called WrenchHive (not legal clearance).
+- TEAM-CHECKLIST: parked founder backlog added as unclaimed items: MASTER-MULTI-01, PWM-01, SCOPE-01.
+
 ## 2026-12-06 · Hark · TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 + TOOL-NAMES-01 · car view owns touch, section view switch, real tool silhouettes, no brand names
 - **TOUCH-PAN-01** (founder on iPad Safari: one-finger drag scrolled the page, could not reach the alternator, even in Clear view). New `public/sim-preview/touch-pan.js` + `touch-pan.css`; `car-stage.js` gets `live()` / `settle()` / `view()` / `toCar()` (camera moved live during a gesture, committed crisp after, same clamp as `apply()`, max zoom 6x).
   - Car view: `touch-action: none`; pointer events (capture phase on the stage, so a drag / pinch never reaches the tap-to-pick); one finger / mouse drag pans; two-finger pinch zooms around the pinch centre (and pans while pinching); double-tap / double-click on an empty spot zooms 2.5x there or back to the whole car; tap < 8 px movement = tap (hotspot picks unchanged at any zoom); ctrl + wheel / trackpad pinch and plain wheel zoom (wheel-down on the whole car still scrolls the page); iOS: `touchmove` preventDefault (passive: false), multi-touch `touchstart` and `gesturestart/change/end` blocked on the stage. No momentum (kept simple).

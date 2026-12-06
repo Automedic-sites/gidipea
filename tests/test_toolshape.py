@@ -80,7 +80,7 @@ try:
             tb = pg.evaluate("[...document.querySelectorAll('#tray .tool')].map(t=>{const r=t.getBoundingClientRect(),c=t.querySelector('.tic');return {k:t.dataset.tool,ico:!!c.querySelector('.ts-ico'),bg:getComputedStyle(c).backgroundImage+' '+getComputedStyle(c).backgroundColor,w:r.width,h:r.height,title:t.title,old:!!c.querySelector('svg:not(.ts-ico)')}})")
             ck(f'{tag} tool bar: a silhouette per tool, no square tile, old icon kept in the DOM', all(t['ico'] and t['bg'].startswith('none') and 'rgba(0, 0, 0, 0)' in t['bg'] and t['old'] for t in tb), tb)
             ck(f'{tag} tool bar buttons >= 44 px tall', all(t['h'] >= 44 and t['w'] >= 44 for t in tb), [(t['k'], t['w'], t['h']) for t in tb])
-            want = {'meter': 'Gidipea Pulse DV-7', 'scan': 'Gidipea GildScan GS-9', 'pprobe': 'Gidipea TipRunner CP-4', 'diagram': 'Gidipea LoomMap WD-3', 'repair': 'Gidipea Repair Kit RK-2'}
+            want = {'meter': 'Gidipea Pulse DV-7', 'scan': 'Gidipea GildScan GS-9', 'pprobe': 'Gidipea TipRunner CP-4', 'diagram': 'Gidipea LoomMap WD-3', 'repair': 'Gidipea WrenchHive RK-2'}
             ck(f'{tag} tool bar tooltips carry the Gidipea names', all(want[t['k']] in t['title'] for t in tb), [t['title'] for t in tb])
             ck(f'{tag} the probe is called "Circuit Probe" in the tool bar', 'Circuit Probe' in pg.inner_text('#t-pprobe'))
             fills = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#tray .tool')].map(t=>[t.dataset.tool,getComputedStyle(t.querySelector('.ts-ico .ts-b')).fill]))")
@@ -132,7 +132,7 @@ try:
             tap('#t-diagram'); pg.wait_for_timeout(400)
             ck(f'{tag} wiring manual plate: Gidipea LoomMap WD-3', 'LoomMap WD-3' in pg.text_content('#p-diagram .ts-plate'))
             tap('#t-repair'); pg.wait_for_timeout(300)
-            ck(f'{tag} repair kit plate: Gidipea Repair Kit RK-2', 'Repair Kit RK-2' in pg.text_content('#p-repair .ts-plate'))
+            ck(f'{tag} repair kit plate: Gidipea WrenchHive RK-2', 'WrenchHive RK-2' in pg.text_content('#p-repair .ts-plate'))
             runtime = pg.evaluate(SCAN_JS); ck(f'{tag} job screen (all tools visited): no brand names on screen', not runtime, runtime[:5])
             ck(f'{tag} display filter rewrites engine / data text (unit check)', pg.evaluate("GDPBrand.clean('Never touch the high-voltage system with a Power Probe.')") == 'Never touch the high-voltage system with a Circuit Probe.' and not pg.evaluate("GDPBrand.test(GDPBrand.clean('healthy band = Fluke (S1); a Bosch-based GM ECM'))"))
             ck(f'{tag} "Illustrative tool art" note kept', pg.evaluate("[...document.querySelectorAll('.hdt-ill')].filter(e=>/illustrative/i.test(e.textContent)).length") >= 2)
