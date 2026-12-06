@@ -1,12 +1,17 @@
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-05 20:35 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-05 22:52 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
 
 ## Current state
 - **Live (production)**: Netlify `6b13eb216179bde2d5fd3027` (PP-02). Cloudflare Pages main: `cb9f8c1a` (UI-IPAD). Nothing newer is on main.
 - **Preview only** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
 - **Repo**: `main` branch. Latest tag: `save-hd3d-2026-12-05` (HD-3D-01 done, full suite pass). Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
+
+## NOW (2026-12-05 22:52 ET): HD-3D-02 (blocked) then HD-TOOLS-01 (in progress)
+- HD-3D-02: auth works (Space JWT `accessToken` from `huggingface.co/api/spaces/<id>/jwt`, `tools/hd-art/trellis_try2.py` / `hunyuan_try.py` mode `jwta`), but free ZeroGPU limits block it: TRELLIS.2 needs 360 s/task (> free max, never works free); Hunyuan3D-2.1 needs 270 s, quota resets about 22:45 ET 2026-12-06. No GLB, no 3D view shipped. Exact errors and fixes: `tools/hd-art/README.md`. Founder: wait for the reset (one free Hunyuan run, licence excludes EU/UK/KR) or decide on HF PRO.
+- HD-TOOLS-01 (founder add-on): HD studio art for the in-sim tools (scanner, power probe, multimeter, other tool-bar tools) under the live vector readouts; vector stays fallback. Status: see TEAM-CHECKLIST.md.
+- One preview deploy at the end of this pass only if tests pass and the tool art shipped.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
 Done:

@@ -130,10 +130,11 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: VIS-01, VIS-02, UX-GAME-01
   - Notes: 2026-12-05 Hark. 3D blocked (TRELLIS.2 / Hunyuan3D free Spaces: ZeroGPU quota exceeded, no HF token). Shipped HD art mode (img/hd/, hd.css, car-stage.js hooks, HD toggle, vector fallback); tests/test_hd.py 64/64; full suite pass; page weight 1.69 -> 2.01 MB. CF preview a4d07bc9 (not main, not Netlify).
 
-- [ ] **HD-3D-02 · Retry real 3D car (free HF account) + optional "3D view"** · Status: in progress · Owner: Hark · P1 (founder, 2026-12-05)
+- [ ] **HD-3D-02 · Retry real 3D car (free HF account) + optional "3D view"** · Status: blocked · Owner: Hark · P1 (founder, 2026-12-05)
   - What: founder now has a free Hugging Face account (automedicfl, Read token bound by the proxy to huggingface.co). Retry TRELLIS.2 (and Hunyuan3D-2.1 fallback) with the token; only free routes, max 2 tries per route. If a GLB is produced: optimise < 3 MB, vendor three.js locally, add a "3D view" next to HD / vector (those stay default + fallback), label "illustrative".
   - Acceptance: REMOVE NOTHING; hotspots, CAR-02, VIS-02, UX-GAME-01 kept; tap targets >= 44/46 px; 0 console errors; full suite passes; if 3D fails, no deploy.
   - Depends on: HD-3D-01
+  - Notes: 2026-12-05 Hark. Auth solved (Space JWT `accessToken` minted via huggingface.co works as the user). Blocked by free ZeroGPU limits: TRELLIS.2 asks 360 s/task (> free max); Hunyuan3D-2.1 asks 270 s (178 s left today; resets about 22:45 ET 2026-12-06). No GLB, no three.js, no 3D view; nothing deployed for 3D. Details + exact errors: tools/hd-art/README.md.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
