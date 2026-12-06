@@ -10,7 +10,7 @@ Updated: 2026-12-06 ~03:30 ET by Hark (branch `role/integration` = role/visual (
 - **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
 
 - **Live (production)**: Netlify `6b13eb216179bde2d5fd3027` (PP-02). Cloudflare Pages main: `cb9f8c1a` (UI-IPAD). Nothing newer is on main.
-- **Newest preview**: `f937e1bb-f731-41a1-92dc-cb9674a216d7`, https://f937e1bb.gidipea.pages.dev/sim-preview/ = CAR-CLARITY-01 + OWNER-LINK-01 (+ HD-TOOLS-01, HD-3D-01, UX-GAME-01). Not main, not Netlify.
+- **Newest preview**: `0fa5c295-e237-4e39-9726-6a5024f9e328`, https://0fa5c295.gidipea.pages.dev/sim-preview/ = INTEGRATE (role/visual + role/content). Before it: `f1a9caca` (touch-pan pass), `f937e1bb-f731-41a1-92dc-cb9674a216d7`, https://f937e1bb.gidipea.pages.dev/sim-preview/ = CAR-CLARITY-01 + OWNER-LINK-01 (+ HD-TOOLS-01, HD-3D-01, UX-GAME-01). Not main, not Netlify.
 - Previous preview: `8f063658` = HD-TOOLS-01.
 - **Older previews** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
 - **Repo**: `main` branch. Latest tag: `save-carclarity-final-2026-12-06` (CAR-CLARITY-01 + OWNER-LINK-01; full suite pass). GitHub branch `role/visual` holds this work (PR to main pending founder). Before that: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
@@ -20,6 +20,7 @@ Updated: 2026-12-06 ~03:30 ET by Hark (branch `role/integration` = role/visual (
 ## NOW (2026-12-06, ~04:00 ET): INTEGRATE done on branch `role/integration` (not main)
 - `role/integration` = `role/visual` (TOUCH-PAN-01, SECTION-FOCUS-01, TOOL-SHAPE-01, TOOL-NAMES-01, REPAIR-KIT-NAME: repair kit is now **Gidipea WrenchHive RK-2**) + `role/content` (CONTENT-01/02). Conflicts kept both sides; nothing removed. Brand pass: Pico channel label in GDP-DIAG-103 reworded; brand-filter covers Pico; the YouTube title "Picoscope Basics Part 1 ..." stays verbatim.
 - Full suite passed (carclarity one timing flake, re-run 128/128); counts in CHANGELOG. Tag `save-integration-2026-12-06`.
+- **Integration preview deploy**: `0fa5c295-e237-4e39-9726-6a5024f9e328`, https://0fa5c295.gidipea.pages.dev/sim-preview/ (Shop forms https://0fa5c295.gidipea.pages.dev/worksheets/). Cloudflare Pages project `gidipea`, branch `preview`; NOT main, NOT Netlify. Google sign-in needs the pages.dev host in Firebase authorized domains to work on previews.
 - Backlog added (unclaimed): MASTER-MULTI-01, PWM-01, SCOPE-01.
 - Pick up: founder review of the integration preview, then PR `role/integration` -> main (founder merges).
 

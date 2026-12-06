@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-06 Preview deploy for INTEGRATE (role/integration, tag save-integration-2026-12-06): 0fa5c295-e237-4e39-9726-6a5024f9e328, https://0fa5c295.gidipea.pages.dev (Shop Bay https://0fa5c295.gidipea.pages.dev/sim-preview/, Shop forms https://0fa5c295.gidipea.pages.dev/worksheets/). Cloudflare Pages project gidipea, branch preview; NOT main, NOT Netlify. Upload dir work/cf-integration = git archive of public/ at the tag (188 files, byte-identical to public/); curl 200 on /, /sim-preview/, /worksheets/.
 - 2026-12-06 Preview deploy for touch-pan pass: f1a9caca-e79e-468b-95a2-1c74553e198a (good); 737487b2-1b1b-4aa2-96fb-0899da1bfee8 empty, ignore.
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
