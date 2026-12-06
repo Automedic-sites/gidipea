@@ -353,5 +353,8 @@
       }).join('') + '</ol>';
     }
   };
+  /* SIGNIN-SYNC-01 (2026-12-06): XP of each claimable id, so gdp-sync.js can recompute the challenge bonus after merging claims
+     from two devices (read-only table; nothing here changes how claims are made). */
+  GP.CLAIM_XP = (function () { var d = { sweep: SWEEP }, w = { sweep: WEEK_SWEEP }; CH.forEach(function (c) { d[c.id] = c.xp; }); WEEKLY.forEach(function (c) { w[c.id] = c.xp; }); return { daily: d, weekly: w }; })();
   root.GDPPlayer = GP;
 })(typeof window !== 'undefined' ? window : this);

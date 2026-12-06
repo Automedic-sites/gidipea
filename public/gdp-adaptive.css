@@ -39,3 +39,11 @@ h1{font-size:clamp(34px,5.2vw,60px)}
   .x-hero__in{grid-template-columns:1.4fr .6fr}
   .x-hero__mark{max-width:360px}
 }
+/* SIGNIN-SYNC-01 (2026-12-06): a visible "Sign in" button in the header on tablets (iPad portrait + landscape), not only in the
+   menu drawer (the drawer's button stays). 46 px tap target at every width it shows. Hidden again once signed in ([hidden]). */
+.x-head .x-signin-d{min-height:46px}
+@media (min-width:601px){ .x-head .x-signin-d{display:inline-flex;padding:0 16px} }
+@media (min-width:601px) and (max-width:999px){ .x-head__tools{gap:6px} }
+.x-menu__sync{display:flex;align-items:center;gap:8px;padding:4px 12px 8px;font-size:12.5px;color:var(--gray)}
+.x-menu__sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--steel);flex:none}
+.x-menu__sync[data-state="synced"]::before{background:#2F7D4F}

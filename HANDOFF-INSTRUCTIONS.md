@@ -150,6 +150,25 @@ Search `"TBD-unsourced"` and `generated` in `vehicle/engine/gdp-fault-engine.js`
 
 `vehicle/gen_svg.py` draws sheets from the car JSON. Run: `python3 vehicle/gen_svg.py --config GDP-I4P-FWD-AT` (see `--help`). It needs Inter fonts for text measuring: put `Inter-Regular.ttf` and `Inter-SemiBold.ttf` in `video/fonts/` beside `vehicle/` (path is hard-coded at the top of gen_svg.py; free from Google Fonts / rsms.me), or change that path. Add a sheet function per system following the existing ones (STR-01 is the simplest), keep test points as `g.tp` with `id` and `data-tp`, run the label-overlap check, then copy the output for every config into `public/sim-preview/svg/<config>/` and update `svg/index.json`.
 
+## SIGNIN-SYNC-01 · Sign in on the Shop Bay + iPad header, progress saved to the account (2026-12-06, branch role/sync)
+
+Built (see CHANGELOG): header "Sign in" shown from 601 px up (gdp-adaptive.css; drawer button kept); Shop Bay HUD chip `#hud-acct`
+(`sim-preview/signin.js` + `signin.css`); shared `public/gdp-sync.js`. How it works:
+- Guests: nothing changes. The Shop Bay does NOT load Firebase for guests; it loads `../firebase-config.js` + compat 10.12.2 when
+  localStorage `gdp-auth-email` says this browser is signed in (kept by owner-link.js), or when the player opens the chip's card
+  (warmed up on pointerdown / hover / focus so the Google popup opens inside the tap on iPad Safari; redirect fallback otherwise).
+- Signed in: `GDPSync.start(user, app)` lazy-loads Firestore compat, reads `users/{uid}`, merges with local (`gdp-progress-<uid>` +
+  the guest store, `gdp-player`, `gdp-sim-xp`, `gdp-sim-tut`), writes local, writes the doc when it differs; then polls local every
+  4 s and pushes (read-merge-write) 2.5 s after a change, plus on pagehide / tab hidden. Events: `gdp-sync-merged` (index.html
+  reloads `G.progress`, sim.js reloads `prof`), `gdp-sync-status` (off / syncing / synced / local).
+- Merge rules (tests/test_sync_merge.js): union of lessons, flags, days, events (key t|k|id), claims, badges (earliest date);
+  max of best score, Shop Bay counters, challenge bonus (recomputed from merged claims via `GDPPlayer.CLAIM_XP`). Caps as the apps:
+  400 days, 600 events.
+- Any Firestore failure = status `local`, local progress untouched, Firestore log level silent (0 console errors).
+- Known limits: the Shop Bay founder panel's "reset XP" is undone on the next sync for a signed-in player (max-merge never loses
+  progress); Google sign-in only works on hosts in Firebase Authorized domains (per-deploy *.pages.dev previews are not).
+- Rules reference: `docs/firestore.rules` (users/{uid}, owner only).
+
 ## SYNC-01 · Firestore cross-device sync
 
 Sign-in code is the last script block in `public/index.html` (Firebase compat SDK 10.12.2). Plan: new `public/gdp-sync.js`; on sign-in, read `users/<uid>` doc; merge per key (lessons: max of best/flags per lesson; gdp-player: union of events by `t`, union of claims, recompute bonus; gdp-sim-xp: max per counter); write back debounced. Rules: `match /users/{uid} { allow read, write: if request.auth.uid == uid; }`. Needs the founder to enable Firestore in project gidipea-869ee.

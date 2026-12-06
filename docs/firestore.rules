@@ -1,0 +1,11 @@
+// Gidipea Firestore security rules (SIGNIN-SYNC-01, 2026-12-06). Reference copy of the rules the founder side sets on the
+// (default) database of project gidipea-869ee. Each signed-in player reads and writes ONLY their own document users/{uid};
+// nothing else is readable or writable. public/gdp-sync.js stores { v, lessons, player, sim (JSON strings), tut, updatedAt, server }.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

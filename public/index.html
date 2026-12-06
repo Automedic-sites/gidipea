@@ -1097,6 +1097,8 @@
         function emit() { subs.forEach(function (f) { try { f(); } catch (e) {} }); }
         var P = G.progress = {
           tracks: TRACKS, path: path,
+          /* SIGNIN-SYNC-01: re-read the store after gdp-sync.js merged account progress into it */
+          reload: function () { if (key) { data = load(key); emit(); } },
           use: function (uid) { var k = PRE + (uid ? uid : "guest"); if (k !== key || !data) { key = k; data = load(k); } try { localStorage.setItem("gdp-progress-key", k); } catch (e) {} emit(); },
           get: function (id) { return (data && data.lessons[id]) || null; },
           isDone: function (id) { var l = P.get(id); return !!(l && (l.slides || l.video || l.quiz)); },
@@ -1848,6 +1850,7 @@
         /* re-render after a trip to the Shop Bay in another tab */
         window.addEventListener("storage", function (e) { if (e.key === "gdp-player" || e.key === "gdp-sim-xp" || (e.key || "").indexOf("gdp-progress-") === 0) refresh(); });
         document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+        window.addEventListener("gdp-sync-merged", function () { try { if (G.progress && G.progress.reload) G.progress.reload(); else refresh(); } catch (e) {} }); /* SIGNIN-SYNC-01 */
         refresh(); GP.check();
         var id0 = G.lessonId && G.lessonId(); if (id0) G.renderQuest(id0);
       })();
@@ -1857,6 +1860,7 @@
     <script src="firebase-config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="gdp-sync.js"></script>
     <script>
       /* Google sign-in via Firebase Authentication, with a guest-mode fallback. */
       (function () {
@@ -1889,13 +1893,24 @@
             if (!em) { em = document.createElement("p"); em.className = "x-menu__email"; menu.insertBefore(em, menu.firstChild); }
             em.textContent = u.email || "";
             em.hidden = !u.email;
+            var sy = menu.querySelector(".x-menu__sync"); /* SIGNIN-SYNC-01: where progress is saved */
+            if (!sy) { sy = document.createElement("p"); sy.className = "x-menu__sync"; sy.setAttribute("data-sync-line", ""); em.parentNode.insertBefore(sy, em.nextSibling); }
+            syncLine();
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = name;
             try { if (window.GDPOwner) GDPOwner.set(u.email || null); } catch (e) {} /* OWNER-LINK-01: owners see the portal link (visibility only) */
           }
+          function syncLine() {
+            var sy = menu.querySelector(".x-menu__sync"); if (!sy) return;
+            var st = window.GDPSync ? GDPSync.state() : "off";
+            sy.setAttribute("data-state", st);
+            sy.textContent = st === "synced" ? "Progress saved to your account" : st === "syncing" ? "Saving progress to your account\u2026" : "Progress saved on this device";
+          }
+          window.addEventListener("gdp-sync-status", function () { try { syncLine(); } catch (e) {} });
           function clearUser() {
             userBtn.innerHTML = origBtn; userBtn.setAttribute("aria-label", "Account menu");
             var ph = document.getElementById("h-profile"); if (ph) ph.textContent = "Your profile";
             var em = menu.querySelector(".x-menu__email"); if (em) em.parentNode.removeChild(em);
+            var sy = menu.querySelector(".x-menu__sync"); if (sy) sy.parentNode.removeChild(sy);
             try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {}
           }
 
@@ -1906,10 +1921,12 @@
                 if (window.G) G.uid = u.uid || null;
                 if (window.G && G.setUser) G.setUser(true);
                 var d = document.getElementById("signin"); if (d && d.open) d.close();
+                try { if (window.GDPSync) GDPSync.start(u, app); } catch (e) {} /* SIGNIN-SYNC-01: progress follows the account */
               } else if (!googleOn) {
                 try { if (window.GDPOwner) GDPOwner.set(null); } catch (e) {} /* OWNER-LINK-01: signed out on load: no portal link */
               } else {
                 googleOn = false; clearUser();
+                try { if (window.GDPSync) GDPSync.stop(); } catch (e) {} /* SIGNIN-SYNC-01: back to guest (local copies stay) */
                 if (window.G) G.uid = null;
                 if (window.G && G.setUser) G.setUser(false);
               }

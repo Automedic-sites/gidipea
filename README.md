@@ -34,7 +34,7 @@ Do not reformat or rewrite files you did not need to touch. Small, focused diffs
 
 The feel we want: a world you step into, gamer mechanics around a real learning core. Not VR.
 
-Live site today: https://gidipea.netlify.app (Shop Bay at `/sim-preview/`). Hosting is moving to **Cloudflare Pages** (project `gidipea`, direct upload); Netlify stays as the backup. See "How to deploy". Static files only, no build step, no backend except Firebase Google sign-in. Progress is stored in the browser (localStorage).
+Live site today: https://gidipea.netlify.app (Shop Bay at `/sim-preview/`). Hosting is moving to **Cloudflare Pages** (project `gidipea`, direct upload); Netlify stays as the backup. See "How to deploy". Static files only, no build step, no backend except Firebase (Google sign-in + Firestore). Progress is stored in the browser (localStorage); signed-in players' progress is also kept in Firestore `users/{uid}` (SIGNIN-SYNC-01, `public/gdp-sync.js`, rules in `docs/firestore.rules`).
 
 ## File and folder map (paths relative to the source root)
 
@@ -53,6 +53,8 @@ public/                   EVERYTHING the website serves (this folder is what get
   firebase-config.js      PUBLIC Firebase web config (safe to ship; it is not a secret)
   owner-config.js         OWNER-LINK-01: OWNER_PORTAL_URL + OWNER_EMAILS (the one file to edit; see OWNER-PORTAL.md)
   owner-link.js           OWNER-LINK-01: shows the "Owner portal" link to owners only (client-side visibility, not access control)
+  gdp-sync.js             SIGNIN-SYNC-01: signed-in players' progress synced to Firestore users/{uid} (merge never loses progress;
+                          localStorage stays the offline copy; guests untouched). Used by index.html and sim-preview/signin.js
   gdp-adaptive.css        UI-IPAD: phone / tablet / desktop spacing for the lesson site (loaded after index.html's inline styles)
   hark-*.css / hark-*.js  the UI component kit the site was built on (cards, hero, charts). Keep the names; index.html links them
   chart.js, datalabels.js vendored third-party libraries (Chart.js + datalabels plugin); don't edit
@@ -72,6 +74,7 @@ public/                   EVERYTHING the website serves (this folder is what get
                           (Job card > Verify > Diagnose > Repair > Verify fix > Payout), one next action in the tool hotbar (#gx-next)
                           with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
     car-clarity.css / .js CAR-CLARITY-01: minimize controls on every panel around the car, Clear view, session memory (loaded last)
+    signin.css / .js      SIGNIN-SYNC-01: Sign in / account chip in the Shop Bay HUD (Firebase loaded lazily; same Google popup)
     touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
     section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
     tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
@@ -112,6 +115,8 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   car_visuals_map.js      VIS-02 report: which jobs show a visible symptom on the car (node tests/car_visuals_map.js)
   test_carclarity.py      CAR-CLARITY-01: crisp zoom + HD->vector swap, declutter, collapse controls, Clear view (port 8831)
   test_owner.py           OWNER-LINK-01: owner portal link visibility, relative URL, 46 px (port 8833)
+  test_sync.py            SIGNIN-SYNC-01: header Sign in at tablet widths, Shop Bay account chip, sync end to end with a fake Firebase (port 8841)
+  test_sync_merge.js      SIGNIN-SYNC-01: node unit test of the progress merge (node tests/test_sync_merge.js)
   test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
   shots.py                screenshot helper (python3 tests/shots.py after)
 tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served

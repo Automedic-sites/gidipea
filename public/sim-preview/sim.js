@@ -80,6 +80,8 @@
 
   // ---------------------------------------------------------------- boot
   renderHud();
+  // SIGNIN-SYNC-01 (2026-12-06): ../gdp-sync.js merged account progress into localStorage: re-read the profile so the next save keeps it
+  window.addEventListener('gdp-sync-merged', function () { try { prof = loadProfile(); renderHud(); } catch (e) { /* keep playing */ } });
   st.lvl = LEVELS[QS.level] ? QS.level : LEVELS[lsGet('gdp-sim-level')] ? lsGet('gdp-sim-level') : 'apprentice';
   setLevelPick(st.lvl);
   wireStatic();

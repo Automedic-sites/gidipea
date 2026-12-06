@@ -1,0 +1,35 @@
+/* Gidipea Shop Bay: Sign in / account chip in the HUD (SIGNIN-SYNC-01, 2026-12-06). Loaded last. Charcoal + paper; mango only
+   on the focus ring and the signed-in dot is green (no gold: gold is the scan tool's). 46 px tap targets. Markup: #hud-acct in
+   index.html; behaviour: signin.js. */
+.hud-acct{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:46px;min-height:46px;margin-left:auto;margin-right:6px;padding:0 12px;
+  border-radius:10px;border:1.5px solid #3A3D43;background:transparent;color:#F6F3EE;font:700 13.5px var(--sans,Inter,system-ui,sans-serif);cursor:pointer;position:relative}
+.hud-acct[hidden]{display:none}
+.hud-acct:hover{border-color:#5A5F67}
+.hud-acct:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+.hud-acct svg{width:18px;height:18px;flex:none}
+.hud-acct .ha-av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#F6F3EE;color:#16181B;font:800 14px var(--sans,Inter,system-ui,sans-serif);overflow:hidden;flex:none;position:relative}
+.hud-acct .ha-av img{width:100%;height:100%;object-fit:cover;display:block}
+.hud-acct[data-state="in"]{padding:0 8px}
+.hud-acct[data-sync="synced"] .ha-av::after{content:"";position:absolute;right:0;bottom:0;width:8px;height:8px;border-radius:50%;background:#2F7D4F;box-shadow:0 0 0 2px #16181B}
+/* one auto margin pushes the right-hand group; the clock owns it during a job, the chip owns it on the bay screen */
+.hud-clock:not(.hidden)~.hud-acct{margin-left:0}
+.hud-acct~.hud-owner{margin-left:0}
+.hud-acct:not([hidden])~.hud-help{margin-left:0}
+/* compact: phones and the in-job HUD on narrow tablets show the icon / avatar only */
+@media (max-width:600px){ .hud-acct .ha-l{display:none} .hud-acct{padding:0 10px;margin-right:4px} .hud-acct[data-state="in"]{padding:0 8px} }
+@media (min-width:601px) and (max-width:900px){ body.in-job .hud-acct .ha-l{display:none} body.in-job .hud-acct{padding:0 10px} }
+.hud-acct[data-state="in"] .ha-l{display:none}
+
+.ha-pop{position:fixed;z-index:120;min-width:240px;max-width:min(320px,calc(100vw - 16px));background:#FFFDF9;color:#16181B;border:1px solid #D3C9B8;border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;font:14px/1.4 var(--sans,Inter,system-ui,sans-serif)}
+.ha-pop[hidden]{display:none}
+.ha-pop .ha-name{margin:4px 8px 0;font-weight:800}
+.ha-pop .ha-mail{margin:0 8px 4px;color:#50555C;font-size:12.5px;overflow-wrap:anywhere}
+.ha-pop .ha-sync{display:flex;align-items:center;gap:8px;margin:4px 8px 8px;color:#50555C;font-size:12.5px}
+.ha-pop .ha-sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#A9ADB3;flex:none}
+.ha-pop .ha-sync[data-state="synced"]::before{background:#2F7D4F}
+.ha-pop .ha-note{margin:6px 8px;color:#50555C;font-size:13px}
+.ha-pop button{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:4px;border-radius:8px;border:1.5px solid #16181B;background:#16181B;color:#F6F3EE;font:700 14.5px var(--sans,Inter,system-ui,sans-serif);cursor:pointer}
+.ha-pop button.ghost{background:transparent;color:#16181B}
+.ha-pop button:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+.ha-pop button:disabled{opacity:.6;cursor:default}
