@@ -9,7 +9,7 @@ Updated: 2026-12-06 ~06:45 ET by Hark (SIGNIN-SYNC-01 on role/sync). Before that
 ## NOW (2026-12-06, ~06:45 ET): SIGNIN-SYNC-01 done on branch `role/sync` (not merged, preview only)
 - Founder 05:27 ET: Sign in on the Shop Bay screen and in the iPad header, accounts save progress. Built: header "Sign in" from 601 px (46 px; drawer kept); Shop Bay HUD account chip (`sim-preview/signin.js` + `signin.css`, Firebase lazy-loaded); `public/gdp-sync.js` (Firestore `users/{uid}`, merge never loses progress, localStorage = offline cache, guests unchanged, silent fallback). Rules reference `docs/firestore.rules`. How it works: HANDOFF-INSTRUCTIONS.md "SIGNIN-SYNC-01".
 - Tests: new sync-merge 30/30 (node) + sync 91/91 (port 8841); full set green (counts in CHANGELOG). Tag `save-sync-2026-12-06`, zip in `/workspace/work/saves/`.
-- Preview deploy (Cloudflare Pages branch `preview`, NOT main, NOT Netlify): see CHANGELOG top line. Google sign-in does not work on per-deploy *.pages.dev hosts unless added to Firebase Authorized domains (expected).
+- Preview deploy (Cloudflare Pages branch `preview`, NOT main, NOT Netlify): `7d51559f-5732-4d56-85a4-598ca63e233a`, https://7d51559f.gidipea.pages.dev (Shop Bay /sim-preview/). Google sign-in does not work on per-deploy *.pages.dev hosts unless added to Firebase Authorized domains (expected).
 - Pick up: founder checks sign-in + sync on an authorized domain (netlify.app today, or add gidipea.pages.dev) once the Firestore database and rules are live; then PR `role/sync` -> main (founder merges).
 
 ## Current state

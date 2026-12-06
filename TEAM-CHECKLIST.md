@@ -405,7 +405,7 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Files: public/index.html, public/gdp-sync.js (new), public/sim-preview/index.html, public/sim-preview/signin.css + signin.js (new), tests/test_sync.py + tests/test_sync_merge.js (new).
   - Acceptance: header button visible at 768/1024 (>= 46 px), drawer one kept; Shop Bay chip present; merge unit test passes in node; 0 console errors; all suites pass.
   - Depends on: Firestore (default) database + rules (users/{uid} only) created by the founder side.
-  - Notes: 2026-12-06 Hark. Header Sign in from 601 px (46 px), Shop Bay HUD chip (signin.js/.css, Firebase lazy), public/gdp-sync.js merge + Firestore users/{uid}, docs/firestore.rules. Tests: sync-merge 30/30, sync 91/91, full set green (CHANGELOG). Preview deploy: see CHANGELOG. Real Firestore round-trip still to verify on an authorized domain.
+  - Notes: 2026-12-06 Hark. Header Sign in from 601 px (46 px), Shop Bay HUD chip (signin.js/.css, Firebase lazy), public/gdp-sync.js merge + Firestore users/{uid}, docs/firestore.rules. Tests: sync-merge 30/30, sync 91/91, full set green (CHANGELOG). Preview deploy 7d51559f-5732-4d56-85a4-598ca63e233a (branch preview). Real Firestore round-trip still to verify on an authorized domain.
 
 - [ ] **SYNC-01 · Cross-device progress (Firestore)** · Status: in progress (code done via SIGNIN-SYNC-01 on role/sync; left open until verified live on an authorized domain + rules reviewed) · Owner: Hark (branch role/sync) · P2
   - What: signed-in Google users keep lessons progress, `gdp-player` and `gdp-sim-xp` across devices via Firestore (free Spark plan), guests stay on localStorage, with a merge on first sign-in (never lose local progress).
