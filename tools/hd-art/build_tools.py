@@ -62,4 +62,8 @@ for (s0, s1), nm in zip(runs(a[..., 3]), ['probe-red', 'probe-black']):
 a = despill(load('hdt-pprobe.png')); x0, y0, x1, y1 = bbox(a[..., 3]); save(a[y0:y1, x0:x1], 'pprobe.webp', fit=(560, 200))
 a = despill(load('hdt-tray.png'))
 for (s0, s1), nm in zip(runs(a[..., 3], thr=230, gap=20), ['tray-meter', 'tray-scan', 'tray-pprobe', 'tray-diagram', 'tray-repair']):
-    b = a[:, s0:s1]; x0, y0, x1, y1 = bbox(b[..., 3], 100); save(b[y0:y1, x0:x1], nm + '.webp', fit=(112, 112), square=True)
+    b = a[:, s0:s1]; x0, y0, x1, y1 = bbox(b[..., 3], 100); b = b[y0:y1, x0:x1]
+    if nm in ('tray-pprobe', 'tray-repair'):  # thin tools: lay them diagonally so they fill the tile
+        im = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), 'RGBA').rotate(-40, Image.BICUBIC, expand=True); b = np.array(im).astype(np.float32)
+        x0, y0, x1, y1 = bbox(b[..., 3], 100); b = b[y0:y1, x0:x1]
+    save(b, nm + '.webp', fit=(112, 112), square=True)

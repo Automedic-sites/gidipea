@@ -1,17 +1,25 @@
+> **New here? Read [ROLES.md](ROLES.md) first, pick an open role.**
+
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-05 22:52 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
 
 ## Current state
+- **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
+
 - **Live (production)**: Netlify `6b13eb216179bde2d5fd3027` (PP-02). Cloudflare Pages main: `cb9f8c1a` (UI-IPAD). Nothing newer is on main.
 - **Preview only** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
-- **Repo**: `main` branch. Latest tag: `save-hd3d-2026-12-05` (HD-3D-01 done, full suite pass). Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
+- **Repo**: `main` branch. Latest tag: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
 
-## NOW (2026-12-05 22:52 ET): HD-3D-02 (blocked) then HD-TOOLS-01 (in progress)
-- HD-3D-02: auth works (Space JWT `accessToken` from `huggingface.co/api/spaces/<id>/jwt`, `tools/hd-art/trellis_try2.py` / `hunyuan_try.py` mode `jwta`), but free ZeroGPU limits block it: TRELLIS.2 needs 360 s/task (> free max, never works free); Hunyuan3D-2.1 needs 270 s, quota resets about 22:45 ET 2026-12-06. No GLB, no 3D view shipped. Exact errors and fixes: `tools/hd-art/README.md`. Founder: wait for the reset (one free Hunyuan run, licence excludes EU/UK/KR) or decide on HF PRO.
-- HD-TOOLS-01 (founder add-on): HD studio art for the in-sim tools (scanner, power probe, multimeter, other tool-bar tools) under the live vector readouts; vector stays fallback. Status: see TEAM-CHECKLIST.md.
-- One preview deploy at the end of this pass only if tests pass and the tool art shipped.
+## NOW (2026-12-05 23:20 ET): HD-3D-02 blocked, HD-TOOLS-01 done, ROLES.md added
+- **ROLES.md** (new): three lanes (Media, Game, Art & Site), all OPEN. New people: claim a role there first, then tasks in TEAM-CHECKLIST.md.
+- **HD-3D-02 (blocked, nothing shipped)**: auth works (Space JWT `accessToken` from `https://huggingface.co/api/spaces/<id>/jwt`; scripts `tools/hd-art/trellis_try2.py` / `hunyuan_try.py`, mode `jwta`). Free ZeroGPU limits block it: TRELLIS.2 asks 360 s per task (above the free max, so it never works on a free account); Hunyuan3D-2.1 asks 270 s, and today's free quota had 178 s left (reset about 22:45 ET 2026-12-06). Exact errors and fixes: `tools/hd-art/README.md`. No GLB, no three.js, no 3D view.
+- **HD-TOOLS-01 (done)**: `public/sim-preview/hd-tools.css` + `hd-tools.js` + `img/hd/tools/` (14 webp, about 145 KB). The art is the material of the multimeter (holster, knob, jacks, probes), the scan tool housing, the power probe and the tray icons; every reading and button stays HTML on top. Same HD toggle / save-data rule as the car; vector fallback. Tests: check-sync OK; engine 2857/2857; validate PASS; weekly 13/13; badges 17/17; nudge 7/7; review 80/80; adaptive 129/129; visual 79/79; gameux 171/171; hd 64/64; hdtools 67/67; game core 27/27, fuse 55/55, visual 102/102, overhaul 85/85; pprobe 43/43; tools 287/290 (FAILS [], 3 informational rows, same as before); frc 65/65. ALL CHECKS PASSED (scripts/test-all.sh --full, 2026-12-05 ~23:40 ET). iPad page weight with all tools open: 2.10 -> 2.26 MB. Shots: `/workspace/work/human-review/hdtools/before|after/`.
+- Pick up: nothing in progress. To redo the tool art: regenerate `/workspace/work/hdtools-src/hdt-*.png`, run `python3 tools/hd-art/build_tools.py`, then `python3 tests/test_hdtools.py`.
+
+## Coordination (shared files: sim.js, sim-preview/index.html, the engine)
+- (none open) Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
 Done:
@@ -23,7 +31,7 @@ Done:
 5. Tests: new `tests/test_hd.py` 64/64; full suite `scripts/test-all.sh --full` ALL CHECKS PASSED (counts in CHANGELOG). Page weight 1.69 -> 2.01 MB. After shots in `/workspace/work/human-review/hd3d/after/`. Docs updated; how-to in `tools/hd-art/README.md`.
 
 ## In progress / exactly where I stopped
-- Nothing in progress. HD-3D-01 is done, tested, committed, tagged, zipped and on preview `a4d07bc9`. Waiting for founder review.
+- Nothing in progress. HD-TOOLS-01 done and tested; HD-3D-02 blocked (free GPU quota). GitHub push pending a github-pat credential (see Open founder decisions).
 
 ## Next steps
 1. Founder reviews the preview (Shop Bay job screen, HD toggle). If approved for main: lift the freeze, `scripts/test-all.sh --full`, deploy `public/` to CF main (never Netlify unless told).
@@ -40,6 +48,9 @@ Done:
 - Phone <= 600, tablet 601-1199, desktop >= 1200; tap targets >= 44 px (46 where tests require); 0 console errors.
 
 ## Open founder decisions
+- HD-3D-02: wait for tomorrow's free quota and allow one Hunyuan3D-2.1 run (licence excludes EU / UK / South Korea), or buy HF PRO (paid) so TRELLIS.2 (MIT) can run, or drop 3D.
+- HD-TOOLS-01: approve the tool art (preview), or keep the vector tools as default.
+- ROLES.md: assign people to the three OPEN lanes.
 - Approve the UX-GAME-01 preview (b871bc35) and the HD-3D-01 preview for main.
 - Keep HD art as the default view (current) or default to the line drawing.
 - 3D view: needs a free Hugging Face token (ZeroGPU quota) or a local GPU to generate a GLB; the HD toggle can grow a "3D" option later.

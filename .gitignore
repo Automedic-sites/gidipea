@@ -7,3 +7,8 @@ __pycache__/
 .firebase/
 *.log
 *.zip
+saves/
+*.glb.tmp
+.env
+.env.*
+human-review/

@@ -1,3 +1,5 @@
+> **New here? Read [ROLES.md](ROLES.md) first, pick an open role.**
+
 # Gidipea: guide for AI agents and collaborators
 
 ## START HERE

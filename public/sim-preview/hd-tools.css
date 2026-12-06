@@ -1,0 +1,42 @@
+/* Gidipea Shop Bay: HD tool art (HD-TOOLS-01, 2026-12-05). Loaded after hd.css.
+   What: when hd-tools.js sets html[data-hdt="1"] (same HD switch and save-data rule as the car stage), generated studio art
+   (img/hd/tools/, unbranded, illustrative) becomes the material of the existing tool parts: multimeter housing, knob, jacks and
+   probes; scan tool housing; power probe; tool tray icons. Every reading, display text, hotspot and button stays HTML / SVG on top,
+   in the same place. html without data-hdt = the vector tools exactly as before. Gold stays on the scan tool only. */
+.hdt-ill,.k-hd{display:none}
+html[data-hdt="1"] .hdt-ill{display:block;position:absolute;right:12px;bottom:4px;font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,253,249,.55);pointer-events:none;z-index:1}
+
+/* MULTIMETER: rubber holster housing (9-slice), textured face; LCD, dial labels, leads text stay vector / HTML */
+html[data-hdt="1"] .dmm{position:relative;background:none;border:18px solid transparent;border-image:url(img/hd/tools/meter-frame.webp) 104 fill / 18px stretch;padding:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+html[data-hdt="1"] .dmm-face{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.18));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 10px 24px -16px rgba(0,0,0,.9)}
+html[data-hdt="1"] .lcd{box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 0 0 3px #15171A,0 0 0 4px rgba(255,255,255,.08)}
+/* knob: photo knob inside the rotating group, so the pointer still turns with the dial */
+html[data-hdt="1"] .k-hd{display:inline}
+html[data-hdt="1"] .knob-svg .k-rim,html[data-hdt="1"] .knob-svg .k-ridge,html[data-hdt="1"] .knob-rot > :not(.k-hd){visibility:hidden}
+/* input jacks */
+html[data-hdt="1"] .jack::before{width:26px;height:26px;background:center/cover no-repeat url(img/hd/tools/jack-com.webp);box-shadow:none;border-radius:50%}
+html[data-hdt="1"] .jack.amp::before{background-image:url(img/hd/tools/jack-a.webp)}
+html[data-hdt="1"] .jack.red::before{background-image:url(img/hd/tools/jack-v.webp)}
+/* test leads: the colour dot becomes the probe */
+html[data-hdt="1"] .lead i{width:12px;height:40px;margin-top:-20px;border-radius:0;background:center/contain no-repeat url(img/hd/tools/probe-black.webp);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html[data-hdt="1"] .lead.red i{background-image:url(img/hd/tools/probe-red.webp)}
+
+/* SCAN TOOL: black rubber housing with its champagne-gold trim (9-slice); the gold bezel, screen, tabs and keys stay HTML */
+html[data-hdt="1"] .scantool{background:none;border:26px solid transparent;border-image:url(img/hd/tools/scan-frame.webp) 112 fill / 26px stretch;border-radius:0;padding:6px 10px 8px;box-shadow:none;filter:drop-shadow(0 16px 20px rgba(0,0,0,.4))}
+html[data-hdt="1"] .scantool::before,html[data-hdt="1"] .st-stripe{visibility:hidden}
+@media(max-width:520px){html[data-hdt="1"] .scantool{padding:4px 6px 6px;border-width:20px;border-image-width:20px}}
+
+/* POWER PROBE: the photo replaces the pill drawing (kept in the DOM, decorative) */
+html[data-hdt="1"] .pp-tool{position:relative;min-height:84px;background:center/contain no-repeat url(img/hd/tools/pprobe.webp)}
+html[data-hdt="1"] .pp-tool > :not(.hdt-ill){visibility:hidden}
+html[data-hdt="1"] .pp-tool .hdt-ill{color:#8B8F96;bottom:0}
+
+/* TOOL TRAY: photo of each tool on a light tile; the tool colour stays as the tile's base line */
+html[data-hdt="1"] #tray .tool .tic{background:#F6F3EE center/84% no-repeat;box-shadow:inset 0 -4px 0 var(--tc),inset 0 1px 0 #fff}
+html[data-hdt="1"] #tray .tool .tic svg{visibility:hidden}
+html[data-hdt="1"] #tray .tool[data-tool="meter"] .tic{background-image:url(img/hd/tools/tray-meter.webp)}
+html[data-hdt="1"] #tray .tool[data-tool="scan"] .tic{background:center/84% no-repeat url(img/hd/tools/tray-scan.webp),linear-gradient(135deg,#F0DA98,#C9A45C 55%,#E3C77A)}
+html[data-hdt="1"] #tray .tool[data-tool="pprobe"] .tic{background-image:url(img/hd/tools/tray-pprobe.webp)}
+html[data-hdt="1"] #tray .tool[data-tool="diagram"] .tic{background-image:url(img/hd/tools/tray-diagram.webp)}
+html[data-hdt="1"] #tray .tool[data-tool="repair"] .tic{background-image:url(img/hd/tools/tray-repair.webp)}
+html[data-hdt="1"] #tray .tool.on .tic{box-shadow:inset 0 -4px 0 var(--tc),0 0 0 3px rgba(255,255,255,.85),0 0 16px var(--glow)}
