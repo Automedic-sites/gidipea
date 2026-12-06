@@ -123,6 +123,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: VIS-01, VIS-02
   - Notes: 2026-12-05 Hark. gameux.css / gameux.js (no sim.js or engine change): crisp radii + one button system, objective tracker in the HUD, one next action in the hotbar with its target glowing, keys 1-5, Torque reaction in the tracker strip, reading strip part of the bottom HUD on phone / iPad portrait, sticky offsets measured (LCD no longer covered). tests/test_gameux.py 171/171; full suite pass. Preview deploy b871bc35 (https://b871bc35.gidipea.pages.dev/sim-preview/, alias https://preview.gidipea.pages.dev/sim-preview/), not main, not Netlify.
 
+- [ ] **HD-3D-01 · HD car + engine bay (free tools): HD art layer, optional 3D view** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder (2026-12-05 19:29 ET): make the car, engine bay and visuals far more HD, like a real video game, with FREE tools (no Meshy). Generated HD reference art (unbranded, labelled illustrative); try image-to-3D via Microsoft TRELLIS.2 (MIT) on its free Hugging Face Space, optional "3D view" toggle with the SVG car kept as default / fallback; if 3D is blocked, layer the HD art into the SVG car stage with every hotspot and lamp state still aligned on top.
+  - Files: public/sim-preview/ (new hd files + small hooks), tests.
+  - Acceptance: REMOVE NOTHING; engine / car data untouched (copies identical); hotspots, CAR-02 no-jump zoom, VIS-02 symptoms, UX-GAME-01 HUD all work; tap targets >= 44/46 px; 0 console errors; full suite passes; page weight reported; before / after shots in human-review/hd3d/.
+  - Depends on: VIS-01, VIS-02, UX-GAME-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
