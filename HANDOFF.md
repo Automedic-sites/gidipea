@@ -4,18 +4,26 @@
 
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-06 ~03:30 ET by Hark (branch `role/integration` = role/visual (TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 + TOOL-NAMES-01 + REPAIR-KIT-NAME) merged with role/content (CONTENT-01/02)). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-06 ~05:10 ET by Hark (GO-LIVE: PR #1 role/integration -> main merged, Cloudflare Pages production deploy). Before that: 2026-12-06 ~03:30 ET (branch `role/integration` = role/visual (TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 + TOOL-NAMES-01 + REPAIR-KIT-NAME) merged with role/content (CONTENT-01/02)). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
 
 ## Current state
 - **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
 
-- **Live (production)**: Netlify `6b13eb216179bde2d5fd3027` (PP-02). Cloudflare Pages main: `cb9f8c1a` (UI-IPAD). Nothing newer is on main.
+- **Live (production)**: Cloudflare Pages main `ed4aef51-1d6b-44c8-a2a8-19422fef69e2` (https://gidipea.pages.dev, deploy URL https://ed4aef51.gidipea.pages.dev) = Shop Bay go-live (merged main 71d94a5, tag `save-golive-2026-12-06`), deployed 2026-12-06 ~05:08 ET, founder approved. Previous CF main: `cb9f8c1a` (UI-IPAD). Netlify: updated 2026-12-06 by manual upload, id pending (previous `6b13eb216179bde2d5fd3027`, PP-02).
 - **Newest preview**: `0fa5c295-e237-4e39-9726-6a5024f9e328`, https://0fa5c295.gidipea.pages.dev/sim-preview/ = INTEGRATE (role/visual + role/content). Before it: `f1a9caca` (touch-pan pass), `f937e1bb-f731-41a1-92dc-cb9674a216d7`, https://f937e1bb.gidipea.pages.dev/sim-preview/ = CAR-CLARITY-01 + OWNER-LINK-01 (+ HD-TOOLS-01, HD-3D-01, UX-GAME-01). Not main, not Netlify.
 - Previous preview: `8f063658` = HD-TOOLS-01.
 - **Older previews** (Cloudflare Pages project `gidipea`, branch `preview`): `a4d07bc9` = HD-3D-01 (includes UX-GAME-01); older `b871bc35` = UX-GAME-01, https://b871bc35.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/). Founder review pending.
 - **Repo**: `main` branch. Latest tag: `save-carclarity-final-2026-12-06` (CAR-CLARITY-01 + OWNER-LINK-01; full suite pass). GitHub branch `role/visual` holds this work (PR to main pending founder). Before that: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **TOUCH-PAN-01 / SECTION-FOCUS-01 / TOOL-SHAPE-01 / TOOL-NAMES-01 preview deploy (2026-12-06)**: `f1a9caca-e79e-468b-95a2-1c74553e198a`, https://f1a9caca.gidipea.pages.dev/sim-preview/. Ignore `737487b2-1b1b-4aa2-96fb-0899da1bfee8` (empty upload, broken). Not main, not Netlify.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
+
+## NOW (2026-12-06, ~05:10 ET): GO-LIVE (founder: "make Shop Bay live", 04:34 ET)
+- PR #1 `role/integration` -> `main` merged (merge commit `71d94a5`, history kept, no conflicts, nothing removed; tree identical to `79076c3`).
+- Full suite on merged main passed (counts in CHANGELOG).
+- **Cloudflare Pages PRODUCTION (branch main)**: `ed4aef51-1d6b-44c8-a2a8-19422fef69e2`, https://gidipea.pages.dev (https://ed4aef51.gidipea.pages.dev). 188 files; curl 200 on /, /sim-preview/, /worksheets/; live tool-shape.js contains "WrenchHive".
+- Netlify: updated 2026-12-06 by manual upload (gidipea-deploy-integration.zip), id pending.
+- **Firebase**: `gidipea.pages.dev` is NOT yet in Firebase Authorized domains (project gidipea-869ee; list as of 2026-12-06: localhost, gidipea-869ee.firebaseapp.com, gidipea-869ee.web.app, hark.com, gidipea.netlify.app). Google sign-in will fail on gidipea.pages.dev until the founder adds it. Netlify sign-in unaffected.
+- Deploy freeze: lifted for this release only. Future deploys still need the founder's go.
 
 ## NOW (2026-12-06, ~04:00 ET): INTEGRATE done on branch `role/integration` (not main)
 - `role/integration` = `role/visual` (TOUCH-PAN-01, SECTION-FOCUS-01, TOOL-SHAPE-01, TOOL-NAMES-01, REPAIR-KIT-NAME: repair kit is now **Gidipea WrenchHive RK-2**) + `role/content` (CONTENT-01/02). Conflicts kept both sides; nothing removed. Brand pass: Pico channel label in GDP-DIAG-103 reworded; brand-filter covers Pico; the YouTube title "Picoscope Basics Part 1 ..." stays verbatim.

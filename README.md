@@ -151,7 +151,7 @@ Before any deploy, all of these must hold (note: tests/test_pprobe.py and later 
 
 ## How to deploy
 
-**DEPLOY FREEZE (founder, 2026-12-05): no deploys anywhere (Cloudflare Pages or Netlify) until the founder says he is ready.** Until then: commit, test, and build zips only (`scripts/make-zip.sh` for the team zip, plus a zip of the contents of `public/` for the founder to upload).
+**DEPLOY FREEZE (founder, 2026-12-05): no deploys anywhere (Cloudflare Pages or Netlify) until the founder says he is ready.** **Update 2026-12-06: the founder lifted the freeze for this release only ("make Shop Bay live", Shop Bay go-live, CF Pages production `ed4aef51`). Future deploys still need the founder's go.** Until then: commit, test, and build zips only (`scripts/make-zip.sh` for the team zip, plus a zip of the contents of `public/` for the founder to upload).
 
 Hosting is **Cloudflare Pages**, project **gidipea**, by **direct upload** (no Git integration, no build step). **Netlify** (site `gidipea`, https://gidipea.netlify.app) is kept as the backup host. When the founder lifts the freeze:
 1. Run `scripts/test-all.sh --full` and fix anything red.
@@ -177,7 +177,7 @@ Google sign-in uses Firebase Authentication (project `gidipea-869ee`, config in 
 6. **One player store.** Rank/XP/streak/challenges go through `public/gdp-player.js`. Don't start a parallel XP system.
 7. **Don't touch** narration/TTS voice, video visibility, or anything on YouTube. Those are handled by the founder.
 8. Keep Firebase Google sign-in working on the live domain (gidipea.netlify.app today; the Cloudflare Pages domain once it is authorised in Firebase).
-9. **No deploys while the founder's deploy freeze is on** (see How to deploy).
+9. **No deploys without the founder's go** (freeze lifted for the 2026-12-06 go-live release only; see How to deploy).
 
 ## Design rules
 
