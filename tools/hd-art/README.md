@@ -28,3 +28,15 @@ Served from `public/sim-preview/img/hd/tools/` (14 webp, about 145 KB): `meter-f
 - **Sources**: `/workspace/work/hdtools-src/hdt-*.png` (founder's workspace, not in the repo). `build_tools.py` keys and despills them, crops each tool, and writes the webp files (re-run: `python3 tools/hd-art/build_tools.py`).
 - **How it is used**: `public/sim-preview/hd-tools.css` + `hd-tools.js`. The art is the material of the existing tool elements (border-image housings, CSS backgrounds, a photo knob inside the rotating SVG knob group), so it sits exactly where the vector tool is at every breakpoint; LCD digits, scan screens, labels, buttons and hotspots stay HTML / SVG on top. Same HD switch as the car (`gdp-car-hd`, save-data off, failed images = vector).
 - **3D input** for HD-3D-02: `/workspace/work/hd3d2-src/hd3d2-sedan-3q.png` (generic unbranded sedan, same generator).
+
+## CAR-CLARITY-01 (2026-12-05): zoom crispness and the I4 lettering
+- The HD art is raster with a fixed resolution (car-plan 1408 px wide for 1000 svg units, bay-plan 928 px, engine sprites 1033 px
+  for 165 units). The image generator does not give larger images, so no 2x / 3x sources exist; upscaling the same pixels adds no
+  detail. Instead `car-stage.js` (1) redraws the svg at its real size after each camera move (no stretched bitmap) and (2) swaps
+  a raster layer to the crisp vector drawing once it would be upscaled: source px per device px < 0.6 (`GDPCarStage.clarity()`,
+  `setThreshold()`); attribute `data-hdz="vec"` (body + bay art -> vector, engine sprite kept) or `"vec2"` (engine too).
+  On iPad (DPR 2) the body art swaps at about 1.5x zoom; on a 1x desktop it rarely swaps.
+- To get real higher-resolution art later: generate the plan view at >= 2816 px wide (2x) with the same framing, run
+  `build_assets.py`, update `SRC` in car-stage.js (px per svg unit) and the swap point moves out by itself.
+- The inline-4 sprite had faint fake lettering on the block casting; `mask_lettering.py` paints it out (run it again after
+  regenerating `engine-i4.webp`). The V6 / V8 sprites have no lettering.

@@ -1,16 +1,16 @@
 /* Gidipea: "Owner portal" link (OWNER-LINK-01, 2026-12-06).
-   What: shows an "Owner portal" link (to GDP_SITE.OWNER_PORTAL_URL, site-config.js) only when the Firebase-signed-in user's
-   email is in GDP_SITE.OWNER_EMAILS. Lesson site: a menu item in the account menu (#user-menu); index.html's Firebase block
+   What: shows an "Owner portal" link (to GDP_OWNER.OWNER_PORTAL_URL, owner-config.js) only when the Firebase-signed-in user's
+   email is in GDP_OWNER.OWNER_EMAILS. Lesson site: a menu item in the account menu (#user-menu); index.html's Firebase block
    calls GDPOwner.set(email) on sign-in and GDPOwner.set(null) on sign-out. The Shop Bay has no sign-in of its own, so the
    lesson site keeps the signed-in email for this origin in localStorage "gdp-auth-email" (removed on sign-out) and the Shop
    Bay shows the link in its HUD from that. CLIENT-SIDE VISIBILITY ONLY: anyone can open the URL; the portal must enforce
-   access itself. Who uses it: index.html and sim-preview/index.html (after site-config.js). */
+   access itself. Who uses it: index.html and sim-preview/index.html (after owner-config.js). Integration notes: OWNER-PORTAL.md. */
 (function () {
   'use strict';
   var KEY = 'gdp-auth-email';
-  function cfg() { return window.GDP_SITE || { OWNER_PORTAL_URL: '/portal/', OWNER_EMAILS: [] }; }
+  function cfg() { return window.GDP_OWNER || { OWNER_PORTAL_URL: '/portal/', OWNER_EMAILS: [] }; }
   function isOwner(email) {
-    var e = String(email || '').trim().toLowerCase(); if (!e) return false;
+    var e = String(email || '').trim().toLowerCase(); if (!e) return false; // empty slots in OWNER_EMAILS never match
     return (cfg().OWNER_EMAILS || []).some(function (x) { return String(x).trim().toLowerCase() === e; });
   }
   function url() { return cfg().OWNER_PORTAL_URL || '/portal/'; }

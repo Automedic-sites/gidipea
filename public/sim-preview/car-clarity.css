@@ -101,3 +101,6 @@ body.cc-clear .car-stage{margin-bottom:8px}
 /* phone: the key bar gives its decorative ignition dial's room (aria-hidden; the lit key button already shows the position) to
    the minimize button, so the five key buttons keep >= 44 px. Collapsed only on phone, still in the page. */
 @media (max-width:600px){.keybar .cc-min{margin-left:0}.keybar .ign{display:none}}
+/* tablet landscape (car in the narrower left column, dash lamps in the bar): Clear view is icon-only so the label keeps room */
+body[data-lay="tabletL"] .cs-btn.cc-clear span{display:none}
+body[data-lay="tabletL"] .cs-btn.cc-clear{padding:4px 10px}
