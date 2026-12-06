@@ -143,6 +143,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Depends on: HD-3D-01
   - Notes: 2026-12-05 Hark. hd-tools.css / hd-tools.js / img/hd/tools (14 webp, about 145 KB). Multimeter holster + photo knob (rotates with the dial) + jacks + probes; scan tool housing with gold trim; power probe photo; tray photos. Readings / buttons / hotspots unchanged HTML on top; same HD toggle and save-data rule; vector fallback. tests/test_hdtools.py 67/67; full suite pass. iPad page weight 2.10 -> 2.26 MB. Shots in /workspace/work/human-review/hdtools/. Not done: fuse box overlay art (still vector).
 
+- [ ] **CAR-CLARITY-01 · Car view clarity: crisp zoom, declutter, collapsible panels** · Status: in progress · Owner: Hark · P0 (founder, 2026-12-05)
+  - What: founder on iPad: car view is blurry when zoomed and everything feels jumbled; wants to minimize / collapse things. (1) Zoom stays sharp: hi-res HD sources (2x/3x) and/or auto-swap to the vector layer past a zoom threshold; labels, hotspots, symptoms stay vector / HTML. (2) Declutter: fewer overlapping labels / dots / overlays; fix dash dots off the painted parts, exhaust / driveline / tank showing through the HD cabin, faint fake lettering on the I4 block. (3) Every panel / overlay around the car gets a collapse control (>= 46 px), state remembered per session, plus one-tap "Clear view". REMOVE NOTHING (collapse only).
+  - Files: public/sim-preview/ (new car-clarity.css / car-clarity.js + small hooks), img/hd/, tests/test_carclarity.py.
+  - Acceptance: zoom swap + collapse tests; engine / car data untouched; full suite passes; page weight before / after (iPad portrait); before / after shots in human-review/carclarity/; one CF preview at the end.
+  - Depends on: HD-3D-01, HD-TOOLS-01
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
