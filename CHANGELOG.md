@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · HD-3D-01 (record) · Cloudflare Pages PREVIEW deploy a4d07bc9 (NOT main, NOT Netlify; founder review first)
+- One preview deploy of the tested tree (tag save-hd3d-2026-12-05, commit 2b19e62; upload dir work/cf-hd3d = byte-identical copy of `public/`): `python3 work/wr/cf_pages_deploy.py work/cf-hd3d gidipea preview` → deployment `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (branch alias https://preview.gidipea.pages.dev/sim-preview/). Checked with curl: hd.css, car-stage.js, img/hd/car-plan.webp, img/hd/engine-i4.webp served (200) and byte-equal to the repo. A headless-browser check of the live URL could not run here (sandbox browser has no outbound route: 407 / tunnel failed); the same files passed the full local suite.
+
 ## 2026-12-05 · Hark · HD-3D-01 · HD car + engine bay (free tools): HD art mode in the car stage; 3D view blocked (no free GPU quota)
 - Founder (19:29 ET): "make the car, engine bay and visuals far more HD, like a real video game", free tools only (no Meshy). REMOVE NOTHING held: the vector car is untouched and one tap away (HD toggle); every id, hotspot, test point, lamp, CAR-02 pick / zoom and VIS-02 symptom works as before. sim.js, the engine and the car data are untouched (engine copies identical).
 - **3D path (tried, blocked)**: Microsoft TRELLIS.2 (MIT) on its free Hugging Face Space via `gradio_client`, 2 tries, then Hunyuan3D-2.1, 1 try: all refused "You have exceeded your ZeroGPU runs limit" (no HF token). Per the plan, 3D was skipped: no GLB, no three.js shipped. Script kept in `tools/hd-art/trellis_try.py`.

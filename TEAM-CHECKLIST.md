@@ -128,7 +128,7 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - Files: public/sim-preview/ (new hd files + small hooks), tests.
   - Acceptance: REMOVE NOTHING; engine / car data untouched (copies identical); hotspots, CAR-02 no-jump zoom, VIS-02 symptoms, UX-GAME-01 HUD all work; tap targets >= 44/46 px; 0 console errors; full suite passes; page weight reported; before / after shots in human-review/hd3d/.
   - Depends on: VIS-01, VIS-02, UX-GAME-01
-  - Notes: 2026-12-05 Hark. 3D blocked (TRELLIS.2 / Hunyuan3D free Spaces: ZeroGPU quota exceeded, no HF token). Shipped HD art mode (img/hd/, hd.css, car-stage.js hooks, HD toggle, vector fallback); tests/test_hd.py 64/64; full suite pass; page weight 1.69 -> 2.01 MB. Preview deploy id in CHANGELOG.
+  - Notes: 2026-12-05 Hark. 3D blocked (TRELLIS.2 / Hunyuan3D free Spaces: ZeroGPU quota exceeded, no HF token). Shipped HD art mode (img/hd/, hd.css, car-stage.js hooks, HD toggle, vector fallback); tests/test_hd.py 64/64; full suite pass; page weight 1.69 -> 2.01 MB. CF preview a4d07bc9 (not main, not Netlify).
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
