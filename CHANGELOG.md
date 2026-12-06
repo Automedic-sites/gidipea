@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, who, task ID(s), what changed, tests run, deploy ID if deployed.
 
+## 2026-12-05 · Hark · HD-TOOLS-01 (record) · Cloudflare Pages PREVIEW deploy 8f063658 (NOT main, NOT Netlify; founder review first)
+- One preview deploy of the tested tree (tag save-hdtools-final-2026-12-05; upload dir work/cf-hdtools = byte-identical copy of `public/`): `python3 work/wr/cf_pages_deploy.py work/cf-hdtools gidipea preview` → deployment `8f063658-1dce-420d-b062-d22e4c2947e0`, https://8f063658.gidipea.pages.dev (Shop Bay: /sim-preview/). Includes HD-3D-01 + HD-TOOLS-01; no 3D view (HD-3D-02 blocked).
+
 ## 2026-12-05 · Hark · HD-TOOLS-01 · Studio-made HD tool art (multimeter, scan tool, power probe, tool tray); HD-3D-02 blocked; ROLES.md
 - **HD-TOOLS-01** (founder add-on 22:45 ET): new `public/sim-preview/hd-tools.css` + `hd-tools.js` (index.html: one link after hd.css, one script after gameux.js) and `img/hd/tools/` (14 webp, about 145 KB, generated, unbranded, labelled "Illustrative tool art"). Multimeter: rubber holster housing (9-slice), textured face, photo knob inside the rotating knob group (pointer still follows the dial), photo jacks, red / black probes on the lead buttons. Scan tool: black rubber housing with champagne-gold trim (gold stays scanner-only; the gold bezel, screen, tabs and keys are unchanged HTML). Power probe: photo replaces the pill drawing (kept in the DOM). Tool tray: a photo of each tool on a light tile, tool colour kept as the tile base line. Every reading (LCD, scan codes, readout window), button and hotspot is still HTML / SVG on top. Same HD switch as the car (localStorage `gdp-car-hd`; off under save-data; vector if the images fail). REMOVE NOTHING held; no sim.js / engine / car-data change.
 - **Page weight** (iPad portrait 820x1180, job screen with multimeter, scan tool and power probe opened, `human-review/hdtools/weight_tools.py`): 2.10 MB before, 2.26 MB after (+152 KB, 16 small requests).
