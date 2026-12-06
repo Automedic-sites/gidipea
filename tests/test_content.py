@@ -98,12 +98,16 @@ except ImportError:
     pass
 ck('no trademarked tool brand names in new lessons, cue cards or downloads', not hits, hits)
 
-# REMOVE NOTHING: the 20 existing lessons are untouched (lesson file byte-identical to the base commit)
+# REMOVE NOTHING: the 20 existing lessons keep every step, lab step, safety note, glossary term and quiz question
+# (compared with the base commit by structure, so wording fixes elsewhere, e.g. the brand-name rule, still merge)
 try:
-    base = subprocess.check_output(['git', '-C', ROOT, 'show', '0df1b66:public/gidipea-lessons.js'])
-    ck('existing lesson file unchanged (REMOVE NOTHING)', base == open(os.path.join(PUB, 'gidipea-lessons.js'), 'rb').read())
+    base_js = subprocess.check_output(['git', '-C', ROOT, 'show', '0df1b66:public/gidipea-lessons.js']).decode()
+    BL = json.loads(subprocess.check_output(['node', '-e', 'global.window={};eval(require("fs").readFileSync(0,"utf8"));process.stdout.write(JSON.stringify(window.GDP_LESSONS))'], input=base_js.encode()))
+    shape = lambda l: (len(l['steps']), len(l.get('lab', {}).get('steps', [])), len(l.get('safety', [])), len(l.get('glossary', [])), len(l.get('quiz', [])), sum(1 for s in l['steps'] if s.get('diagram')))
+    lost = [k for k in BL if k not in L or shape(L[k]) != shape(BL[k])]
+    ck('existing 20 lessons keep all their parts (REMOVE NOTHING)', len(BL) == 20 and not lost, lost)
 except Exception as e:
-    R['existing lesson file unchanged'] = 'SKIP (%s)' % e
+    R['existing 20 lessons keep all their parts'] = 'SKIP (%s)' % e
 
 # shop lessons: structure + accuracy guards
 REQ = ['id', 'title', 'track', 'difficulty', 'minutes', 'summary', 'objectives', 'tools', 'steps', 'lab', 'safety', 'glossary', 'quiz', 'watch', 'cue', 'worksheets']

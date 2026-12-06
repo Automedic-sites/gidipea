@@ -2,7 +2,7 @@
 
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-06 ~01:30 ET by Hark (branch `role/content`; the main checkout's own HANDOFF is newer for CAR-CLARITY work). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
 
 ## Current state
 - **Source of truth: GitHub [Automedic-sites/gidipea](https://github.com/Automedic-sites/gidipea) (private).** Clone, create a branch named `role/<your-name>`, open a PR; the founder or the Art & Site lead merges; never push directly to `main`.
@@ -13,6 +13,15 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 - **Repo**: `main` branch. Latest tag: `save-hdtools-final-2026-12-05` (HD-TOOLS-01 done, HD-3D-02 blocked, ROLES.md; full suite pass). Before that: `save-hd3d2-blocked-2026-12-05`, `save-hd3d-2026-12-05`. Earlier saves: `save-hd3d-checkpoint-now-2026-12-05`, `save-hd3d-step2-tests-2026-12-05`.
 - **HD-3D-01 preview deploy**: `a4d07bc9-d932-4f35-ac15-e5c47889ee29`, https://a4d07bc9.gidipea.pages.dev/sim-preview/ (alias https://preview.gidipea.pages.dev/sim-preview/, which now shows HD-3D-01, not UX-GAME-01). Not main, not Netlify.
 
+## NOW (2026-12-06, branch `role/content`): CONTENT-01 + CONTENT-02 done, not merged, not deployed
+- **Branch**: `role/content` (worktree `../fbdeploy-content`, base `0df1b66`). Tags `save-content-step1-2026-12-06`, `save-content-step2-2026-12-06`, `save-content-final-2026-12-06`; zips in `/workspace/work/saves/`. Pushed to GitHub as `role/content` (see CHANGELOG / report). Merge via PR; never to main directly.
+- **CONTENT-01**: `public/worksheets/` (19 Edition 3 PDFs byte-identical to the founder pack, 3 bundles, webp thumbnails, README/ATTRIBUTIONS, cue cards), Shop forms page `worksheets/index.html`, `gdp-forms.js` ("Shop forms for this lesson" on all 26 lessons), library link card. Logo space left blank on purpose.
+- **CONTENT-02**: audit `docs/CONTENT-GAP-AUDIT.md`. Track "Shop Floor Diagnostics": GDP-SHOP-101..106. Source of truth `tools/content/build_shop_lessons.py` (+ `diagrams.py`, `svg.py`) -> `public/gidipea-lessons-shop.js` (never edit the output). Watch = silent animated slides with captions (`gdp-watch.js`, `gdp-content.css`); no TTS, no YouTube. Cue cards: `python3 tools/content/build_cue_cards.py` (writes `public/worksheets/cue-cards/` and `/workspace/work/worksheets-ed3/cue-cards/`).
+- **Rebuild**: `python3 tools/content/build_shop_lessons.py && python3 tools/content/build_cue_cards.py && python3 tests/test_content.py` (needs reportlab + pymupdf + pillow; `pip install reportlab pymupdf`).
+- **Tests (2026-12-06, detached `scripts/test-all.sh --full` in the worktree)**: check-sync OK; engine 2857/2857; validate PASS; weekly 13/13; badges 17/17; nudge 7/7; review 80/80; adaptive 129/129; visual 79/79; gameux 170/171 in the full run (1440x900 tap-target check; the car-clarity agent was running its own suite on the shared ports at the same time), re-run alone 171/171 (base 0df1b66 also 171/171); hd 64/64; hdtools 67/67; **content 112/112 (new)**; game core 27/27, fuse 55/55, visual 102/102, overhaul 85/85 (FAILS [] each, read by hand); pprobe 43/43; tools 287/290 (FAILS [], 3 informational rows as before); frc 65/65.
+- **Merge notes**: `public/index.html` hooks are small and marked `CONTENT-0x`. The main checkout is applying the founder's brand-name rule to `public/gidipea-lessons.js` (existing lessons still cite "Fluke" guidance and a "Pico" video channel on this branch); `tests/test_content.py` compares existing lessons by structure, so those wording edits merge cleanly. Test port 8823 is new (added to the FRC-21 guard).
+- **Founder decisions**: (1) approve the new track and its place at the end of the roadmap; (2) existing-lesson brand mentions (Fluke citation, Pico channel) are for the main-lane brand pass; (3) supply the logo for the worksheet / cue-card header space; (4) next lessons from the audit (vibration, cooling, warning lamps, exhaust).
+
 ## NOW (2026-12-05 23:20 ET): HD-3D-02 blocked, HD-TOOLS-01 done, ROLES.md added
 - **ROLES.md** (new): three lanes (Media, Game, Art & Site), all OPEN. New people: claim a role there first, then tasks in TEAM-CHECKLIST.md.
 - **HD-3D-02 (blocked, nothing shipped)**: auth works (Space JWT `accessToken` from `https://huggingface.co/api/spaces/<id>/jwt`; scripts `tools/hd-art/trellis_try2.py` / `hunyuan_try.py`, mode `jwta`). Free ZeroGPU limits block it: TRELLIS.2 asks 360 s per task (above the free max, so it never works on a free account); Hunyuan3D-2.1 asks 270 s, and today's free quota had 178 s left (reset about 22:45 ET 2026-12-06). Exact errors and fixes: `tools/hd-art/README.md`. No GLB, no three.js, no 3D view.
@@ -21,7 +30,7 @@ Updated: 2026-12-05 23:20 ET by Hark. Founder rule: refresh this file at every c
 
 ## Coordination (shared files: sim.js, sim-preview/index.html, the engine)
 - Hark (CAR-CLARITY-01), 2026-12-05/06: `public/sim-preview/index.html` (2 links: car-clarity.css / car-clarity.js), `car-stage.js` (crisp camera + zoom swap + declutter hooks), `hd.css`. Until CAR-CLARITY-01 is done.
-- Hark (CONTENT-01/02, branch `role/content`, worktree `../fbdeploy-content`), 2026-12-06: `public/index.html` (small hooks only: lesson renderer calls into new `gdp-watch.js` / `gdp-forms.js`, one new track in TRACKS, library link). Until CONTENT-02 is merged.
+- Hark (CONTENT-01/02, branch `role/content`, worktree `../fbdeploy-content`), 2026-12-06: `public/index.html` (small hooks only: lesson renderer calls into new `gdp-watch.js` / `gdp-forms.js`, one new track in TRACKS, library link). Done on the branch; remove this line when role/content is merged.
 - Add a line here before you edit a shared file: who, file, why, until when. Remove it when done.
 
 ## What I've been doing: HD-3D-01 (HD car + engine bay with free tools)
