@@ -4,6 +4,7 @@
 
 You received this project as a zip. Read these, in order, before you change anything:
 
+0. **HANDOFF.md** (top level): where the last agent stopped, what is live vs preview, next steps. Refreshed at every checkpoint.
 1. **This file (AGENTS.md).** What the project is, the rules, and how to test and deploy.
 2. **TEAM-CHECKLIST.md.** Every open task, its status and owner. Pick one task only.
 3. **HANDOFF-INSTRUCTIONS.md.** Step-by-step notes for the task you picked.

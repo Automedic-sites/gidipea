@@ -15,7 +15,10 @@
    fits the car's own shape (BOX) snugly into the stage on every device and centres it; dash lamps and a build plate use any side room.
    VIS-02 (2026-12-05): setLook(look) draws the job's build (inline-4 / V6 / V8 layout, FWD / RWD / AWD / 4WD driveline, manual or
    automatic shifter; one generic body because the car data names no body style) and the symptoms car-visuals.js reads from the
-   fault engine: lamps lit or dark, dash warning lamps, corroded battery post, cooling fan dead / stuck on, rough-idle shake. */
+   fault engine: lamps lit or dark, dash warning lamps, corroded battery post, cooling fan dead / stuck on, rough-idle shake.
+   HD-3D-01 (2026-12-05): HD art mode (default once loaded; "HD" toggle in the bar, line drawing when off). Generated, unbranded,
+   illustrative images in img/hd/ (car-plan, bay-plan, engine-i4/v6/v8) traced from this drawing, so hotspots, zoom and picks are
+   unchanged; the job's lamps, corrosion, fan state, driveline, shifter, TCM, labels and hotspot dots stay vector, on top. Styles: hd.css. */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -113,6 +116,8 @@
     var s = '', vee = (v.banks || 1) > 1, n = v.cyl || 4, i;
     // drive under-layer (dashed = under the floor, seen through it)
     var fwdish = v.drive === 'FWD' || v.drive === 'AWD';
+    // HD-3D-01: the driveline parts sit in a .cs-drv group (no visual change) so the HD art layer can draw them over the baked body
+    s += '<g class="cs-drv">';
     if (fwdish) s += '<path d="M176 40V380" class="cs-shaft"/>' + '<rect x="196" y="282" width="92" height="66" rx="12" fill="' + g('Alu') + '" class="cs-ol"/><path d="M206 296h72M206 314h72M206 332h72" class="cs-rib"/>';
     else s += '<rect x="262" y="188" width="78" height="44" rx="10" fill="' + g('Alu') + '" class="cs-ol"/><path d="M272 198v24M284 198v24M296 198v24" class="cs-rib"/>';
     if (v.drive !== 'FWD') {
@@ -123,8 +128,9 @@
     // exhaust (under the floor): one pipe on an inline engine, two banks merging on a vee
     s += vee ? '<path d="M240 296 Q250 304 300 304 L860 304 Q890 304 902 332" class="cs-exh"/><path d="M262 286 Q262 296 300 300" class="cs-exh"/>' : '<path d="M262 280 L262 300 Q262 304 300 304 L860 304 Q890 304 902 332" class="cs-exh"/>';
     s += '<ellipse cx="470" cy="304" rx="28" ry="13" fill="' + g('Steel') + '" class="cs-ol"/>';
+    s += '</g>';
     // block + heads
-    s += '<g class="cs-eng">';
+    s += '<g class="cs-eng"><image class="cs-hd-eng" href="img/hd/engine-' + (vee ? (n >= 8 ? 'v8' : 'v6') : 'i4') + '.webp" x="125" y="129.26" width="164.77" height="163.35" preserveAspectRatio="none"/>';
     s += '<rect x="142" y="146" width="130" height="128" rx="16" fill="' + g('Alu') + '" class="cs-ol2"/>';
     if (!vee) {
       s += '<rect x="154" y="158" width="106" height="58" rx="10" fill="' + g('Black') + '" class="cs-ol"/><path d="M160 166h94" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>';
@@ -141,17 +147,30 @@
     }
     s += '</g>';
     // starter + generator
-    s += '<rect x="158" y="290" width="38" height="22" rx="9" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="19" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="7" fill="' + g('Black') + '"/>';
+    s += '<g class="cs-b"><rect x="158" y="290" width="38" height="22" rx="9" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="19" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="7" fill="' + g('Black') + '"/></g>';
     // shifter on the console: manual H-gate or automatic selector (from the config's transmission)
     s += v.trans === 'MT' ? '<g class="cs-shift"><path d="M492 200v20M504 200v20M516 200v20M492 210h24" stroke="#A9ADB3" stroke-width="2"/><circle cx="504" cy="210" r="7" fill="' + g('Black') + '" stroke="#16181B"/></g>'
       : '<g class="cs-shift"><rect x="492" y="198" width="26" height="24" rx="6" fill="' + g('Black') + '" stroke="#16181B"/><text x="505" y="214" text-anchor="middle" class="cs-prnd">P R N D</text></g>';
     return s;
   }
+  // HD-3D-01: the HD art layer (generated, unbranded, illustrative). car-plan = the whole car painted from this plan view
+  // (traced from the vector drawing so every spot sits where the vector part is); bay-plan = a sharper engine bay, clipped
+  // to the body shell and faded into the windscreen. Shown only in HD mode (.car-stage[data-hd="1"], set once the images
+  // have loaded); otherwise display:none and the vector car shows exactly as before.
+  function hdLayer(shell) {
+    return '<clipPath id="' + NS + 'Shell"><path d="' + shell + '"/></clipPath>' +
+      '<linearGradient id="' + NS + 'BayFadeG" x1="0" y1="0" x2="1" y2="0"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<mask id="' + NS + 'BayFade" maskUnits="userSpaceOnUse" x="30" y="14" width="320" height="392"><rect x="30" y="14" width="320" height="392" fill="url(#' + NS + 'BayFadeG)"/></mask>' +
+      '<g class="cs-hd"><image class="cs-hd-car" href="img/hd/car-plan.webp" x="0" y="-62.5" width="1000" height="545.45" preserveAspectRatio="none"/>' +
+      '<g clip-path="url(#' + NS + 'Shell)"><image class="cs-hd-bay" href="img/hd/bay-plan.webp" x="30" y="14" width="319.6" height="392" preserveAspectRatio="none" mask="url(#' + NS + 'BayFade)"/></g></g>';
+  }
   function lamp(id, inner) { return '<g class="cs-lp on" data-lamp="' + id + '">' + inner + '</g>'; }
   function svg(v) {
     v = v || { engine: 'I4P', banks: 1, cyl: 4, drive: 'FWD', trans: 'AT' };
     var shell = 'M80 60 C50 82 36 140 36 210 C36 280 50 338 80 360 C122 392 200 398 270 400 L790 402 C900 400 950 386 966 354 C978 320 982 262 982 210 C982 158 978 100 966 66 C950 34 900 20 790 18 L270 20 C200 22 122 28 80 60Z';
-    var s = '<svg class="cs-svg" viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="geometricPrecision" aria-hidden="true">' + defs() +
+    var s = '<svg class="cs-svg" viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="geometricPrecision" aria-hidden="true">' + defs() + hdLayer(shell) +
+      // HD-3D-01: the parts the HD art paints are wrapped in .cs-b groups (no visual change in the vector view)
+      '<g class="cs-b">' +
       // floor + contact shadow (ambient occlusion under the car)
       '<ellipse cx="510" cy="214" rx="500" ry="214" fill="' + g('Floor') + '"/>' +
       [[176, 26], [176, 394], [806, 26], [806, 394]].map(function (w) { return tyre(w[0], w[1]); }).join('') +
@@ -166,7 +185,7 @@
       '<path d="M78 82 Q58 110 58 210 Q58 310 78 338 Q112 372 250 376 L340 376 L340 44 L250 44 Q112 48 78 82Z" fill="' + g('Bay') + '" stroke="#0E0F11" stroke-width="2.5"/>' +
       '<path d="M84 90 Q66 116 66 210" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="6"/>' +
       // radiator + fans
-      '<rect x="60" y="108" width="24" height="204" rx="4" fill="' + g('Steel') + '" class="cs-ol"/><rect x="62" y="112" width="20" height="196" fill="' + g('Fin') + '"/>' +
+      '<rect x="60" y="108" width="24" height="204" rx="4" fill="' + g('Steel') + '" class="cs-ol"/><rect x="62" y="112" width="20" height="196" fill="' + g('Fin') + '"/></g>' +
       ['FAN1', 'FAN2'].map(function (f, i) { var cy = i ? 252 : 168; return '<g class="cs-fan" data-fan="' + f + '"><circle cx="82" cy="' + cy + '" r="34" fill="' + g('Black') + '" class="cs-ol"/><g class="cs-blades" style="transform-origin:82px ' + cy + 'px">' +
         [0, 72, 144, 216, 288].map(function (a) { return '<path d="M82 ' + cy + ' q10 -8 4 -28 q-10 2 -8 28Z" fill="#5A5E65" transform="rotate(' + a + ' 82 ' + cy + ')"/>'; }).join('') + '</g><circle cx="82" cy="' + cy + '" r="7" fill="' + g('Steel') + '"/><circle class="cs-fan-x" cx="82" cy="' + cy + '" r="30" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="10 6"/></g>'; }).join('') +
       // headlamps: low (outer) + high (inner) cells, each lit or dark from the engine
@@ -179,19 +198,19 @@
       lamp('PK-PL-LF', '<rect x="82" y="367" width="16" height="9" rx="3" class="cs-lens cs-lens-w"/>') +
       lamp('TS-LF', '<circle cx="72" cy="370" r="18" fill="' + g('Amber') + '" class="cs-glow cs-blink"/><rect x="62" y="366" width="18" height="10" rx="3" class="cs-lens cs-lens-a"/>') +
       // battery (posts: + red cap, - black cap; corrosion layers shown only when the engine says so) + under-hood fuse box
-      '<g class="cs-bat-g"><rect x="88" y="82" width="64" height="60" rx="7" fill="' + g('Black') + '" stroke="#000" stroke-width="2"/><rect x="92" y="86" width="56" height="10" rx="3" fill="#fff" fill-opacity=".08"/>' +
+      '<g class="cs-bat-g"><g class="cs-b"><rect x="88" y="82" width="64" height="60" rx="7" fill="' + g('Black') + '" stroke="#000" stroke-width="2"/><rect x="92" y="86" width="56" height="10" rx="3" fill="#fff" fill-opacity=".08"/>' +
       '<circle cx="104" cy="100" r="8" fill="#C62828" stroke="#16181B" stroke-width="1.5"/><circle cx="130" cy="100" r="8" fill="#3A3E45" stroke="#16181B" stroke-width="1.5"/>' +
-      '<text x="104" y="105" text-anchor="middle" class="cs-t">+</text><text x="130" y="105" text-anchor="middle" class="cs-t">−</text>' +
+      '<text x="104" y="105" text-anchor="middle" class="cs-t">+</text><text x="130" y="105" text-anchor="middle" class="cs-t">−</text></g>' +
       '<g class="cs-crust" data-post="pos"><circle cx="99" cy="95" r="7" fill="' + g('Crust') + '"/><circle cx="110" cy="104" r="6" fill="' + g('Crust') + '"/><circle cx="104" cy="92" r="4" fill="' + g('Crust') + '"/><circle cx="111" cy="94" r="3.5" fill="#D9EFE1"/></g>' +
       '<g class="cs-crust" data-post="neg"><circle cx="125" cy="95" r="7" fill="' + g('Crust') + '"/><circle cx="136" cy="104" r="6" fill="' + g('Crust') + '"/><circle cx="130" cy="92" r="4" fill="' + g('Crust') + '"/></g></g>' +
-      '<rect x="254" y="70" width="60" height="52" rx="7" fill="' + g('Black') + '" stroke="#000" stroke-width="2"/><path d="M262 84h44M262 96h44M262 108h44" stroke="#E85920" stroke-opacity=".55" stroke-width="2"/>' +
+      '<g class="cs-b"><rect x="254" y="70" width="60" height="52" rx="7" fill="' + g('Black') + '" stroke="#000" stroke-width="2"/><path d="M262 84h44M262 96h44M262 108h44" stroke="#E85920" stroke-opacity=".55" stroke-width="2"/></g>' +
       engineLayer(v) +
       // intake + throttle
-      '<path d="M268 196 L300 212 L344 196" class="cs-duct"/><circle cx="300" cy="212" r="12" fill="' + g('Alu') + '" class="cs-ol"/><circle cx="300" cy="212" r="5" fill="#16181B"/>' +
+      '<g class="cs-b"><path d="M268 196 L300 212 L344 196" class="cs-duct"/><circle cx="300" cy="212" r="12" fill="' + g('Alu') + '" class="cs-ol"/><circle cx="300" cy="212" r="5" fill="#16181B"/>' +
       // modules: ECM, TCM, ABS + steering rack
-      '<rect x="270" y="300" width="44" height="34" rx="5" fill="' + g('Mod') + '" class="cs-ol"/><path d="M274 330h36" stroke="#16181B" stroke-width="3"/>' +
-      (v.trans === 'MT' ? '' : '<rect x="226" y="326" width="34" height="26" rx="4" fill="' + g('Mod') + '" class="cs-ol"/>') +
-      '<rect x="300" y="344" width="36" height="30" rx="5" fill="' + g('Mod') + '" class="cs-ol"/><rect x="120" y="340" width="70" height="14" rx="7" fill="' + g('Steel') + '" class="cs-ol"/>' +
+      '<rect x="270" y="300" width="44" height="34" rx="5" fill="' + g('Mod') + '" class="cs-ol"/><path d="M274 330h36" stroke="#16181B" stroke-width="3"/></g>' +
+      (v.trans === 'MT' ? '' : '<rect x="226" y="326" width="34" height="26" rx="4" fill="' + g('Mod') + '" class="cs-ol cs-tcm"/>') +
+      '<g class="cs-b"><rect x="300" y="344" width="36" height="30" rx="5" fill="' + g('Mod') + '" class="cs-ol"/><rect x="120" y="340" width="70" height="14" rx="7" fill="' + g('Steel') + '" class="cs-ol"/>' +
       // windscreen + dash + cabin
       '<path d="M346 50 Q372 210 346 370 L380 370 Q400 210 380 50Z" fill="' + g('Glass') + '" stroke="#0E0F11" stroke-width="2"/><path d="M352 70 Q372 210 352 350" fill="none" stroke="' + g('GlassR') + '" stroke-width="10"/>' +
       '<rect x="380" y="44" width="352" height="332" rx="16" fill="' + g('Cabin') + '"/>' +
@@ -204,16 +223,16 @@
       '<rect x="470" y="250" width="96" height="84" rx="16" fill="' + g('Seat') + '" class="cs-ol"/><path d="M486 262v60M550 262v60" class="cs-stitch"/>' +
       '<rect x="470" y="86" width="96" height="84" rx="16" fill="' + g('Seat') + '" class="cs-ol"/><path d="M486 98v60M550 98v60" class="cs-stitch"/>' +
       '<rect x="640" y="78" width="82" height="264" rx="18" fill="' + g('Seat') + '" class="cs-ol"/><path d="M656 96v228M706 96v228" class="cs-stitch"/>' +
-      '<rect x="476" y="190" width="150" height="40" rx="10" fill="' + g('Black') + '" stroke="#0E0F11" stroke-width="2"/><rect x="546" y="198" width="28" height="24" rx="4" fill="' + g('Mod') + '" class="cs-ol"/>' +
+      '<rect x="476" y="190" width="150" height="40" rx="10" fill="' + g('Black') + '" stroke="#0E0F11" stroke-width="2"/><rect x="546" y="198" width="28" height="24" rx="4" fill="' + g('Mod') + '" class="cs-ol"/></g>' +
       lamp('DOME', '<circle cx="600" cy="210" r="70" fill="' + g('Dome') + '" class="cs-glow"/><rect x="590" y="202" width="20" height="16" rx="4" class="cs-lens cs-lens-w"/>') +
       // panel gaps, door handles, fuel door
-      '<path d="M440 22V40M612 20V40M728 20V44M440 380V398M612 380V400M728 376V400" class="cs-gap"/>' +
+      '<g class="cs-b"><path d="M440 22V40M612 20V40M728 20V44M440 380V398M612 380V400M728 376V400" class="cs-gap"/>' +
       '<rect x="560" y="26" width="26" height="6" rx="3" class="cs-handle"/><rect x="676" y="26" width="26" height="6" rx="3" class="cs-handle"/><rect x="560" y="388" width="26" height="6" rx="3" class="cs-handle"/><rect x="676" y="388" width="26" height="6" rx="3" class="cs-handle"/>' +
       '<circle cx="770" cy="391" r="7" fill="none" class="cs-gap"/>' +
       // rear glass, fuel tank (under the floor), trunk lid line
-      '<path d="M730 58 Q752 210 730 362 L758 362 Q778 210 758 58Z" fill="' + g('Glass') + '" stroke="#0E0F11" stroke-width="2"/><path d="M736 76 Q754 210 736 344" fill="none" stroke="' + g('GlassR') + '" stroke-width="7"/>' +
+      '<path d="M730 58 Q752 210 730 362 L758 362 Q778 210 758 58Z" fill="' + g('Glass') + '" stroke="#0E0F11" stroke-width="2"/><path d="M736 76 Q754 210 736 344" fill="none" stroke="' + g('GlassR') + '" stroke-width="7"/></g>' +
       '<rect x="740" y="160" width="110" height="100" rx="16" class="cs-tank"/><circle cx="770" cy="210" r="14" fill="' + g('Steel') + '" class="cs-ol"/>' +
-      '<path d="M786 48 Q810 210 786 372" class="cs-gap" fill="none"/>' +
+      '<path d="M786 48 Q810 210 786 372" class="cs-gap cs-b" fill="none"/>' +
       // tail lamps: tail (red) + turn (amber) per side, reverse lamp (white)
       lamp('PK-TL-R', '<circle cx="958" cy="76" r="26" fill="' + g('Red') + '" class="cs-glow"/><path d="M944 52 L966 70 L966 100 L930 96Z" class="cs-lens cs-lens-r"/>') +
       lamp('TS-RR', '<circle cx="950" cy="110" r="16" fill="' + g('Amber') + '" class="cs-glow cs-blink"/><path d="M932 100 L966 104 L964 118 L934 114Z" class="cs-lens cs-lens-a"/>') +
@@ -230,9 +249,10 @@
     host.innerHTML = '<div class="cs-view"><div class="cs-cam" id="cs-cam">' + svg() + '<span class="cs-mark" id="cs-mark"><i></i></span></div><span class="cs-tip hidden" id="cs-tip" aria-hidden="true"></span>' +
       '<span class="cs-plate" id="cs-plate" aria-hidden="true"></span></div>' +
       '<div class="cs-dash" id="cs-dash" role="img" aria-label="Dash warning lamps"></div>' +
-      '<div class="cs-bar"><span class="cs-lbl" id="cs-lbl">Gidipea Reference Vehicle · plan view</span><span class="cs-read hidden" id="cs-read" aria-hidden="true"></span><button type="button" class="cs-btn" id="cs-all" aria-label="Show the whole car">Whole car</button></div>';
+      '<div class="cs-bar"><span class="cs-lbl" id="cs-lbl">Gidipea Reference Vehicle · plan view</span><span class="cs-read hidden" id="cs-read" aria-hidden="true"></span><button type="button" class="cs-btn cs-hdt" id="cs-hdt" aria-pressed="false" hidden aria-label="HD art view (off shows the line drawing)" title="HD art or line drawing">HD</button><button type="button" class="cs-btn" id="cs-all" aria-label="Show the whole car">Whole car</button></div>';
     cam = host.querySelector('#cs-cam'); mark = host.querySelector('#cs-mark'); lbl = host.querySelector('#cs-lbl');
     host.querySelector('#cs-all').addEventListener('click', function () { overview(); });
+    hdInit();
     tip = host.querySelector('#cs-tip');
     var view = host.querySelector('.cs-view'), down = null;
     view.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
@@ -256,6 +276,28 @@
     window.addEventListener('resize', function () { if (cur) apply(cur, true); });
     if (window.ResizeObserver) new ResizeObserver(function () { if (cur) apply(cur, true); }).observe(view);
     overview();
+  }
+  // HD-3D-01: HD art mode. On by default once its two images have loaded (off when the browser asks to save data, or when the
+  // player turned it off: localStorage "gdp-car-hd" = "0"). If an image fails, the stage stays on the vector car and the toggle
+  // stays hidden. The engine sprite for the current build swaps in only after it has loaded (.cs-eng[data-hd="ok"]).
+  var HDK = 'gdp-car-hd', hdOk = false;
+  function hdPref() { try { var v = localStorage.getItem(HDK); if (v === '0') return false; if (v === '1') return true; } catch (e) {} var c = navigator.connection; return !(c && c.saveData); }
+  function hdSet(on) {
+    if (!host) return; var b = host.querySelector('#cs-hdt'), hd = !!on && hdOk;
+    host.dataset.hd = hd ? '1' : ''; if (b) { b.hidden = !hdOk; b.setAttribute('aria-pressed', hd ? 'true' : 'false'); }
+  }
+  function hdEngine() {
+    var e = host && host.querySelector('.cs-eng'), im = e && e.querySelector('.cs-hd-eng'); if (!im) return;
+    var url = im.getAttribute('href'), pre = new Image();
+    pre.onload = function () { if (e.isConnected) e.setAttribute('data-hd', 'ok'); }; pre.src = url;
+  }
+  function hdInit() {
+    var b = host.querySelector('#cs-hdt'), left = 2;
+    b.addEventListener('click', function () { var on = host.dataset.hd !== '1'; try { localStorage.setItem(HDK, on ? '1' : '0'); } catch (e) {} hdSet(on); });
+    ['img/hd/car-plan.webp', 'img/hd/bay-plan.webp'].forEach(function (u) {
+      var im = new Image(); im.onload = function () { if (--left === 0) { hdOk = true; hdSet(hdPref()); } }; im.onerror = function () { left = -1; }; im.src = u;
+    });
+    hdEngine();
   }
   function resolve(id, meta) {
     meta = meta || {};
@@ -348,6 +390,7 @@
       var ov = VAR_LOC[v.cyl] || {}; Object.keys(ov).forEach(function (k) { LOC[k] = ov[k]; });
       var old = host.querySelector('.cs-svg'); if (old) { var tmp = document.createElement('div'); tmp.innerHTML = svg(v); old.parentNode.replaceChild(tmp.firstChild, old); }
       if (lastIds.length) setParts(lastIds);
+      hdEngine();
       if (cur) apply(cur, true);
     }
     var svgEl = host.querySelector('.cs-svg');
@@ -375,5 +418,5 @@
   function lampState(id) { var e = host && host.querySelector('.cs-lp[data-lamp="' + id + '"]'); return e ? e.getAttribute('data-state') : null; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

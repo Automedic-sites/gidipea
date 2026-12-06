@@ -1,0 +1,29 @@
+/* Gidipea Shop Bay: HD art mode for the car stage (HD-3D-01, 2026-12-05). Loaded after gameux.css.
+   What: when car-stage.js puts the stage in HD mode (.car-stage[data-hd="1"]), the generated HD art (img/hd/, unbranded,
+   illustrative) paints the body, cabin and engine bay; the vector parts it paints (.cs-b groups) are hidden, and everything the
+   job changes stays vector on top: lamps (lit / dark), battery corrosion, a dead or stuck-on fan, the driveline / exhaust / tank
+   seen through the floor, shifter, TCM, labels, hotspot dots and the focus mark. HD mode off = the vector car exactly as before. */
+.cs-hd,.cs-hd-eng{display:none}
+.car-stage[data-hd="1"] .cs-hd{display:inline}
+.car-stage[data-hd="1"] .cs-b{display:none}
+/* engine: the build's HD sprite (i4 / v6 / v8) replaces the vector block, coils and injectors once it has loaded; they stay in the
+   DOM (same ids / counts) and the whole group still shakes on a rough idle */
+.car-stage[data-hd="1"] .cs-eng[data-hd="ok"] .cs-hd-eng{display:inline}
+.car-stage[data-hd="1"] .cs-eng[data-hd="ok"] > :not(.cs-hd-eng){visibility:hidden}
+/* fans: the HD art shows them; a dead fan keeps its red ring, a stuck-on fan its spinning blades */
+.car-stage[data-hd="1"] .cs-fan > *{visibility:hidden}
+.car-stage[data-hd="1"] .cs-fan[data-state="dead"] .cs-fan-x{visibility:visible}
+.car-stage[data-hd="1"] .cs-fan[data-state="stuck-on"] .cs-blades{visibility:visible;opacity:.8}
+/* under the floor, seen through it (x-ray) */
+.car-stage[data-hd="1"] .cs-exh,.car-stage[data-hd="1"] .cs-under,.car-stage[data-hd="1"] .cs-shaft{opacity:.42}
+.car-stage[data-hd="1"] .cs-tank{fill-opacity:.18;opacity:.6}
+.car-stage[data-hd="1"] .cs-drv rect,.car-stage[data-hd="1"] .cs-drv circle,.car-stage[data-hd="1"] .cs-drv ellipse{opacity:.9}
+/* labels and lamp lenses read on the photo */
+.car-stage[data-hd="1"] .cs-labels text{fill:#FFFDF9;opacity:.9;paint-order:stroke;stroke:#16181B;stroke-width:3px;stroke-opacity:.7}
+.car-stage[data-hd="1"] .cs-lens{filter:drop-shadow(0 0 1.5px rgba(0,0,0,.55))}
+.cs-hd-car,.cs-hd-bay,.cs-hd-eng{image-rendering:auto}
+/* the toggle (same 46 px button system as "Whole car"); pressed = HD on */
+.cs-hdt[hidden]{display:none!important}
+.cs-hdt{font:800 12px var(--mono);letter-spacing:.06em}
+.cs-hdt[aria-pressed="true"]{background:#16181B;color:#FFFDF9;border-color:#16181B;box-shadow:none}
+.cs-hdt[aria-pressed="false"]{text-decoration:line-through;text-decoration-color:#8B8F96}
