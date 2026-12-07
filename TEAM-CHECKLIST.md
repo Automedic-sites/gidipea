@@ -189,6 +189,10 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
 - [x] **THEMES-01 · Three site themes to choose from (+ vector logo per theme)** · Status: done (branch role/ux, preview only) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
   - Notes: 2026-12-07 Hark. html[data-gdp-theme] 1 Garage (default) / 2 Steel / 3 Field via ?theme=1|2|3 + founder tools switch, saved in GDPPrefs; self-hosted OFL fonts (2 families per theme); wiring-tool purple -> blueprint blue; vector wordmark per theme (gidipea-logo-t1/t2/t3.svg; the PNG is untouched). tests/test_themes.py (port 8857). Founder picks the theme.
 
+- [ ] **WIRING-TRACE-01 · BUG: tapping a wire lights only one segment, not the whole circuit** · Status: in progress (branch role/wiring) · Owner: Hark · P0 (founder, 2026-12-07 01:40 ET)
+  - What: founder: "in wiring diagrams when I tap a wire it doesn't light the whole circuit." Tap any wire segment: light its whole electrical net (every segment through splices, fuse junctions, inline connector pins, up to the terminals at each end), dim the rest; second tap / Full path: through switches, fuses, relays and loads (power-to-ground path); info chip (circuit id, colour, from -> to, connectors / pins, 46 px close); tap empty space clears. Wiring tool + quick view, 3 builds, all zoom / pan, 3 themes, keyboard, reduced motion, not colour-only. Nets computed from the car data, not hand-listed.
+  - Acceptance: new test: every wire on every sheet of every build lights exactly its computed net; full suite green; ui-design-qa shots 390/768/1024/1280; REMOVE NOTHING; 0 console errors.
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.
