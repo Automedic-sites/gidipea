@@ -719,7 +719,7 @@
     svg.style.width = Math.round(w0 * s) + 'px'; svg.style.height = Math.round(h0 * s) + 'px';
   }
   function qvLoad(x) {
-    if (!x) return Promise.resolve();
+    if (!x) { if (S && !sheetsFor(S.cm.id).length) { $('qv-title').textContent = 'No wiring diagram'; $('qv-sheet').innerHTML = '<p class="hint wd-none" role="status">No wiring diagram for this build yet (' + esc(S && S.cm ? S.cm.id : '') + '). The meter, scan tool, circuit probe and fuse boxes all still work on this car.</p>'; } return Promise.resolve(); } // THEMES-01 guard
     st.qvSheet = x.sheet;
     $('qv-title').textContent = (idx.sheets[x.sheet] || x.sheet) + ' · ' + x.sheet;
     [].forEach.call($('qv-tabs').children, function (b) { b.classList.toggle('on', b.dataset.sheet === x.sheet); });
@@ -1267,6 +1267,9 @@
   function buildSheets() {
     var tabs = $('sheet-tabs'); tabs.innerHTML = '';
     var sheets = sheetsFor(S.cm.id);
+    // THEMES-01 bug fix (2026-12-06): a build with no wiring sheets (e.g. one started from the founder tools / startJob that is not in
+    // svg/index.json) used to fetch <build>/STR-01.svg, get a 404 and log a console error. Now: a calm note, no fetch, no error.
+    if (!sheets.length) { st.sheet = null; $('sheet-title').textContent = 'No diagram'; $('sheet').innerHTML = '<p class="hint wd-none" role="status">No wiring diagram for this build yet (' + esc(S && S.cm ? S.cm.id : '') + '). The meter, scan tool, circuit probe and fuse boxes all still work on this car.</p>'; $('tp-chips').innerHTML = ''; return; }
     sheets.forEach(function (f) { tabs.appendChild(el('button', { type: 'button', class: 'chip', 'data-sheet': f.sheet }, esc(idx.sheets[f.sheet] || f.sheet))); });
     loadSheet(st.sheet && sheets.some(function (f) { return f.sheet === st.sheet; }) ? st.sheet : 'STR-01');
   }
@@ -1279,6 +1282,7 @@
     [].forEach.call($('sheet-tabs').children, function (b) { b.classList.toggle('on', b.dataset.sheet === sheet); });
     $('sheet-title').textContent = sheet + (faultFile ? ' · fault shown' : '');
     var file = faultFile || (S.cm.id + '/' + sheet + '.svg');
+    if (!idx || !idx.files.some(function (f) { return f.file === file; })) { $('sheet').innerHTML = '<p class="hint wd-none" role="status">No wiring diagram for this build yet (' + esc(S && S.cm ? S.cm.id : '') + '). The meter, scan tool, circuit probe and fuse boxes all still work on this car.</p>'; $('tp-chips').innerHTML = ''; return Promise.resolve(); } // THEMES-01 guard
     return fetchSheet(file).then(function (txt) {
       $('sheet').innerHTML = txt;
       var svg = $('sheet').querySelector('svg'), seen = {}, chips = [];
