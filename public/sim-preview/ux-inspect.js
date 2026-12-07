@@ -159,7 +159,8 @@
   function placeSheet(scroll) {
     if (!sheet) return; var bottom = trayTop();
     sheet.style.setProperty('--uxi-bottom', Math.max(8, window.innerHeight - bottom + 8) + 'px');
-    if (wide()) { sheet.style.removeProperty('max-height'); return; }
+    // wide screens and phone landscape (side card, CSS): no page scroll, the car stays where it is
+    if (wide() || (window.matchMedia && matchMedia('(max-width:1023px) and (max-height:500px) and (orientation:landscape)').matches)) { sheet.style.removeProperty('max-height'); return; }
     var st = document.getElementById('car-stage'), v = st && st.querySelector('.cs-view'); if (!v) return;
     if (scroll) { var top = topInset(), r0 = v.getBoundingClientRect(), d = r0.top - top - 6; if (Math.abs(d) > 2) window.scrollBy(0, d); }
     var r = v.getBoundingClientRect(), room = bottom - 8 - Math.max(r.bottom + 6, topInset() + 120);

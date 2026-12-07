@@ -4,7 +4,20 @@
 
 # HANDOFF (read first, then AGENTS.md)
 
-Updated: 2026-12-06 ~06:45 ET by Hark (SIGNIN-SYNC-01 on role/sync). Before that: 2026-12-06 ~05:10 ET by Hark (GO-LIVE: PR #1 role/integration -> main merged, Cloudflare Pages production deploy). Before that: 2026-12-06 ~03:30 ET (branch `role/integration` = role/visual (TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 + TOOL-NAMES-01 + REPAIR-KIT-NAME) merged with role/content (CONTENT-01/02)). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+Updated: 2026-12-07 ~01:00 ET by Hark (UX-INSPECT-02 / CAR-PAINT-01 / THEMES-01 on role/ux). Before that: 2026-12-06 ~06:45 ET by Hark (SIGNIN-SYNC-01 on role/sync). Before that: 2026-12-06 ~05:10 ET by Hark (GO-LIVE: PR #1 role/integration -> main merged, Cloudflare Pages production deploy). Before that: 2026-12-06 ~03:30 ET (branch `role/integration` = role/visual (TOUCH-PAN-01 + SECTION-FOCUS-01 + TOOL-SHAPE-01 + TOOL-NAMES-01 + REPAIR-KIT-NAME) merged with role/content (CONTENT-01/02)). Founder rule: refresh this file at every checkpoint and ship it in every source zip.
+
+## NOW (2026-12-07, ~01:00 ET): UX-INSPECT-02 + CAR-PAINT-01 + THEMES-01 + HOTSPOT-FIX-01 done on branch `role/ux` (not merged, preview only)
+- Founder 2026-12-06 22:49 ET asks. Built on `role/ux` (from role/sync): HOTSPOT-FIX-01 (907f75e), UX-INSPECT-02 version A (labelled part chips + one inspection sheet) and version B (`?ux=b`, guided route rail), `?ux=off` = old behaviour, founder switch (0374db0, c0c012e); CAR-PAINT-01 paint picker, 7 swatches, Go Mango default (69c5b94); THEMES-01: 3 themes `?theme=1|2|3` (1 Garage default, 2 Steel, 3 Field) + founder switch, self-hosted fonts, wiring purple -> blueprint blue, vector wordmark per theme (b0fc27a, 5e90d16, 94cd1e1); no-diagram build guard (6ba84c9); ui-design-qa pass (9a7c498); phone follow-ups (HUD "?" no longer wraps at 360-430 px; phone landscape inspection sheet is a side card so the car + Recenter button stay uncovered).
+- Tests: full suite green on a private loopback (`scripts/test-isolated.sh --full`), counts in CHANGELOG. adaptive + touchpan run their original flow with `?ux=off` (A/B covered by test_uxinspect).
+- Tag `save-ux-2026-12-06`, zip in `/workspace/work/saves/`. Preview deploy: see CHANGELOG (Cloudflare Pages branch `preview`, NOT main).
+- Pick up: founder chooses A or B and a theme on the preview, then PR `role/ux` -> main (founder merges). `role/pwm` is a separate worktree/branch (not part of this).
+
+## Custom domain gidipea.automedic.autos (2026-12-06 ~22:53-23:00 ET, pending DNS)
+- Cloudflare Pages project `gidipea` (acct 1f33f5cffae66456a8b576ff8258ad99): custom domain gidipea.automedic.autos ADDED, id a02e4a61-516e-4309-83b5-da3736b2533c, validation method http, CA google. Status pending: "CNAME record not set".
+- DNS (Porkbun, NS *.ns.porkbun.com): NOT yet added. Needed record: CNAME  host `gidipea`  answer `gidipea.pages.dev`  TTL 600. No TXT needed (HTTP validation). Porkbun browser sign-in timed out (no saved Porkbun login; secure login form unanswered).
+- Firebase gidipea-869ee Authorized domains: gidipea.automedic.autos ADDED (confirmed after reload).
+- No deploys made. Production still main 71d94a5 / deploy ed4aef51.
+- To finish: founder signs in to Porkbun (re-run browser session "porkbun"), add the CNAME, then poll GET /accounts/{acct}/pages/projects/gidipea/domains until status active; curl -I https://gidipea.automedic.autos.
 
 ## NOW (2026-12-06, ~06:45 ET): SIGNIN-SYNC-01 done on branch `role/sync` (not merged, preview only)
 - Founder 05:27 ET: Sign in on the Shop Bay screen and in the iPad header, accounts save progress. Built: header "Sign in" from 601 px (46 px; drawer kept); Shop Bay HUD account chip (`sim-preview/signin.js` + `signin.css`, Firebase lazy-loaded); `public/gdp-sync.js` (Firestore `users/{uid}`, merge never loses progress, localStorage = offline cache, guests unchanged, silent fallback). Rules reference `docs/firestore.rules`. How it works: HANDOFF-INSTRUCTIONS.md "SIGNIN-SYNC-01".

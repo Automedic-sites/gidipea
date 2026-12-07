@@ -109,6 +109,26 @@ try:
         ck('reduced motion: the sheet does not animate in', pg.evaluate("getComputedStyle(document.getElementById('uxi-sheet')).animationName") in ('none', ''))
         ck('founder switch has A / B / Original (46 px)', pg.evaluate("document.querySelectorAll('#uxi-switch button').length") == 3)
         ctx.close()
+        # phone follow-ups (2026-12-07): the HUD fits one row (the "?" never wraps) at 360-430 px in every theme, even with a
+        # 2-digit streak and a 12.5 h clock; phone landscape: the sheet is a side card and never covers the Recenter button
+        for w in (360, 375, 390, 414):
+            for th in ('1', '2', '3'):
+                ctx = br.new_context(viewport={'width': w, 'height': 812}, has_touch=True, is_mobile=True); pg = ctx.new_page()
+                start(pg, f'?ux=a&theme={th}')
+                pg.evaluate("document.getElementById('clk-h').textContent='12.5 h';const s=document.getElementById('hud-streak');[...s.childNodes].filter(n=>n.nodeType==3||n.tagName=='B'||n.tagName=='SPAN').forEach(n=>n.textContent=n.textContent.replace(/\\d+/,'12'))")
+                r = pg.evaluate("(()=>{const h=document.getElementById('b-help').getBoundingClientRect(),l=document.getElementById('b-home').getBoundingClientRect();return [Math.round(h.top),Math.round(l.top),h.right<=innerWidth,h.width>=46&&h.height>=46,document.documentElement.scrollWidth<=innerWidth]})()")
+                ck(f'{w} theme {th}: HUD on one row, "?" not wrapped, inside the screen, 46 px, no horizontal overflow', r[0] == r[1] and all(r[2:]), r)
+                ctx.close()
+        for w, h in ((844, 390), (667, 375)):
+            ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); pg = ctx.new_page()
+            pg.goto(B + '?ux=a'); pg.wait_for_function("!document.getElementById('b-next').disabled"); pg.evaluate("localStorage.setItem('gdp-sim-tut','1');sessionStorage.clear()")
+            pg.evaluate("window.__sim.startJob('GDP-I4P-FWD-AT','T-LAMP-FEED-OPEN:LGT001.1',7,'apprentice')"); pg.wait_for_selector('#scr-job:not(.hidden)')
+            pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'))"); pg.wait_for_timeout(500)
+            for i in range(2): pg.evaluate("GDPCarStage.live(GDPCarStage.spot('BAT')[0]+60,GDPCarStage.spot('BAT')[1]+60,2.6);GDPCarStage.settle();GDPTouchPan.sync()")
+            pg.evaluate("GDPInspect.open('BAT')"); pg.wait_for_timeout(500)
+            r = pg.evaluate("(()=>{const f=document.getElementById('tp-fit').getBoundingClientRect(),s=document.getElementById('uxi-sheet').getBoundingClientRect(),cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2,e=document.elementFromPoint(cx,cy);return [!!(e&&e.closest('#tp-fit')),!(f.right>s.left&&f.left<s.right&&f.bottom>s.top&&f.top<s.bottom),s.right<=innerWidth&&s.top>=0&&s.bottom<=innerHeight]})()")
+            ck(f'phone landscape {w}x{h}: sheet does not cover the Recenter button, which stays tappable; sheet inside the screen', all(r), r)
+            ctx.close()
         ck('0 console errors', not errs, errs[:5])
 finally:
     srv.kill()

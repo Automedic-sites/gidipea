@@ -182,9 +182,12 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - What: founder on iPad: zoomed in, the alternator hotspot sat off the alternator; a cylinder-6 injector job while the build picker said inline-4, with no injector 6 to test.
   - Notes: 2026-12-06 Hark. Root causes + fix in CHANGELOG. car-stage.js spot() / respot() (dot follows the art on screen: HD sprite spots for I4 injectors + generator and the V8 sprite), ghost parts from other builds removed from the car (sim.js partList uses the engine's connPresent), module connectors (ECM-A/B/C ...) and fuse boxes get hotspots, founder build picker follows the job and refuses a fault from another build. tests/test_hotspots.py (port 8851).
 
-- [ ] **UX-INSPECT-02 · Inspection UX overhaul: version A (refined) + version B (guided route)** · Status: in progress (branch role/ux) · Owner: Hark · P0 (founder, 2026-12-06 22:49 ET)
-- [ ] **CAR-PAINT-01 · Car paint picker** · Status: in progress (branch role/ux) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
-- [ ] **THEMES-01 · Three site themes to choose from (+ vector logo per theme)** · Status: in progress (branch role/ux) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
+- [x] **UX-INSPECT-02 · Inspection UX overhaul: version A (refined) + version B (guided route)** · Status: done (branch role/ux, preview only) · Owner: Hark · P0 (founder, 2026-12-06 22:49 ET)
+  - Notes: 2026-12-07 Hark. ux-inspect.js/css: A = labelled 46 px part chips once zoomed + ONE inspection sheet (listed checks, Do the test, pins volts-to-ground, result = readout value); B (?ux=b) = guided route rail (Next point zooms + opens the sheet); ?ux=off = old behaviour; founder switch. Phone follow-ups: HUD fits one row at 360-430 px ("?" no longer wraps); phone landscape sheet is a right side card so the car + Recenter stay uncovered. tests/test_uxinspect.py (port 8853).
+- [x] **CAR-PAINT-01 · Car paint picker** · Status: done (branch role/ux, preview only) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
+  - Notes: 2026-12-07 Hark. car-paint.js/css: 7 swatches, Go Mango default unchanged; HD art recolour filter + vector gradient; saved in GDPPrefs (synced by gdp-sync, newest wins). tests/test_carpaint.py, sync-merge.
+- [x] **THEMES-01 · Three site themes to choose from (+ vector logo per theme)** · Status: done (branch role/ux, preview only) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
+  - Notes: 2026-12-07 Hark. html[data-gdp-theme] 1 Garage (default) / 2 Steel / 3 Field via ?theme=1|2|3 + founder tools switch, saved in GDPPrefs; self-hosted OFL fonts (2 families per theme); wiring-tool purple -> blueprint blue; vector wordmark per theme (gidipea-logo-t1/t2/t3.svg; the PNG is untouched). tests/test_themes.py (port 8857). Founder picks the theme.
 
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
