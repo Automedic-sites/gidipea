@@ -84,6 +84,9 @@
       if (dot && dot.classList.contains('cs-hs-x') && id !== sel) return; // merged into a group dot: zoom in to part it
       cand.push({ id: id, x: p.x - vr.left, y: p.y - vr.top, d: (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) });
     });
+    // THEMES-01 QA fix (2026-12-06): a label never sits on another part's hotspot dot (phone, zoomed in: the "Under-hood fuse box"
+    // pill covered the battery dot, so a tap on the battery opened the fuse box). Every dot in view keeps an 8 px clear ring.
+    var dots = cand.slice();
     // whole car: chips only for the selected part (too many parts to label); zoomed in: the parts in view
     var many = z < 1.7 && cand.length > 10;
     cand = cand.filter(function (c) { return !many || c.id === sel; });
@@ -95,6 +98,7 @@
         var b = { l: c.x + o[0], t: c.y + o[1], r: c.x + o[0] + w, b: c.y + o[1] + H };
         if (b.l < 2 || b.t < 2 || b.r > W0 - 2 || b.b > H0 - 2) return false;
         if (boxes.some(function (q) { return b.l < q.r + 2 && b.r > q.l - 2 && b.t < q.b && b.b > q.t; })) return false;
+        if (dots.some(function (d) { return d.id !== c.id && d.x > b.l - 8 && d.x < b.r + 8 && d.y > b.t - 8 && d.y < b.b + 8; })) return false;
         pos = b; return true;
       });
       if (!pos) return; boxes.push(pos); keep[c.id] = 1;

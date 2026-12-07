@@ -6,6 +6,7 @@
 
 /* ---------- all themes: self-hosted fonts, 46 px taps */
 html[data-gdp-theme] { --tap: 46px; }
+html[data-gdp-theme] .gp-hud { min-height: 46px; }
 /* the Shop Bay promo card is dark: its small label uses the light steel grey (was grey on charcoal, 3.5:1) */
 html[data-gdp-theme] .x-bay .x-label { color: var(--steel); }
 html[data-gdp-theme="1"] {

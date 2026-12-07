@@ -22,7 +22,10 @@ def tap(pg, sel, touch):
 MIN_TAP = "(sel)=>[...document.querySelectorAll(sel)].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect(); return r.width>=44 && r.height>=44;})"
 NO_COVER = """()=>{const out=[]; document.querySelectorAll('.hdt-ill').forEach(t=>{ if(!t.offsetParent) return; const r=t.getBoundingClientRect();
   document.querySelectorAll('button').forEach(b=>{ if(!b.offsetParent) return; const q=b.getBoundingClientRect();
-    if(r.left<q.right-1 && r.right>q.left+1 && r.top<q.bottom-1 && r.bottom>q.top+1) out.push(b.id||b.className); }); }); return out;}"""
+    if(r.left<q.right-1 && r.right>q.left+1 && r.top<q.bottom-1 && r.bottom>q.top+1) {
+      // THEMES-01 (2026-12-06): only a tag that is really on top counts (a tag scrolled under the sticky HUD is covered BY the HUD)
+      const x=(Math.max(r.left,q.left)+Math.min(r.right,q.right))/2, y=(Math.max(r.top,q.top)+Math.min(r.bottom,q.bottom))/2, e=document.elementFromPoint(x,y);
+      if(!e || t.contains(e) || !b.contains(e)) out.push(b.id||b.className); } }); }); return out;}"""
 # static: sprite budget, no gold in the meter / probe / tray rules, every sprite referenced exists
 spr = glob.glob(os.path.join(PUB, 'sim-preview/img/hd/tools/*.webp')); tot = sum(os.path.getsize(f) for f in spr)
 ck('tool sprites present (14) and total < 250 KB', len(spr) == 14 and tot < 250_000, (len(spr), tot))

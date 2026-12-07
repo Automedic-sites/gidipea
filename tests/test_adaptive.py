@@ -22,7 +22,9 @@ SMALL = """() => { const out=[]; document.querySelectorAll('#scr-job button, #sc
   if(b.matches('.link-btn')) return; /* inline text link (give up), exempt like inline links */
   if(r.height<44||r.width<44) out.push((b.id||b.className||b.tagName)+' '+Math.round(r.width)+'x'+Math.round(r.height)); }); return out.slice(0,10); }"""
 def start(pg):
-    pg.goto(B + 'sim-preview/'); pg.wait_for_function("!document.getElementById('b-next').disabled")
+    # ?ux=off: these CAR-02 / UI-IPAD checks are about the original tap-to-pick flow (tap a part -> tool opens it, page stays put).
+    # UX-INSPECT-02 version A / B (tap -> inspection sheet that scrolls to keep the part in sight) is covered by tests/test_uxinspect.py.
+    pg.goto(B + 'sim-preview/?ux=off'); pg.wait_for_function("!document.getElementById('b-next').disabled")
     pg.evaluate("localStorage.setItem('gdp-sim-tut','1')")
     pg.evaluate("window.__sim.startJob('GDP-I4P-FWD-AT','T-FUSE-OPEN:F10',7,'apprentice')")
     pg.wait_for_selector('#scr-job:not(.hidden)'); pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'))"); pg.wait_for_timeout(300)

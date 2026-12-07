@@ -18,7 +18,9 @@ def ck(name, ok, info=''):
     if ok: P += 1; print('PASS', name)
     else: F += 1; print('FAIL', name, info)
 def openbay(pg):
-    pg.goto(B); pg.wait_for_function("!document.getElementById('b-next').disabled"); pg.evaluate("localStorage.setItem('gdp-sim-tut','1')")
+    # ?ux=off: these are gesture checks on the bare car view; the UX-INSPECT-02 sheet that a part tap opens in version A / B
+    # (and that then sits over the stage's bottom controls until closed) is covered by tests/test_uxinspect.py
+    pg.goto(B + '?ux=off'); pg.wait_for_function("!document.getElementById('b-next').disabled"); pg.evaluate("localStorage.setItem('gdp-sim-tut','1')")
 def start(pg, fid='T-LAMP-FEED-OPEN:LGT001.1'):
     pg.evaluate(f"window.__sim.startJob('GDP-I4P-FWD-AT','{fid}',7,'apprentice')"); pg.wait_for_selector('#scr-job:not(.hidden)')
     pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'))"); pg.wait_for_timeout(500)
