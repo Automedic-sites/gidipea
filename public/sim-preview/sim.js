@@ -1729,5 +1729,31 @@
   }
 
   // test hook (founder preview only)
-  window.__sim = { carLook: function () { carLook(); }, engine: function () { return E; }, partIds: function () { return S ? partList().map(function (P) { return P.id; }) : []; }, get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
+  // UX-INSPECT-02: the inspection sheet (ux-inspect.js) reads the same meter tests the list shows and runs them through the same
+  // measure() + showOnDmm() path as a tap on the list (same cost, scoring, work notes, readout); nothing new is computed here.
+  var UXAPI = {
+    info: function (id) { var P = S && partInfo(id); return P ? { id: id, title: P.title, sub: P.sub, kind: P.kind } : null; },
+    tests: function (id) {
+      if (!S || !job) return [];
+      return meterEntries().filter(function (e) { return partForTp(e.tp) === id; }).map(function (e) {
+        return { tp: e.tp, title: e.title, sub: e.sub, kind: e.kind, sys: e.sys, sysName: sysName(e.sys), icon: ICON[e.kind] || '', cond: e.cond || '', key: e.cond ? KEY[e.cond] : '', unplug: e.unplug || null, command: e.command || null, cost: costOf(e), done: !!job.done[e.tp] };
+      });
+    },
+    run: function (tp) {
+      if (!S || !job) return null; var en = entryFor(tp), res = measure(en); if (!res) return null; showOnDmm(en, res);
+      document.querySelectorAll('#m-list .ck[data-tp="' + cssq(tp) + '"]').forEach(function (x) { x.classList.add('done'); });
+      return { available: res.available !== false };
+    },
+    pins: function (id) { var P = S && partInfo(id); return P ? P.pins.filter(function (p) { return p.used; }).map(function (p) { return { n: p.n, pt: p.pt, circuit: p.circuit || '', fn: p.fn || '', role: p.role || '', label: ptLabel(p.pt) }; }) : []; },
+    // RED lead on the pin, BLACK on chassis ground, meter on DC volts: the same placePoint() a tap on the part face does
+    probe: function (id, pt) {
+      if (!S || !job || !showPart(id, {})) return false; if (st.tool !== 'meter') setTool('meter', { noScroll: true });
+      if (st.pb.mode !== 'V' || st.dmmPos !== 'V') { st.pb.mode = 'V'; dial('V'); }
+      st.pb.red = null; st.pb.black = null; st.pb.next = 'red'; placePoint(pt); placePoint('CHASSIS'); return true;
+    },
+    pick: function (id) { pickFromCar(id); },
+    tool: function (t) { setTool(t, { noScroll: true }); },
+    job: function () { return job ? { hours: job.hours, book: job.book, tests: job.tests, lvl: job.lvl, closed: job.closed, judge: !!LEVELS[job.lvl].judge } : null; }
+  };
+  window.__sim = { ux: UXAPI, carLook: function () { carLook(); }, engine: function () { return E; }, partIds: function () { return S ? partList().map(function (P) { return P.id; }) : []; }, get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
 })();

@@ -1,0 +1,126 @@
+/* Gidipea Shop Bay: inspection UX styles (UX-INSPECT-02, 2026-12-06), loaded last. See ux-inspect.js.
+   Labelled part chips on the car (46 px targets), the one-sheet inspection card (bottom sheet on phone / iPad portrait, side card
+   on wide screens), and version B's route rail. Palette: charcoal #16181B, paper #F6F3EE, card #FFFDF9, line #D3C9B8,
+   Go Mango #E85920 only for the primary action / selection, green #2F7D4F for done. No gold (scanner only). */
+.uxi-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
+body[data-ux="off"] .uxi-layer{display:none}
+.uxi-chip{position:absolute;height:46px;min-width:46px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:pointer;display:flex;align-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.uxi-chip[data-side="l"]{justify-content:flex-end}
+.uxi-chip[data-side="b"],.uxi-chip[data-side="t"]{justify-content:center}
+.uxi-pill{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 10px;border-radius:6px;background:#16181B;color:#FFFDF9;
+  font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:0;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,253,249,.18);
+  transition:transform .15s ease-out,background-color .15s ease-out}
+.uxi-pill b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uxi-chip:hover .uxi-pill{background:#2A2D33}
+.uxi-chip:active .uxi-pill{transform:scale(.96)}
+.uxi-chip:focus-visible{outline:none}
+.uxi-chip:focus-visible .uxi-pill{outline:3px solid #E85920;outline-offset:2px}
+.uxi-chip.sel .uxi-pill{background:#E85920;border-color:#E85920;color:#16181B}
+.uxi-chip.sel .uxi-pill b{font-weight:700}
+.uxi-chip.done .uxi-pill{background:#FFFDF9;color:#16181B;border-color:#2F7D4F}
+.uxi-ok{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2F7D4F;color:#fff;font-size:11px}
+.uxi-part{font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;color:#FFB08A}
+.uxi-chip.sel .uxi-part{color:#16181B}
+/* the sheet */
+.uxi-sheet{position:fixed;z-index:60;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:var(--uxi-bottom,96px);
+  max-height:min(62vh,620px);overflow:auto;overscroll-behavior:contain;background:#FFFDF9;color:#16181B;border:1px solid #D3C9B8;border-radius:10px;
+  box-shadow:0 18px 40px rgba(22,24,27,.28),0 2px 6px rgba(22,24,27,.12);font:400 14px/1.4 Inter,system-ui,sans-serif}
+.uxi-sheet.hidden{display:none}
+.uxi-sheet.in{animation:uxiIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes uxiIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.uxi-sheet.in{animation:none}.uxi-pill{transition:none}}
+@media (min-width:1024px){.uxi-sheet{left:auto;width:430px;bottom:auto;top:max(84px,12vh);max-height:calc(100vh - 200px)}}
+.uxi-sheet.min{max-height:none;overflow:hidden}
+.uxi-sheet.min>:not(.uxi-h){display:none}
+.uxi-h{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;gap:6px;padding:10px 10px 8px 14px;background:#FFFDF9;border-bottom:1px solid #EAE3D6}
+.uxi-ttl{flex:1;min-width:0}
+.uxi-ttl small{display:block;font:700 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6F76}
+.uxi-ttl b{display:block;font:700 18px/1.25 Inter,system-ui,sans-serif}
+.uxi-ttl span{display:block;font-size:12.5px;color:#5C6067}
+.uxi-ib{flex:none;width:46px;height:46px;border-radius:8px;border:1px solid #D3C9B8;background:#F6F3EE;color:#16181B;font:700 18px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.uxi-ib:hover{background:#EDE7DC}.uxi-ib:active{transform:scale(.96)}
+.uxi-ib:focus-visible,.uxi-btn:focus-visible,.uxi-sys button:focus-visible,.uxi-pts button:focus-visible{outline:3px solid #E85920;outline-offset:2px}
+.uxi-prog{padding:8px 14px 0;font-size:12.5px;color:#4A4E55}
+.uxi-bar{height:6px;border-radius:3px;background:#EAE3D6;overflow:hidden;margin-bottom:4px}
+.uxi-bar i{display:block;height:100%;background:#2F7D4F;transition:width .3s ease-out}
+.uxi-steps{display:flex;gap:4px;list-style:none;margin:8px 14px 2px;padding:0;font:600 11.5px/1.2 Inter,system-ui,sans-serif;color:#5C6067}
+.uxi-steps li{flex:1;display:flex;align-items:center;gap:5px;min-width:0}
+.uxi-steps li:not(.on){opacity:.45}
+.uxi-minus{display:block;width:16px;height:2.5px;margin:auto;border-radius:2px;background:currentColor}
+.uxi-steps b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#16181B;color:#FFFDF9;font:700 10.5px/1 "JetBrains Mono",ui-monospace,monospace}
+.uxi-res{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:#16181B;color:#FFFDF9;display:grid;gap:2px;outline:none}
+.uxi-res small{font:700 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;color:#C9CDD2}
+.uxi-val b{font:700 30px/1.05 "JetBrains Mono",ui-monospace,monospace}
+.uxi-val i{font:700 16px/1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;margin-left:6px;color:#C9CDD2}
+.uxi-res em{font-style:normal;font-weight:700;font-size:13px;justify-self:start;padding:3px 8px;border-radius:4px;background:#3A3D44}
+.uxi-res.tone-in em{background:#2F7D4F}.uxi-res.tone-out em{background:#DC2626}
+.uxi-where{font-size:12px;color:#C9CDD2}
+.uxi-tests{display:grid;gap:8px;padding:10px 14px}
+.uxi-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid #E2DACB;border-radius:8px;background:#FFFFFF}
+.uxi-t.next{border-color:#E85920;box-shadow:0 0 0 1px #E85920}
+.uxi-t.done{background:#F3F8F4;border-color:#B9D6C2}
+.uxi-tx{flex:1 1 220px;display:flex;gap:10px;min-width:0}
+.uxi-tx b{display:block;font-weight:700;font-size:14px}
+.uxi-tx small{display:block;color:#5C6067;font-size:12.5px}
+.uxi-ic{flex:none;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 4px;border-radius:6px;background:#F6F3EE;border:1px solid #D3C9B8;font:700 12px/1 "JetBrains Mono",ui-monospace,monospace}
+.uxi-t.done .uxi-ic{background:#2F7D4F;border-color:#2F7D4F;color:#fff}
+.uxi-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.uxi-tag{font:600 11px/1.3 "JetBrains Mono",ui-monospace,monospace;padding:2px 6px;border-radius:4px;background:#F1ECE3;color:#3D4148}
+.uxi-tag.k{background:#16181B;color:#FFFDF9}
+.uxi-btn{min-height:46px;min-width:46px;padding:0 16px;border-radius:8px;border:1px solid #E85920;background:#E85920;color:#16181B;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.uxi-btn:hover{background:#D44E19;border-color:#D44E19}
+.uxi-btn:active{transform:scale(.97)}
+.uxi-btn.sec{background:#FFFDF9;color:#16181B;border-color:#BFB5A3}
+.uxi-btn.sec:hover{background:#F1ECE3}
+.uxi-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.uxi-empty{margin:10px 14px;color:#4A4E55}
+.uxi-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 14px;border-top:1px solid #EAE3D6}
+.uxi-foot span{flex:1 1 100%;font:700 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6F76}
+.uxi-foot .uxi-btn{flex:1 1 auto}
+/* founder switch */
+.uxi-switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.uxi-switch span{font:700 12px/1.2 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.uxi-switch button{min-height:46px;padding:0 14px;border-radius:8px;border:1px solid #BFB5A3;background:#FFFDF9;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.uxi-switch button[aria-pressed="true"]{background:#16181B;color:#FFFDF9;border-color:#16181B}
+/* version B: the route rail */
+.uxi-rail{margin:8px 0;padding:10px 12px;border:1px solid #D3C9B8;border-radius:10px;background:#FFFDF9;color:#16181B;font:400 14px/1.35 Inter,system-ui,sans-serif}
+.uxi-rh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.uxi-rh>b{font-size:16px}
+.uxi-rh>span{font-size:12.5px;color:#4A4E55}
+.uxi-rh .uxi-bar{flex:1 1 100%;margin:0}
+.uxi-rnav{display:flex;gap:8px;margin-left:auto}
+.uxi-sys{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin}
+.uxi-sys button{flex:none;min-height:46px;padding:0 12px;border-radius:999px;border:1px solid #D3C9B8;background:#F6F3EE;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.uxi-sys button[aria-pressed="true"]{background:#16181B;color:#FFFDF9;border-color:#16181B}
+.uxi-pts{list-style:none;margin:0;padding:4px 0 2px;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+.uxi-pts li{flex:none;scroll-snap-align:start}
+.uxi-zn{align-self:center;font:700 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6F76;padding:0 2px 0 6px;border-left:2px solid #D3C9B8;writing-mode:horizontal-tb}
+.uxi-pts button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px 0 6px;border-radius:8px;border:1px solid #D3C9B8;background:#FFFFFF;font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.uxi-pts button i{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#F1ECE3;font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;font-style:normal}
+.uxi-pts button small{font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;color:#6B6F76}
+.uxi-pts button.some i{background:#FFE1D3}
+.uxi-pts button.done{border-color:#B9D6C2;background:#F3F8F4}
+.uxi-pts button.done i{background:#2F7D4F;color:#fff}
+.uxi-pts button.cur{border-color:#E85920;box-shadow:0 0 0 1px #E85920}
+.uxi-pts button.cur i{background:#E85920;color:#16181B}
+.uxi-pts button:hover{background:#F6F3EE}
+/* wide screens: the rail is a vertical checklist beside the car (the car keeps the rest of the row) */
+@media (min-width:1200px){
+  body[data-ux="b"] .uxi-pts{flex-direction:column;overflow:auto;max-height:340px;scroll-snap-type:y proximity}
+  body[data-ux="b"] .uxi-pts button{width:100%}
+  body[data-ux="b"] .uxi-zn{border-left:0;border-top:2px solid #D3C9B8;padding:8px 0 2px}
+}
+/* A: on iPad portrait the car gets more of the screen (the stage was a thin strip under the job card) */
+@media (min-width:601px) and (max-width:1199px) and (orientation:portrait){
+  body:not([data-ux="off"]) #car-stage .cs-view{min-height:clamp(300px,36vh,460px)}
+}
+/* pins: volts to ground, one row per used cavity */
+.uxi-pins{margin:0 14px 10px;border:1px solid #E2DACB;border-radius:8px;background:#FFFFFF}
+.uxi-pins summary{min-height:46px;display:flex;align-items:center;padding:0 12px;font-weight:700;cursor:pointer;list-style-position:inside}
+.uxi-pl{display:grid;gap:6px;padding:0 10px 10px}
+.uxi-pin{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #F0EAE0}
+.uxi-pin>div{flex:1;min-width:0}
+.uxi-pin b{display:block;font-size:13.5px}
+.uxi-pin small{display:block;color:#5C6067;font-size:12px}
+.uxi-pn{flex:none;display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:6px;background:#16181B;color:#FFFDF9;font:700 12px/1 "JetBrains Mono",ui-monospace,monospace}
+.uxi-pin.hit .uxi-pn{background:#E85920;color:#16181B}

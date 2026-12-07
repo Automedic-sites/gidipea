@@ -44,8 +44,10 @@
     lastPtr = e.pointerType;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var c = CS(), v = c && c.view(); if (!v) return;
-    pts[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.pointerType };
-    try { view().setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+    // UX-INSPECT-02: a press on a labelled part chip still pans when it moves, but is not captured, so a tap clicks the chip
+    var chip = !!e.target.closest('.uxi-chip');
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.pointerType, chip: chip };
+    if (!chip) try { view().setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     if (n() === 1) st = { mode: 'tap', x0: e.clientX, y0: e.clientY, c0: [v.x, v.y], z0: v.z };
     else if (n() === 2) { var m = mid(); st = { mode: 'pinch', z0: v.z, d0: m.d, P: c.toCar(m.x, m.y) }; }
   }
@@ -72,6 +74,7 @@
       return;
     }
     st = null; if (e.type !== 'pointerup') return;
+    if (p.chip) { e.stopPropagation(); lastTap = null; return; } // UX-INSPECT-02: the chip's own click opens its sheet
     // a real tap: car-stage.js picks a part under it; on an empty spot, a second quick tap zooms
     var c = CS(), hit = c && c.nearest(e.clientX, e.clientY), now = Date.now();
     if (hit) { lastTap = null; setTimeout(sync, 0); return; }
