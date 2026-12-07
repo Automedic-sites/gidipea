@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "id": "gidipea-signal-jobs",
+    "version": "0.1.0",
+    "written": "2026-12-06",
+    "task": "PWM-01 + SCOPE-01 foundation (branch role/pwm)",
+    "what": "Signal Bay jobs: PWM / duty-cycle actuators, pulsed injector drivers, Hall crank / cam sensors, a 5 V sensor return, and CAN termination. Read by gdp-signal-engine.js. Faults are data; the per-system circuit behaviour is in the engine's models.",
+    "rule": "Every real-world number below is sourced (ref = an id in sources, or an expected-value id from gidipea-car.json) or labelled design / derived / generated. No OEM material. Educational model: real vehicles differ, follow the manufacturer's procedure and specs.",
+    "docs": "docs/SOURCES-SIGNAL.md"
+  },
+  "sources": {
+    "SG1": { "title": "Wikipedia, Duty cycle (duty = pulse width / period x 100 %)", "url": "https://en.wikipedia.org/wiki/Duty_cycle", "retrieved": "2026-12-06" },
+    "SG2": { "title": "GM TechLink, September 2004: Regulated Voltage Control (generator L-terminal: 5 V PWM, 128 Hz, normal duty 5-95 %, duty-to-set-point table, DVOM on frequency)", "url": "https://www.centerlearning.com/tmswebtree/techlink/images/issues/sep04/TLsept04e.html", "retrieved": "2026-12-06" },
+    "SG3": { "title": "US Patent 5,727,532 (Siemens), canister purge valve control: purge signal is a duty-cycle pulse waveform, typically 5-50 Hz, 0-100 %", "url": "https://patents.google.com/patent/US5727532A/en", "retrieved": "2026-12-06" },
+    "SG5": { "title": "TLX Technologies, Proportional Canister Purge Valve data sheet (one maker's example part: coil 18.6 +/- 1.8 ohm at 20 C, 12 V at 32 Hz PWM)", "url": "https://static.tlxtech.com/files/Proportional-Canister-Purge-Valve-Data-Sheet.pdf", "retrieved": "2026-12-06" },
+    "SG6": { "title": "Halderman, Injector Voltage Waveform Test task sheet (spike should exceed 30 V; pulse width normally 1.5-3.5 ms at warm idle)", "url": "https://jameshalderman.com/wp-content/uploads/2019/04/aepd_page_102.pdf", "retrieved": "2026-12-06" },
+    "SG7": { "title": "Haltech, Hall Effect or Reluctor? (Hall sensor: 3 wires, power / signal ground / signal, digital square wave)", "url": "https://www.haltech.com/news-events/hall-effect-or-reluctor/", "retrieved": "2026-12-06" },
+    "SG8": { "title": "Haltech, LS2-LS3 trigger information (60-2 crank pattern, also called 58x; 4x cam pattern)", "url": "https://support.haltech.com/portal/en/kb/articles/ls2-ls3-trigger", "retrieved": "2026-12-06" }
+  },
+  "dtc_titles_note": "Titles cut from data/obdex/gidipea-dtc-en.json (OBDex, CC0); tests/test_signal_engine.js checks they match.",
+  "dtc_titles": {
+      "P0106": "Manifold Absolute Pressure/Barometric Pressure Sensor Circuit Range/Performance",
+      "P0201": "Cylinder 1 Injector A Circuit/Open",
+      "P0202": "Cylinder 2 Injector A Circuit/Open",
+      "P0203": "Cylinder 3 Injector A Circuit/Open",
+      "P0204": "Cylinder 4 Injector A Circuit/Open",
+      "P0205": "Cylinder 5 Injector A Circuit/Open",
+      "P0206": "Cylinder 6 Injector A Circuit/Open",
+      "P0301": "Cylinder 1 Misfire Detected",
+      "P0302": "Cylinder 2 Misfire Detected",
+      "P0303": "Cylinder 3 Misfire Detected",
+      "P0304": "Cylinder 4 Misfire Detected",
+      "P0305": "Cylinder 5 Misfire Detected",
+      "P0306": "Cylinder 6 Misfire Detected",
+      "P0335": "Crankshaft Position Sensor A Circuit",
+      "P0345": "Camshaft Position Sensor A Circuit Bank 2",
+      "P0444": "EVAP System Purge Control Valve A Circuit Open",
+      "P0458": "EVAP System Purge Control Valve A Circuit Low",
+      "P0496": "EVAP System High Purge Flow",
+      "P0562": "System Voltage Low",
+      "P0621": "Generator Lamp/L Terminal Circuit",
+      "U0001": "High Speed CAN Communication Bus"
+  },
+  "specs": {
+    "v_koeo": { "value": 12.6, "unit": "V", "basis": "sourced", "ref": "BAT-1", "note": "battery at rest, full charge (car expected value BAT-1)" },
+    "v_koer": { "value": 13.81, "unit": "V", "basis": "sourced", "ref": "SG2", "note": "this car's generator set point at the 60 % L-terminal command (SG2 table: 60 % = 13.81 V); inside the CHG-1 charging band 13.7-14.7 V" },
+    "v_no_charge": { "value": 12.4, "unit": "V", "basis": "generated", "ref": "BAT-2", "note": "battery running down with no charge (BAT-2 75 % point), judged against CHG-1" },
+    "gen_l_hz": { "value": 128, "unit": "Hz", "basis": "sourced", "ref": "SG2" },
+    "gen_l_amp": { "value": 5, "unit": "V", "basis": "sourced", "ref": "SG2", "note": "the generator supplies the 5 V; the ECM pulls it to ground" },
+    "gen_l_duty_normal": { "band": [5, 95], "unit": "%", "basis": "sourced", "ref": "SG2", "note": "0-5 % and 95-100 % are reserved for diagnostics" },
+    "gen_l_duty_cmd": { "value": 60, "unit": "%", "basis": "design", "ref": "SG2", "note": "design pick; SG2's table gives 13.81 V for 60 %" },
+    "purge_hz": { "value": 16, "unit": "Hz", "basis": "design", "ref": "SG3", "band": [5, 50], "note": "design pick inside the 5-50 Hz range in SG3" },
+    "purge_duty_cmd": { "value": 30, "unit": "%", "basis": "design", "note": "warm idle purge command in this simulation (design)" },
+    "purge_coil_ohm": { "value": 18.6, "band": [16.8, 20.4], "unit": "ohm", "basis": "sourced", "ref": "SG5", "note": "one maker's example purge valve (SG5); this car uses it as its purge valve (design choice)" },
+    "inj_pw_ms": { "value": 2.5, "band": [1.5, 3.5], "unit": "ms", "basis": "derived", "ref": "SG6", "note": "midpoint of 1.5-3.5 ms warm idle (SG6)" },
+    "inj_spike_v": { "value": 60, "min": 30, "unit": "V", "basis": "design", "ref": "SG6", "note": "drawn spike height is a design value; the sourced check is that it exceeds 30 V (SG6)" },
+    "inj_ohm": { "value": 14, "band": [12, 16], "unit": "ohm", "basis": "derived", "ref": "FUE-1" },
+    "idle_rpm": { "I4P": 800, "V6D": 875, "V8G": 700, "basis": "generated", "ref": "IDLE-1", "note": "same per-engine design picks as the fault engine, inside 600-1000 rpm" },
+    "crank_rpm_sim": { "value": 200, "unit": "rpm", "basis": "design", "note": "simulator only: cranking speed is not sourced; real value per service info" },
+    "ckp_pattern": { "teeth": 60, "missing": 2, "basis": "sourced", "ref": "SG8", "note": "60-2 (58x) wheel: 58 pulses per crank turn, gap for sync" },
+    "cmp_pattern": { "pulses_per_cam_rev": 4, "basis": "sourced", "ref": "SG8", "note": "4x cam pattern; the cam turns once per two crank turns" },
+    "hall_hi_v": { "value": 5, "unit": "V", "basis": "design", "note": "this car's ECM pulls the Hall signal up to its 5 V reference (design; maker-specific)" },
+    "five_v_ref": { "value": 4.98, "band": [4.75, 5.25], "unit": "V", "basis": "generated", "ref": "SEN-1" },
+    "sensor_gnd_drop_ok": { "value": 0.02, "unit": "V", "basis": "design", "ref": "S32", "note": "near zero on a good sensor return; S32 (Halderman ch. 25): over 0.6 V means a bad ground" },
+    "sensor_gnd_drop_limit": { "value": 0.6, "unit": "V", "basis": "sourced", "ref": "S32" },
+    "map_idle_kpa": { "value": 33, "band": [27, 40], "unit": "kPa", "basis": "derived", "ref": "AIR-3" },
+    "can_hl_ohm": { "value": 60, "band": [54, 67], "unit": "ohm", "basis": "sourced", "ref": "NET-3", "note": "battery disconnected, at the DLC pins 6 and 14" },
+    "can_term_ohm": { "value": 120, "unit": "ohm", "basis": "sourced", "ref": "NET-2" }
+  },
+  "levels": {
+    "apprentice": { "name": "Apprentice", "mult": 1 },
+    "tech": { "name": "Tech", "mult": 1.5 },
+    "master": { "name": "Master", "mult": 2 }
+  },
+  "faults": [
+    {
+      "id": "SIG-PURGE-COIL-OPEN", "model": "purge", "system": "EVP", "level": "apprentice",
+      "name": "EVAP purge valve coil open",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "coil": "open" },
+      "codes": ["P0444"],
+      "complaint": "Check-engine light is on. The car drives normally.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "PURGE_V/2", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY", "V"] },
+        { "pt": "R:PURGE_V", "cond": "key_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "replace", "target": "PURGE_V" }],
+      "lesson": "The control wire sat at 0 V with no switching. That looks like a short to ground, but the valve coil read open (OL). With an open coil no battery voltage reaches the control wire, so there is nothing for the ECM to switch. Always back a duty or frequency reading with volts and ohms."
+    },
+    {
+      "id": "SIG-PURGE-CTRL-SHORT-GND", "model": "purge", "system": "EVP", "level": "tech",
+      "name": "Purge valve control wire EVP002 shorted to ground",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "ctrl": "short_gnd" },
+      "codes": ["P0458", "P0496"],
+      "complaint": "Rough idle, worst right after filling the tank. Check-engine light on.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "PURGE_V/2", "cond": "KOER", "tools": ["SCOPE", "DUTY", "V", "HZ"] },
+        { "pt": "GND:EVP002", "cond": "key_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "repair_wire", "target": "EVP002" }],
+      "lesson": "The valve was held open the whole time: the control wire read a flat 0 V (100 % on) even when the scan tool commanded 0 %. With both ends unplugged the wire still had a path to chassis ground. A chafed control wire does the ECM's job for it, all the time, so the valve never closes."
+    },
+    {
+      "id": "SIG-PURGE-STUCK-OPEN", "model": "purge", "system": "EVP", "level": "master",
+      "name": "Purge valve stuck open (mechanical)",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "valve": "stuck_open" },
+      "codes": ["P0496"],
+      "complaint": "Hard to start and rough for a minute after refuelling. Check-engine light on.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "PURGE_V/2", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY"] },
+        { "pt": "VAC:PURGE", "cond": "KOER", "tools": ["LOOK"] }
+      ],
+      "fix": [{ "action": "replace", "target": "PURGE_V" }],
+      "lesson": "The electrical side was healthy: the valve's control wire switched at its normal frequency and the duty followed the scan tool's command. Yet vacuum came through the valve at a 0 % command. A good command signal plus the wrong result points to the part itself, not the wiring or the ECM."
+    },
+    {
+      "id": "SIG-GEN-L-OPEN", "model": "gen", "system": "CHG", "level": "tech",
+      "name": "Generator L-terminal wire CHG002 open",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "lwire": "open" },
+      "codes": ["P0621"],
+      "complaint": "Battery light comes on while driving.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "GEN/1", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY", "V"] },
+        { "pt": "ECM-A/6", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY", "V"] }
+      ],
+      "fix": [{ "action": "repair_wire", "target": "CHG002" }],
+      "lesson": "At the generator the L terminal sat at a steady 5 V with no pulses: the generator's own 5 V was there, but nothing pulled it low. At the ECM end the wire was dead. The command left the ECM and never arrived, so the wire between them is open."
+    },
+    {
+      "id": "SIG-GEN-NO-RESPONSE", "model": "gen", "system": "CHG", "level": "tech",
+      "name": "Generator ignores a good L-terminal command (internal fault)",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "gen": "dead" },
+      "codes": ["P0562"],
+      "complaint": "Battery keeps going flat. Battery light on.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "BAT/POS", "cond": "KOER", "tools": ["V"] },
+        { "pt": "GEN/1", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY"] }
+      ],
+      "fix": [{ "action": "replace", "target": "GEN" }],
+      "lesson": "Running voltage stayed at battery level, below the charging band. The L-terminal command at the generator was perfect: 128 Hz, normal duty. A good command reaching the part, with no output, means the generator itself has failed."
+    },
+    {
+      "id": "SIG-INJ-CTRL-OPEN", "model": "inj", "system": "FUE", "level": "apprentice",
+      "name": "{inj} control wire {circ} open",
+      "over": "pfi_injectors",
+      "applies": { "engine": ["I4P", "V6D"] },
+      "state": { "inj_ctrl": "open" },
+      "codes": ["{code_open}", "{code_misfire}"],
+      "complaint": "Engine shakes at idle. Check-engine light flashing at times.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "{inj}/2", "cond": "KOER", "tools": ["SCOPE", "HZ", "DUTY", "V"] },
+        { "pt": "CONT:{circ}", "cond": "key_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "repair_wire", "target": "{circ}" }],
+      "lesson": "The injector's control side showed a flat battery-voltage line: power came through the injector, but the ECM never pulled it low, so there was no pulse and no spike. The wire from the ECM read open end to end. No ground path, no pulse, no fuel on that cylinder."
+    },
+    {
+      "id": "SIG-INJ-SHORTED-TURNS", "model": "inj", "system": "FUE", "level": "master",
+      "name": "{inj} winding partly shorted (weak injector)",
+      "over": "pfi_injectors",
+      "applies": { "engine": ["I4P", "V6D"] },
+      "state": { "inj_coil": "shorted_turns" },
+      "codes": ["{code_misfire}"],
+      "complaint": "Slight miss at idle that comes and goes.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "{inj}/2", "cond": "KOER", "tools": ["SCOPE"] },
+        { "pt": "R:{inj}", "cond": "key_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "replace", "target": "{inj}" }],
+      "lesson": "The pulse was there and the width looked normal, but the turn-off spike was short: under the 30 V check. The winding also read below its resistance band. Shorted turns weaken the magnetic field, so the spike drops and the injector opens weakly. Compare the spike on every injector, not just one."
+    },
+    {
+      "id": "SIG-MAP-GND-HR", "model": "map", "system": "AIR", "level": "tech",
+      "name": "MAP sensor return (SIG-RTN-A) high resistance at the MAP connector",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "map_rtn": "high_res" },
+      "codes": ["P0106"],
+      "complaint": "Poor fuel economy and a lazy idle. Check-engine light on.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "MAP/2", "cond": "KOEO", "tools": ["V"] },
+        { "pt": "MAP/3~BAT/NEG", "cond": "KOER", "tools": ["V"] }
+      ],
+      "fix": [{ "action": "clean_terminal", "target": "MAP" }],
+      "lesson": "The 5 V reference was fine, but the sensor's return wire dropped almost a volt before it reached ground. A sensor measures from its own ground, so every millivolt lost on the return shifts the signal. Check the reference, then the return, before blaming the sensor."
+    },
+    {
+      "id": "SIG-CKP-NO-SIGNAL", "model": "hall", "system": "IGN", "level": "tech",
+      "name": "Crankshaft position sensor (CKP) not switching (internal fault)",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "ckp": "dead" },
+      "codes": ["P0335"],
+      "complaint": "Cranks but will not start.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "CKP/1", "cond": "cranking", "tools": ["SCOPE", "HZ"] },
+        { "pt": "CKP/2", "cond": "KOEO", "tools": ["V"] },
+        { "pt": "CKP/3~BAT/NEG", "cond": "KOEO", "tools": ["V"] }
+      ],
+      "fix": [{ "action": "replace", "target": "CKP" }],
+      "lesson": "While cranking, the CKP signal was a flat line: no square wave, 0 Hz. The sensor had its 5 V reference and a good return, so power and ground were proven. A powered, grounded Hall sensor that will not switch is the failed part."
+    },
+    {
+      "id": "SIG-CMP2-SIG-OPEN", "model": "hall", "system": "IGN", "level": "tech",
+      "name": "Bank 2 camshaft sensor (CMP2) signal wire IGN122 open",
+      "applies": { "engine": ["V6D", "V8G"] },
+      "state": { "cmp2_sig": "open" },
+      "codes": ["P0345"],
+      "complaint": "Check-engine light on. Takes a little longer to start.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "CMP2/1", "cond": "KOER", "tools": ["SCOPE", "HZ", "V"] },
+        { "pt": "ECM-C/9", "cond": "KOER", "tools": ["SCOPE", "HZ", "V"] },
+        { "pt": "CONT:IGN122", "cond": "key_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "repair_wire", "target": "IGN122" }],
+      "lesson": "The ECM end of the CMP2 signal sat high with no pulses (its pull-up, with nothing switching it), and the sensor end sat at 0 V (no pull-up reached it). The wire between them read open. On a V engine, comparing bank 1 and bank 2 cam signals is a fast way to spot the odd one out."
+    },
+    {
+      "id": "SIG-CAN-TERM-OPEN", "model": "can", "system": "NET", "level": "master",
+      "name": "HS-CAN terminating resistor open inside the gateway (GWM)",
+      "applies": { "engine": ["I4P", "V6D", "V8G"] },
+      "state": { "gwm_term": "open" },
+      "codes": ["U0001"],
+      "complaint": "The scan tool drops out now and then, and dash warnings flicker.",
+      "solution": [
+        { "pt": "SCAN" },
+        { "pt": "DLC/6~14", "cond": "batt_off", "tools": ["R"] },
+        { "pt": "DLC/6~14|GWM", "cond": "batt_off", "tools": ["R"] },
+        { "pt": "R:GWM-TERM", "cond": "batt_off", "tools": ["R"] }
+      ],
+      "fix": [{ "action": "replace", "target": "GWM" }],
+      "lesson": "A healthy high-speed CAN reads about 60 ohms at the DLC: two 120-ohm resistors in parallel, one at each end. This one read 120, so one end was missing. Unplugging the gateway changed nothing, and the gateway's own terminator read open on the bench, so the gateway was the missing end."
+    }
+  ]
+}
