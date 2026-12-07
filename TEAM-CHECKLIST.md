@@ -447,6 +447,11 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - Notes (2026-12-06): gap audit `docs/CONTENT-GAP-AUDIT.md`; GDP-SHOP-101..106 (tire wear, brake pad wear, wheel play 12-6/3-9, steering & suspension noise, fluid leak ID, belts & hoses) from `tools/content/build_shop_lessons.py`; silent animated Watch `gdp-watch.js`; cue cards HTML + PDF (`tools/content/build_cue_cards.py`). Founder brand rule (2026-12-06) applied and test-guarded for the new content. Next candidates in the audit: vibration by speed, cooling/overheating, warning-lamp triage, exhaust leaks.
   - Acceptance: no invented specs (likely causes are possibilities to verify; "verify with OEM procedure/spec"; a wear pattern alone does not prove a failed part); nothing removed from existing lessons; tap targets >= 46 px; 0 console errors; tests added; full suite passes.
 
+- [ ] **GAMEPAD-01 · Game-controller + keyboard play in the Shop Bay ("controller compatible, like a web game")** · Status: in progress · Owner: Hark (branch role/gamepad, worktree ../gidipea-pad) · P1 (founder, 2026-12-07 01:43 ET)
+  - What: reusable input layer `public/sim-preview/gdp-input.js` (+ `gdp-input.css`, Shop Bay bindings `gdp-input-shopbay.js`): standard Gamepad API, spatial focus navigation with a visible theme-aware focus ring, A/B/X/Y/LB/RB/LT/RT/sticks/Start/View map, hold-to-confirm repairs, glyphs per pad family (Xbox / PlayStation / Switch / generic, original SVGs), the same actions on the keyboard, optional rumble, connect toast, help overlay; subscribe API for other modules (Signal Bay, mech tests, 3D view).
+  - Acceptance: a Shop Bay job start-to-win with only pad input and with only the keyboard (tests/test_gamepad.py); focus never lost / trapped; 3 themes; 390/768/1024/1280; 0 console errors; CONTROLLER.md documents the map + API.
+  - Depends on: none
+
 ## Deferred / founder-only
 
 - [ ] **TTS-01 · Narration voice quality** · Status: deferred · Owner: founder · Do not work on TTS or narration voice until the founder reopens it.
