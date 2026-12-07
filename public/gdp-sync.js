@@ -91,12 +91,19 @@
     Object.keys(out).forEach(function (k) { if (typeof a[k] === 'number' && typeof b[k] === 'number') out[k] = Math.max(a[k], b[k]); });
     return out;
   }
-  /* bundle { lessons, player, sim, tut } */
+  // CAR-PAINT-01 / THEMES-01 (2026-12-06): look preferences { key: { v: value, t: ms } }; per key the newest choice wins
+  // (keys: paint = Shop Bay car paint, theme = site theme). Never touches progress.
+  function mergePrefs(a, b) {
+    a = obj(a) || {}; b = obj(b) || {}; var out = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function (k) { var x = obj(a[k]), y = obj(b[k]); out[k] = !x ? y : !y ? x : num(y.t) > num(x.t) ? y : x; });
+    return out;
+  }
+  /* bundle { lessons, player, sim, tut, prefs } */
   function mergeAll(a, b, xp) {
     a = obj(a) || {}; b = obj(b) || {};
-    return { lessons: mergeLessons(a.lessons, b.lessons), player: mergePlayer(a.player, b.player, xp), sim: mergeSim(a.sim, b.sim), tut: !!(a.tut || b.tut) };
+    return { lessons: mergeLessons(a.lessons, b.lessons), player: mergePlayer(a.player, b.player, xp), sim: mergeSim(a.sim, b.sim), tut: !!(a.tut || b.tut), prefs: mergePrefs(a.prefs, b.prefs) };
   }
-  var MERGE = { lessons: mergeLessons, lesson: mergeLesson, player: mergePlayer, sim: mergeSim, all: mergeAll };
+  var MERGE = { lessons: mergeLessons, lesson: mergeLesson, player: mergePlayer, sim: mergeSim, prefs: mergePrefs, all: mergeAll };
 
   if (typeof module === 'object' && module.exports) { module.exports = { merge: MERGE }; return; }
 
@@ -107,18 +114,19 @@
   function xpTable() { try { return root.GDPPlayer && root.GDPPlayer.CLAIM_XP ? root.GDPPlayer.CLAIM_XP : null; } catch (e) { return null; } }
   function readLocal(uid) {
     var mine = parse(lsGet('gdp-progress-' + uid)), guest = parse(lsGet('gdp-progress-guest'));
-    return { lessons: mergeLessons(guest, mine), player: parse(lsGet('gdp-player')), sim: parse(lsGet('gdp-sim-xp')), tut: !!lsGet('gdp-sim-tut') };
+    return { lessons: mergeLessons(guest, mine), player: parse(lsGet('gdp-player')), sim: parse(lsGet('gdp-sim-xp')), tut: !!lsGet('gdp-sim-tut'), prefs: parse(lsGet('gdp-prefs')) };
   }
-  function snapshot(uid) { return [lsGet('gdp-progress-' + uid), lsGet('gdp-player'), lsGet('gdp-sim-xp'), lsGet('gdp-sim-tut')].join('\u0001'); }
+  function snapshot(uid) { return [lsGet('gdp-progress-' + uid), lsGet('gdp-player'), lsGet('gdp-sim-xp'), lsGet('gdp-sim-tut'), lsGet('gdp-prefs')].join('\u0001'); }
   function writeLocal(uid, m) {
     lsSet('gdp-progress-' + uid, JSON.stringify(m.lessons));
     if (m.player && (m.player.ev || []).length + Object.keys(m.player.claimed || {}).length + num(m.player.bonus) > 0 || lsGet('gdp-player')) lsSet('gdp-player', JSON.stringify(m.player));
     if (lsGet('gdp-sim-xp') || Object.keys(SIM0).some(function (k) { return num(m.sim[k]) > 0; })) lsSet('gdp-sim-xp', JSON.stringify(m.sim));
     if (m.tut) lsSet('gdp-sim-tut', '1');
+    if (m.prefs && Object.keys(m.prefs).length) { lsSet('gdp-prefs', JSON.stringify(m.prefs)); try { root.dispatchEvent(new CustomEvent('gdp-prefs')); } catch (e) { /* old browsers */ } }
   }
-  function fromDoc(d) { d = d || {}; return { lessons: parse(d.lessons), player: parse(d.player), sim: parse(d.sim), tut: !!d.tut }; }
+  function fromDoc(d) { d = d || {}; return { lessons: parse(d.lessons), player: parse(d.player), sim: parse(d.sim), tut: !!d.tut, prefs: parse(d.prefs) }; }
   function toDoc(m) {
-    var doc = { v: 1, lessons: JSON.stringify(m.lessons || {}), player: JSON.stringify(m.player || {}), sim: JSON.stringify(m.sim || {}), tut: !!m.tut, updatedAt: Date.now() };
+    var doc = { v: 1, lessons: JSON.stringify(m.lessons || {}), player: JSON.stringify(m.player || {}), sim: JSON.stringify(m.sim || {}), tut: !!m.tut, prefs: JSON.stringify(m.prefs || {}), updatedAt: Date.now() };
     try { doc.server = root.firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { /* optional */ }
     return doc;
   }
@@ -207,7 +215,7 @@
   function touch() { schedule(); }
 
   try {
-    root.addEventListener('storage', function (e) { if (S.ref && e.key && (e.key === 'gdp-player' || e.key === 'gdp-sim-xp' || e.key === 'gdp-sim-tut' || e.key.indexOf('gdp-progress-') === 0)) schedule(); });
+    root.addEventListener('storage', function (e) { if (S.ref && e.key && (e.key === 'gdp-player' || e.key === 'gdp-sim-xp' || e.key === 'gdp-sim-tut' || e.key === 'gdp-prefs' || e.key.indexOf('gdp-progress-') === 0)) schedule(); });
     root.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
   } catch (e) { /* ignore */ }

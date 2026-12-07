@@ -63,5 +63,11 @@ ck('bundle: merges every store and ORs the tutorial flag', all.tut === true && a
 ck('bundle: remote missing (first sign-in) keeps local progress exactly', J(M.all({ lessons: a, player: pa, sim: sa, tut: true }, {}, null).sim) === J(sa) && M.all({ lessons: a, player: pa, sim: sa }, null).lessons.lessons['GDP-ELEC-101'].best === 4);
 ck('bundle: guest-only device + account progress = superset of both', (() => { const g = M.all({ lessons: a }, { lessons: b }); return Object.keys(a.lessons).concat(Object.keys(b.lessons)).every(id => g.lessons.lessons[id]); })());
 
+// look preferences (CAR-PAINT-01 / THEMES-01): newest choice per key, progress untouched
+const pr = M.prefs({ paint: { v: 'graphite', t: 10 }, theme: { v: '2', t: 50 } }, { paint: { v: 'blue', t: 20 } });
+ck('prefs: newest choice per key wins (paint blue, theme 2 kept)', pr.paint.v === 'blue' && pr.theme.v === '2', pr);
+ck('prefs: null sides are fine', J(M.prefs(null, null)) === '{}' && M.prefs(null, { paint: { v: 'red', t: 1 } }).paint.v === 'red');
+ck('bundle: carries prefs', M.all({ prefs: { paint: { v: 'x', t: 1 } } }, {}).prefs.paint.v === 'x');
+
 console.log(`COUNT: ${P} pass of ${P + F}`);
 process.exit(F ? 1 : 0);

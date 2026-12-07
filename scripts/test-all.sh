@@ -38,6 +38,7 @@ run python3 tests/test_content.py   # CONTENT-01/02: worksheets, shop-floor less
 run node tests/test_sync_merge.js     # SIGNIN-SYNC-01: progress merge never loses anything (node unit test)
 run python3 tests/test_sync.py         # SIGNIN-SYNC-01: header Sign in on tablets, Shop Bay account chip, sync end to end (port 8841)
 run python3 tests/test_uxinspect.py    # UX-INSPECT-02: labelled chips, one inspection sheet, version B route, ?ux=off (port 8853)
+run python3 tests/test_carpaint.py     # CAR-PAINT-01: paint picker, HD + vector repaint, prefs synced, contrast (port 8855)
 run python3 tests/test_hotspots.py     # HOTSPOT-FIX-01: every hotspot on its part at every zoom / pan / HD swap; build matches the fault (port 8851)
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done
