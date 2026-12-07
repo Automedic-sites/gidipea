@@ -1,5 +1,5 @@
 /* Gidipea Shop Bay: diagnostic game (founder preview). Palette: charcoal #16181B, paper #F6F3EE, Go Mango #E85920. Gold only on the scan tool. */
-:root{--ink:#16181B;--ink2:#24272C;--paper:#F6F3EE;--card:#FFFDF9;--mango:#E85920;--mango2:#FF7A3D;--line:#D3C9B8;--mute:#50555C;--ok:#15803D;--bad:#DC2626;--shop:#D9480F;--shop-d:#9A330A;--ok2:#22C55E;--c-meter:#0891B2;--c-scan:#16A34A;--c-diagram:#7C3AED;--c-pprobe:#F6F3EE;--c-repair:#E8461E;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;--r:14px;--tray-h:96px;--lane:46px}
+:root{--ink:#16181B;--ink2:#24272C;--paper:#F6F3EE;--card:#FFFDF9;--mango:#E85920;--mango2:#FF7A3D;--line:#D3C9B8;--mute:#50555C;--ok:#15803D;--bad:#DC2626;--shop:#D9480F;--shop-d:#9A330A;--ok2:#22C55E;--c-meter:#0891B2;--c-scan:#16A34A;--c-diagram:#2F6FDB;--c-pprobe:#F6F3EE;--c-repair:#E8461E;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;--r:14px;--tray-h:96px;--lane:46px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:96px;scroll-padding-bottom:110px}
 button,input,select{scroll-margin-top:96px;scroll-margin-bottom:110px}
@@ -672,7 +672,7 @@ body.qv-open .t-corner{display:none}
 .tool[data-tool="meter"]{--tc:var(--c-meter);--glow:rgba(14,165,198,.6)}
 .tool[data-tool="scan"]{--tc:var(--c-scan);--glow:rgba(34,197,94,.55)}
 .tool[data-tool="pprobe"]{--tc:var(--c-pprobe);--glow:rgba(246,243,238,.45)}
-.tool[data-tool="diagram"]{--tc:var(--c-diagram);--glow:rgba(139,92,246,.6)}
+.tool[data-tool="diagram"]{--tc:var(--c-diagram);--glow:rgba(47,111,219,.6)} /* THEMES-01: blueprint blue (was purple #7C3AED); themes.css sets it per theme */
 .tool[data-tool="repair"]{--tc:var(--c-repair);--glow:rgba(239,90,50,.6)}
 .tic{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--tc);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.3)}
 .tool[data-tool="pprobe"] .tic{color:#16181B}
