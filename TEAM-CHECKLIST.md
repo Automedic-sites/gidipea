@@ -358,10 +358,10 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
 - [ ] **MASTER-MULTI-01 · Master faults with more than one cause** · Status: todo · Owner: · P2 (founder, 2026-12-06)
   - What: Master tier faults with more than one cause for the same condition (e.g. two faults combining); the student must find all of them before the job closes.
 
-- [ ] **PWM-01 · PWM / duty-cycle diagnostics** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+- [ ] **PWM-01 · PWM / duty-cycle diagnostics** · Status: in progress · Owner: Hark (branch `role/pwm`, worktree `../gidipea-pwm`) · P2 (founder, 2026-12-06; founder 22:50 ET: "start working on PWM and similar categories of scenarios")
   - What: PWM / duty-cycle diagnostics lessons + Shop Bay jobs (meter duty-cycle / Hz modes, PWM-controlled components). Every spec sourced; do not invent values.
 
-- [ ] **SCOPE-01 · Gidipea oscilloscope tool + waveform jobs** · Status: todo · Owner: · P2 (founder, 2026-12-06)
+- [ ] **SCOPE-01 · Gidipea oscilloscope tool + waveform jobs** · Status: in progress (foundation only, with PWM-01) · Owner: Hark (branch `role/pwm`) · P2 (founder, 2026-12-06)
   - What: design an invented-brand Gidipea oscilloscope tool (traditional handheld scope silhouette, live waveform canvas, V/div, time/div, trigger; no real brand names), plus waveform-based jobs (injector, ignition, CKP/CMP, PWM).
   - Depends on: TOOL-SHAPE-01, TOOL-NAMES-01; PWM-01 for the PWM jobs.
 
