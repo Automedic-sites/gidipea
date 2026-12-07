@@ -219,3 +219,5 @@ body.sgb-open{overflow:hidden}
 .sgb-auto{flex:1 1 110px;min-height:46px;border-radius:10px;border:1.5px solid #6B7079;background:#3A3E45;color:#F6F3EE;font:700 15px var(--sans);cursor:pointer}
 .sgb-auto:active{transform:translateY(1px)}
 .sgb .btn{min-height:48px}.sgb-fix .btn.go,#sgb-verify,#sgb-again,#sgb-lobby{min-height:50px}
+.sgb-seg button{flex:1 1 70px;min-width:0}
+@keyframes sgbroll{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}

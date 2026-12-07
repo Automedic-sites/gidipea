@@ -75,6 +75,9 @@ public/                   EVERYTHING the website serves (this folder is what get
                           with its target glowing in place, hotbar keys 1-5, Torque's reaction as a notification in the tracker strip
     car-clarity.css / .js CAR-CLARITY-01: minimize controls on every panel around the car, Clear view, session memory (loaded last)
     signin.css / .js      SIGNIN-SYNC-01: Sign in / account chip in the Shop Bay HUD (Firebase loaded lazily; same Google popup)
+    signal-bay.css / .js  PWM-01 + SCOPE-01: Signal Bay (PWM / pulse / Hall / CAN signal jobs; meter Hz + % duty; Gidipea WaveLark SV-5 scope);
+                          card on the bay screen, ?signal=1 or ?signal=<fault>&cfg=<config>; readings from gdp-signal-engine.js
+    gdp-signal-engine.js  SERVED COPY of vehicle/engine/gdp-signal-engine.js (data/engine/signal-jobs.json likewise)
     touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
     section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
     tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
@@ -102,6 +105,8 @@ vehicle/                  the Gidipea Reference Vehicle: SOURCE of truth for car
     gen-scenarios.js      scenario generator + realism checks
     scenario-catalog.json generated catalog
     test.js               engine tests (node vehicle/engine/test.js)
+    gdp-signal-engine.js  PWM-01: Signal Bay engine (PWM, pulse width, Hall, sensor return, CAN termination); node + browser
+    signal-jobs.json      PWM-01: Signal Bay faults, specs and sources (every number cited: docs/SOURCES-SIGNAL.md)
     README.md             engine API and design notes
 data/obdex/               generic OBD-II code list (OBDex, CC0). Used by validate.py and build-dtc-subset.js
 tests/                    browser tests (Python + Playwright). Output goes to tests/out/ (not shipped)
@@ -117,6 +122,8 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_owner.py           OWNER-LINK-01: owner portal link visibility, relative URL, 46 px (port 8833)
   test_sync.py            SIGNIN-SYNC-01: header Sign in at tablet widths, Shop Bay account chip, sync end to end with a fake Firebase (port 8841)
   test_sync_merge.js      SIGNIN-SYNC-01: node unit test of the progress merge (node tests/test_sync_merge.js)
+  test_signal_engine.js   PWM-01: Signal Bay engine, every config x signal fault (node tests/test_signal_engine.js)
+  test_signal_bay.py      PWM-01 + SCOPE-01: Signal Bay UI at 390 / 1024 / 1280, full loop, scope labels (free port)
   test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
   shots.py                screenshot helper (python3 tests/shots.py after)
 tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served

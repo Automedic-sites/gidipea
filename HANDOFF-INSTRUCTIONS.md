@@ -188,3 +188,11 @@ Follow the checklist in TEAM-CHECKLIST.md. The order that avoids breaking sign-i
 ## TTS-01, VID-01
 
 Do not work on these (founder decision).
+
+
+## PWM-01 / SCOPE-01: Signal Bay (2026-12-06, branch role/pwm)
+- Add a fault: a new entry in `vehicle/engine/signal-jobs.json` `faults` (model = purge | gen | inj | map | hall | can, `state` flags, OBDex `codes`, `solution` steps with tools + condition, `fix`, original `lesson` text). New circuit behaviour goes in the model's `read` functions in `vehicle/engine/gdp-signal-engine.js`; every number needs a `basis` and a `ref` that resolves (a `sources` id in signal-jobs.json, or a car expected-value / source id). Add the code title to `dtc_titles` (copied from OBDex; the test compares).
+- Then: `scripts/sync-engine.sh`, `node tests/test_signal_engine.js` (add the fault's readings to EXPECT and its healthy values to HEALTHY), `python3 tests/test_signal_bay.py`.
+- A new model: write it like `MODELS.purge` (points, order, pids, repairs, heal, diagram lanes). The UI draws whatever the engine lists; the wiring view is generated from `diagram.lanes` (from / mid / to / circuit / kind).
+- Scope drawing: `drawScope()` in `signal-bay.js` (waveform types pwm, inj, 60-2, 4x, flat). Keep every label inside the grid and text >= 12 px (the test measures it).
+- Rules: config filters in `applies.engine` (I4P / V6D / V8G); PWM fan and fuel-pump jobs need a car-data change first (relays on this car).

@@ -37,6 +37,8 @@ run python3 tests/test_toolshape.py
 run python3 tests/test_content.py   # CONTENT-01/02: worksheets, shop-floor lessons, Watch player, cue cards (port 8823)
 run node tests/test_sync_merge.js     # SIGNIN-SYNC-01: progress merge never loses anything (node unit test)
 run python3 tests/test_sync.py         # SIGNIN-SYNC-01: header Sign in on tablets, Shop Bay account chip, sync end to end (port 8841)
+run node tests/test_signal_engine.js   # PWM-01: Signal Bay engine, every config x signal fault (node)
+run python3 tests/test_signal_bay.py   # PWM-01 + SCOPE-01: Signal Bay UI, meter Hz/%, scope, loop, 390/1024/1280 (free port)
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done
   run python3 tests/test_pprobe.py
