@@ -1,0 +1,99 @@
+/* Gidipea Shop Bay themes (THEMES-01, 2026-12-06). Loaded LAST (after car-paint.css). html[data-gdp-theme] is set by
+   ../gdp-theme.js (NOT data-theme: ../hark-shop.css uses that one). Fonts: ../fonts/fonts.css.
+   Themes restyle the shop chrome only: page, HUD, cards, ticket, Torque's bubble, buttons, type, radii, tool-bar tint.
+   The tools themselves (meter, scan tool, circuit probe, fuse boxes) keep their real-object looks; gold stays on the
+   scan tool only. Orange (Go Mango #E85920) is the primary action colour in every theme. The wiring tool's colour
+   (--c-diagram) is a blue per theme (no purple anywhere in the chrome). Text pairs checked at >= 4.5:1. */
+
+/* ---------- every theme */
+html[data-gdp-theme] .eyebrow { color: var(--mango-t, #B4430F); }
+/* text on orange buttons: charcoal (white on #E85920 is only 3.6:1; charcoal is 5.0:1) */
+html[data-gdp-theme] .btn.go { color: #16181B; }
+html[data-gdp-theme] .lvl-num { color: #16181B; text-shadow: none; }
+img.logo[data-gdp-logo] { height: 34px; width: auto; }
+@media (max-width: 560px) { img.logo[data-gdp-logo] { height: 28px; } }
+
+/* ---------- Theme 1 · Garage (default): the current look; self-hosted Inter + JetBrains Mono; blueprint-blue wiring tool */
+html[data-gdp-theme="1"] {
+  --sans: "GDP Inter", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "GDP JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --mango-t: #B4430F;
+}
+
+/* ---------- Theme 2 · Steel: navy HUD, cool grey floor, IBM Plex, square flat components, uppercase buttons */
+html[data-gdp-theme="2"] {
+  --ink: #0F1E2E; --ink2: #1B2D42; --paper: #ECF0F4; --card: #FFFFFF; --line: #BCC8D4; --mute: #47566A;
+  --ink-1: #0F1E2E; --ink-2: #1B2D42; --ink-3: #26405A; --ink-4: #3A5470;
+  --paper-0: #F7F9FB; --paper-1: #ECF0F4; --paper-2: #E1E7EE; --paper-3: #D2DBE4;
+  --c-diagram: #4F86C6; --mango-t: #AE3A0A;
+  --sans: "GDP IBM Plex Sans", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "GDP IBM Plex Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 2px; --gx-r: 2px; --gx-rb: 2px; --gx-rc: 1px; --gx-edge: #07111C;
+  --sh-1: 0 0 0 1px rgba(15,30,46,.06); --sh-2: 0 0 0 1px rgba(15,30,46,.08), 0 1px 0 rgba(15,30,46,.06);
+}
+html[data-gdp-theme="2"] body { color: var(--ink); background: linear-gradient(180deg, #F2F5F8, #E6EBF0); background-attachment: fixed; }
+html[data-gdp-theme="2"] .hud { background: #0F1E2E; box-shadow: inset 0 -2px 0 #E85920, 0 6px 16px -10px rgba(0,0,0,.6); }
+html[data-gdp-theme="2"] .lvl-num { border-radius: 2px; background: #E85920; box-shadow: none; }
+html[data-gdp-theme="2"] .hud-clock, html[data-gdp-theme="2"] .hud-help, html[data-gdp-theme="2"] .hud-qv { border-radius: 2px; background: #1B2D42; box-shadow: none; }
+html[data-gdp-theme="2"] .xpbar, html[data-gdp-theme="2"] .xpbar i { border-radius: 0; }
+html[data-gdp-theme="2"] h1, html[data-gdp-theme="2"] h2 { font-weight: 700; letter-spacing: -.01em; }
+html[data-gdp-theme="2"] .bay-card, html[data-gdp-theme="2"] .panel, html[data-gdp-theme="2"] .win-card, html[data-gdp-theme="2"] .cb-card,
+html[data-gdp-theme="2"] .tut-card, html[data-gdp-theme="2"] .lu-card, html[data-gdp-theme="2"] .founder-box {
+  border-radius: 2px; background: #FFFFFF; border: 1px solid var(--line); border-top: 3px solid #0F1E2E; box-shadow: none; }
+html[data-gdp-theme="2"] .lvl-card { border-radius: 2px; background: #FFFFFF; box-shadow: none; border-width: 1.5px; }
+html[data-gdp-theme="2"] .lvl-card.on { background: #FFF5EF; box-shadow: inset 0 0 0 1px #E85920; }
+html[data-gdp-theme="2"] .ticket { border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+html[data-gdp-theme="2"] .bubble { border-radius: 2px; border-width: 1.5px; box-shadow: 3px 3px 0 #0F1E2E; }
+html[data-gdp-theme="2"] .chip, html[data-gdp-theme="2"] .ck, html[data-gdp-theme="2"] .cat, html[data-gdp-theme="2"] .bay-stats span { border-radius: 2px; background: #FFFFFF; box-shadow: none; }
+html[data-gdp-theme="2"] select, html[data-gdp-theme="2"] input { border-radius: 2px; }
+html[data-gdp-theme="2"] .btn { border-radius: 2px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: 14px; border-width: 1.5px;
+  box-shadow: none; }
+html[data-gdp-theme="2"] .btn.huge { font-size: 18px; letter-spacing: .08em; }
+html[data-gdp-theme="2"] .btn.go { background: #E85920; border-color: #B23F0C; box-shadow: inset 0 -3px 0 rgba(15,30,46,.28); }
+html[data-gdp-theme="2"] .btn.go:active { box-shadow: inset 0 -1px 0 rgba(15,30,46,.28); }
+html[data-gdp-theme="2"] .btn.dark { background: #0F1E2E; border-color: #07111C; box-shadow: none; }
+html[data-gdp-theme="2"] .btn.ghost { background: #FFFFFF; border-color: #8EA0B3; box-shadow: none; }
+html[data-gdp-theme="2"] .tray { background: linear-gradient(180deg, #4A5F75 0, #2B3D52 5px, #1B2D42 10px, #0F1E2E 100%); border-top-color: #5C7189; }
+
+/* ---------- Theme 3 · Field: racing-green HUD, sage paper, Space Grotesk, rounded pills, soft depth */
+html[data-gdp-theme="3"] {
+  --ink: #10241C; --ink2: #1A3A2E; --paper: #F1F4EC; --card: #FFFFFF; --line: #C6D1C3; --mute: #4A5A50;
+  --ink-1: #0E2A21; --ink-2: #173A2E; --ink-3: #22493B; --ink-4: #34604F;
+  --paper-0: #FAFCF7; --paper-1: #F1F4EC; --paper-2: #E5EBDF; --paper-3: #D5DECF;
+  --c-diagram: #3B7DD8; --mango-t: #A53A0B;
+  --sans: "GDP Space Grotesk", "Space Grotesk", system-ui, sans-serif;
+  --mono: "GDP Space Mono", "Space Mono", ui-monospace, Menlo, monospace;
+  --r: 20px; --gx-r: 18px; --gx-rb: 999px; --gx-rc: 999px; --gx-edge: #06150F;
+  --sh-1: 0 1px 2px rgba(14,42,33,.06), 0 8px 20px -10px rgba(14,42,33,.25);
+  --sh-2: 0 2px 6px rgba(14,42,33,.06), 0 22px 40px -18px rgba(14,42,33,.35);
+}
+html[data-gdp-theme="3"] body { color: var(--ink); background: radial-gradient(1100px 560px at 50% -10%, #FFFFFF 0, rgba(255,255,255,0) 70%), linear-gradient(180deg, #F3F6EE, #E7EDE1); background-attachment: fixed; }
+html[data-gdp-theme="3"] .hud { background: linear-gradient(180deg, #143A2D, #0E2A21 60%, #0A2019); box-shadow: inset 0 -1px 0 rgba(232,89,32,.6), 0 10px 24px -12px rgba(0,0,0,.6); }
+html[data-gdp-theme="3"] .hud-clock { background: #173A2E; border-radius: 999px; }
+html[data-gdp-theme="3"] .hud-help, html[data-gdp-theme="3"] .hud-qv { border-radius: 999px; }
+html[data-gdp-theme="3"] h1, html[data-gdp-theme="3"] h2 { font-weight: 700; letter-spacing: -.025em; }
+html[data-gdp-theme="3"] .bay-card, html[data-gdp-theme="3"] .panel, html[data-gdp-theme="3"] .win-card, html[data-gdp-theme="3"] .cb-card,
+html[data-gdp-theme="3"] .tut-card, html[data-gdp-theme="3"] .lu-card { border-radius: 22px; background: #FFFFFF; border-color: transparent; box-shadow: var(--sh-2); }
+html[data-gdp-theme="3"] .founder-box { border-radius: 18px; background: #FFFFFF; }
+html[data-gdp-theme="3"] .lvl-card { border-radius: 18px; background: #FAFCF7; box-shadow: var(--sh-1); }
+html[data-gdp-theme="3"] .lvl-card.on { background: #FFF4EC; box-shadow: 0 0 0 3px rgba(232,89,32,.3), var(--sh-1); }
+html[data-gdp-theme="3"] .ticket { border-radius: 14px 14px 20px 20px; }
+html[data-gdp-theme="3"] .bubble { border-radius: 22px; border-width: 0; box-shadow: 0 0 0 1.5px #10241C, 0 12px 24px -14px rgba(14,42,33,.5); }
+html[data-gdp-theme="3"] .bubble.big::before { border-right-color: #10241C; }
+html[data-gdp-theme="3"] .chip, html[data-gdp-theme="3"] .bay-stats span { border-radius: 999px; }
+html[data-gdp-theme="3"] .ck, html[data-gdp-theme="3"] .cat { border-radius: 14px; }
+html[data-gdp-theme="3"] select, html[data-gdp-theme="3"] input { border-radius: 14px; }
+html[data-gdp-theme="3"] .btn { border-radius: 999px; font-weight: 700; box-shadow: 0 1px 2px rgba(14,42,33,.12), 0 8px 18px -10px rgba(14,42,33,.4); }
+html[data-gdp-theme="3"] .btn.huge { border-radius: 999px; }
+html[data-gdp-theme="3"] .btn.go { background: linear-gradient(180deg, #F47A3E, #E85920 60%, #D24E17); border-color: #C2410C; box-shadow: 0 10px 22px -10px rgba(232,89,32,.75); }
+html[data-gdp-theme="3"] .btn.dark { background: #0E2A21; border-color: #06150F; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
+html[data-gdp-theme="3"] .btn.ghost { background: #FFFFFF; border-color: #9DB09F; }
+html[data-gdp-theme="3"] .tray { background: linear-gradient(180deg, #4F6B5F 0, #2E4A3E 5px, #1A3A2E 10px, #0E2A21 100%); border-top-color: #5F7D70; }
+
+/* ---------- founder tools: theme switch (gdp-theme.js marks the pressed one) */
+.thm-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.thm-switch > span { font-size: 12px; font-weight: 650; color: var(--mute); width: 100%; }
+.thm-switch button { min-height: 46px; min-width: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line);
+  background: var(--card); color: var(--ink); border-radius: var(--gx-rb, 6px); font: 650 14px var(--sans); cursor: pointer; }
+.thm-switch button i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+.thm-switch button[aria-pressed="true"] { border-color: #E85920; box-shadow: inset 0 0 0 1px #E85920; }

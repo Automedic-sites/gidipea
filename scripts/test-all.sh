@@ -11,7 +11,7 @@ fail=0
 busy=$(python3 -c "
 import socket
 out=[]
-for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802, 8807, 8815, 8817, 8831, 8833, 8835, 8837, 8823, 8841, 8851, 8853, 8855):
+for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802, 8807, 8815, 8817, 8831, 8833, 8835, 8837, 8823, 8841, 8851, 8853, 8855, 8857):
     s=socket.socket(); s.settimeout(0.3)
     if s.connect_ex(('127.0.0.1', p)) == 0: out.append(str(p))
     s.close()
@@ -39,6 +39,7 @@ run node tests/test_sync_merge.js     # SIGNIN-SYNC-01: progress merge never los
 run python3 tests/test_sync.py         # SIGNIN-SYNC-01: header Sign in on tablets, Shop Bay account chip, sync end to end (port 8841)
 run python3 tests/test_uxinspect.py    # UX-INSPECT-02: labelled chips, one inspection sheet, version B route, ?ux=off (port 8853)
 run python3 tests/test_carpaint.py     # CAR-PAINT-01: paint picker, HD + vector repaint, prefs synced, contrast (port 8855)
+run python3 tests/test_themes.py       # THEMES-01: 3 themes (?theme / founder switch / prefs), fonts, no purple, vector logo, contrast, no-diagram build guard (port 8857)
 run python3 tests/test_hotspots.py     # HOTSPOT-FIX-01: every hotspot on its part at every zoom / pan / HD swap; build matches the fault (port 8851)
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done

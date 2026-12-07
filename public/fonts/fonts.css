@@ -1,0 +1,24 @@
+/* Gidipea self-hosted fonts (THEMES-01, 2026-12-06). All SIL Open Font License 1.1 (free to use, embed and ship); latin subset
+   woff2 from Fontsource (https://fontsource.org). The browser downloads a file only when the active theme uses it.
+   Theme 1 Garage: Inter + JetBrains Mono. Theme 2 Steel: IBM Plex Sans + IBM Plex Mono. Theme 3 Field: Space Grotesk + Space Mono.
+   Names are prefixed "GDP " so they never clash with an installed copy or the Google Fonts link. */
+@font-face{font-family:"GDP Inter";font-style:normal;font-weight:400;font-display:swap;src:url("inter-400.woff2") format("woff2")}
+@font-face{font-family:"GDP Inter";font-style:normal;font-weight:500;font-display:swap;src:url("inter-500.woff2") format("woff2")}
+@font-face{font-family:"GDP Inter";font-style:normal;font-weight:600;font-display:swap;src:url("inter-600.woff2") format("woff2")}
+@font-face{font-family:"GDP Inter";font-style:normal;font-weight:700;font-display:swap;src:url("inter-700.woff2") format("woff2")}
+@font-face{font-family:"GDP Inter";font-style:normal;font-weight:800;font-display:swap;src:url("inter-800.woff2") format("woff2")}
+@font-face{font-family:"GDP JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("jetbrains-mono-400.woff2") format("woff2")}
+@font-face{font-family:"GDP JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("jetbrains-mono-500.woff2") format("woff2")}
+@font-face{font-family:"GDP JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url("jetbrains-mono-700.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url("ibm-plex-sans-400.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url("ibm-plex-sans-500.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url("ibm-plex-sans-600.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url("ibm-plex-sans-700.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("ibm-plex-mono-400.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("ibm-plex-mono-500.woff2") format("woff2")}
+@font-face{font-family:"GDP IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url("ibm-plex-mono-600.woff2") format("woff2")}
+@font-face{font-family:"GDP Space Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url("space-grotesk-400.woff2") format("woff2")}
+@font-face{font-family:"GDP Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url("space-grotesk-500.woff2") format("woff2")}
+@font-face{font-family:"GDP Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url("space-grotesk-700.woff2") format("woff2")}
+@font-face{font-family:"GDP Space Mono";font-style:normal;font-weight:400;font-display:swap;src:url("space-mono-400.woff2") format("woff2")}
+@font-face{font-family:"GDP Space Mono";font-style:normal;font-weight:700;font-display:swap;src:url("space-mono-700.woff2") format("woff2")}

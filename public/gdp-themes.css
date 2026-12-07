@@ -1,0 +1,71 @@
+/* Gidipea lesson site themes (THEMES-01, 2026-12-06). Loaded after the page's own design system (index.html <style>,
+   gdp-adaptive.css, gdp-content.css), so it only re-points tokens and restyles a few components.
+   html[data-gdp-theme] is set by gdp-theme.js (NOT data-theme: hark-shop.css uses that one). Fonts: fonts/fonts.css.
+   Orange is the accent of every theme (Go Mango #E85920 fills; a darker mango for orange text on light paper so it
+   reads at >= 4.5:1). Gold is the scan tool's only (Shop Bay). Every text pair below was checked at >= 4.5:1. */
+
+/* ---------- all themes: self-hosted fonts, 46 px taps */
+html[data-gdp-theme] { --tap: 46px; }
+/* the Shop Bay promo card is dark: its small label uses the light steel grey (was grey on charcoal, 3.5:1) */
+html[data-gdp-theme] .x-bay .x-label { color: var(--steel); }
+html[data-gdp-theme="1"] {
+  --font: "GDP Inter", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "GDP JetBrains Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Theme 1 · Garage (default): the current charcoal / #F6F3EE / Go Mango look, refined only
+   (self-hosted Inter so every device gets the same type, 46 px taps, crisp vector logo). */
+
+/* ---------- Theme 2 · Steel: navy + cool grey, IBM Plex, square corners, flat ruled components */
+html[data-gdp-theme="2"] {
+  --charcoal: #0F1E2E; --charcoal-2: #1B2D42; --paper: #ECF0F4; --ink: #0F1E2E; --gray: #526173;
+  --steel: #BCC8D4; --steel-dark: #33465C; --white: #FFFFFF; --mango-text: #AE3A0A; --mango-tint: #FF7A45;
+  --font: "GDP IBM Plex Sans", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "GDP IBM Plex Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 2px; --r-s: 2px;
+  --sh: none; --sh-up: 0 0 0 1px var(--steel-dark);
+}
+html[data-gdp-theme="2"] body { font-size: 16.5px; letter-spacing: 0; }
+html[data-gdp-theme="2"] h1, html[data-gdp-theme="2"] h2, html[data-gdp-theme="2"] h3, html[data-gdp-theme="2"] h4 { font-weight: 700; letter-spacing: -0.01em; }
+html[data-gdp-theme="2"] h1 { letter-spacing: -0.025em; }
+html[data-gdp-theme="2"] .x-head { background: rgba(15,30,46,.97); border-bottom: 2px solid var(--mango); }
+html[data-gdp-theme="2"] .x-btn { border-radius: 2px; text-transform: uppercase; letter-spacing: .06em; font-size: 13.5px; font-weight: 600; }
+html[data-gdp-theme="2"] .x-btn--primary { color: var(--charcoal); box-shadow: inset 0 -3px 0 rgba(15,30,46,.28); }
+html[data-gdp-theme="2"] .x-btn--primary:hover { transform: none; box-shadow: inset 0 -3px 0 rgba(15,30,46,.4); }
+html[data-gdp-theme="2"] .x-btn--outline { border-width: 1.5px; }
+html[data-gdp-theme="2"] .x-btn--outline:hover { transform: none; }
+html[data-gdp-theme="2"] .x-card { border-top: 3px solid var(--charcoal); }
+html[data-gdp-theme="2"] a.x-card:hover, html[data-gdp-theme="2"] button.x-card:hover, html[data-gdp-theme="2"] .x-card.is-link:hover { transform: none; border-top-color: var(--mango); }
+html[data-gdp-theme="2"] .x-diff, html[data-gdp-theme="2"] .x-cat, html[data-gdp-theme="2"] .x-av { border-radius: 1px; }
+html[data-gdp-theme="2"] .x-cat { background: #DDE4EB; }
+html[data-gdp-theme="2"] .x-spec th { background: #F4F7FA; }
+html[data-gdp-theme="2"] .x-jump { background: rgba(236,240,244,.97); }
+html[data-gdp-theme="2"] .x-input:focus { outline-width: 2px; }
+
+/* ---------- Theme 3 · Field: racing green + sage paper, Space Grotesk, rounded pills, soft depth */
+html[data-gdp-theme="3"] {
+  --charcoal: #0E2A21; --charcoal-2: #173A2E; --paper: #F1F4EC; --ink: #10241C; --gray: #56665B;
+  --steel: #C6D1C3; --steel-dark: #2F4A3E; --white: #FFFFFF; --mango-text: #A53A0B; --mango-tint: #FF8A4C;
+  --font: "GDP Space Grotesk", "Space Grotesk", system-ui, sans-serif;
+  --mono: "GDP Space Mono", "Space Mono", ui-monospace, Menlo, monospace;
+  --r: 18px; --r-s: 12px;
+  --sh: 0 1px 2px rgba(14,42,33,.06), 0 10px 26px -10px rgba(14,42,33,.22);
+  --sh-up: 0 2px 6px rgba(14,42,33,.10), 0 22px 40px -16px rgba(14,42,33,.32);
+}
+html[data-gdp-theme="3"] h1, html[data-gdp-theme="3"] h2, html[data-gdp-theme="3"] h3, html[data-gdp-theme="3"] h4 { font-weight: 700; letter-spacing: -0.02em; }
+html[data-gdp-theme="3"] .x-head { background: rgba(14,42,33,.96); }
+html[data-gdp-theme="3"] .x-btn { border-radius: 999px; padding: 0 22px; font-weight: 700; }
+html[data-gdp-theme="3"] .x-btn--primary { color: #000; box-shadow: 0 6px 16px -6px rgba(232,89,32,.55); }
+html[data-gdp-theme="3"] .x-btn--primary:hover { box-shadow: 0 10px 22px -8px rgba(232,89,32,.6); }
+html[data-gdp-theme="3"] .x-card { border-color: transparent; }
+html[data-gdp-theme="3"] a.x-card:hover, html[data-gdp-theme="3"] button.x-card:hover, html[data-gdp-theme="3"] .x-card.is-link:hover { border-color: var(--steel); }
+html[data-gdp-theme="3"] .x-diff, html[data-gdp-theme="3"] .x-cat { border-radius: 999px; }
+html[data-gdp-theme="3"] .x-cat { background: #E1E8DA; }
+html[data-gdp-theme="3"] .x-spec th { background: #F6F8F2; }
+html[data-gdp-theme="3"] .x-jump { background: rgba(241,244,236,.97); }
+
+/* ---------- vector logo in the header (gdp-theme.js picks the theme's file) */
+img[data-gdp-logo] { border-radius: 0 !important; background: none; }
+.x-brand img[data-gdp-logo] { height: 34px; width: auto; }
+.x-hero__mark img[data-gdp-logo] { box-shadow: none; filter: drop-shadow(0 18px 36px rgba(0,0,0,.45)); }
+.x-tile img[data-gdp-logo] { height: 36px; }
