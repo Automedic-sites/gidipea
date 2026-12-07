@@ -110,6 +110,8 @@ body[data-ux="off"] .uxi-layer{display:none}
   body[data-ux="b"] .uxi-pts button{width:100%}
   body[data-ux="b"] .uxi-zn{border-left:0;border-top:2px solid #D3C9B8;padding:8px 0 2px}
 }
+/* phones: a taller car while inspecting (labels need room) */
+@media (max-width:600px){ body:not([data-ux="off"]) #car-stage .cs-view{min-height:clamp(220px,34vh,300px)} }
 /* A: on iPad portrait the car gets more of the screen (the stage was a thin strip under the job card) */
 @media (min-width:601px) and (max-width:1199px) and (orientation:portrait){
   body:not([data-ux="off"]) #car-stage .cs-view{min-height:clamp(300px,36vh,460px)}

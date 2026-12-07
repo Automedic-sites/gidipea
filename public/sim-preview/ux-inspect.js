@@ -132,7 +132,7 @@
       if (b.dataset.key) { var k = document.querySelector('#keyseg button[data-c="' + b.dataset.key + '"]'); if (k) k.click(); render(); return; }
       if (b.dataset.tp) { runTest(b.dataset.tp); return; }
       if (b.dataset.pt) { A.probe(sel, b.dataset.pt); lastRun = { pt: b.dataset.pt, ro: window.GDPReadout && window.GDPReadout.last ? window.GDPReadout.last() : null }; sig = ''; render(); var r0 = sheet.querySelector('.uxi-res'); if (r0) r0.focus({ preventScroll: true }); return; }
-      if (b.dataset.act === 'meter' || b.dataset.act === 'probe') { var id = sel; closeSheet(); if (b.dataset.act === 'probe') A.tool('pprobe'); if (origPick) origPick(id); var p = $('panel-host'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); return; }
+      if (b.dataset.act === 'meter' || b.dataset.act === 'probe') { var id = sel; closeSheet(); A.tool(b.dataset.act === 'probe' ? 'pprobe' : 'meter'); if (origPick) origPick(id); var p = $('panel-host'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); return; }
       if (b.dataset.act === 'next') { routeStep(1); return; }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet && !sheet.classList.contains('hidden')) closeSheet(); });
@@ -160,6 +160,17 @@
     if (scroll) { var top = topInset(), r0 = v.getBoundingClientRect(), d = r0.top - top - 6; if (Math.abs(d) > 2) window.scrollBy(0, d); }
     var r = v.getBoundingClientRect(), room = bottom - 8 - Math.max(r.bottom + 6, topInset() + 120);
     sheet.style.maxHeight = Math.max(240, Math.min(room, window.innerHeight * .62)) + 'px';
+    if (scroll) keepInSight();
+  }
+  // if the sheet still covers part of the car (short page or small phone), pan the camera so the part sits in the strip of car
+  // that stays visible above the sheet
+  function keepInSight() {
+    if (!sel || !sheet || sheet.classList.contains('hidden') || wide()) return;
+    var v = document.querySelector('#car-stage .cs-view'), cam = CS.view(), p = CS.pointOf(sel); if (!v || !cam || !p) return;
+    var r = v.getBoundingClientRect(), top = Math.max(r.top, topInset()), bot = Math.min(r.bottom, sheet.getBoundingClientRect().top - 4);
+    if (bot - top < 40 || (p.y > top + 18 && p.y < bot - 18)) return;
+    var k = cam.fit * cam.z, dy = p.y - (top + bot) / 2, dx = p.x - (r.left + r.right) / 2;
+    CS.live(cam.x + dx / k * 0, cam.y + dy / k, cam.z); CS.settle(); sig = '';
   }
   var lastRun = null;
   function runTest(tp) {
@@ -189,7 +200,7 @@
           '<div class="uxi-tx"><span class="uxi-ic" aria-hidden="true">' + esc(t.icon) + '</span><div><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small>' +
           '<span class="uxi-tags"><span class="uxi-tag">' + esc(tool) + (mode ? ' · ' + esc(mode) : '') + '</span>' + (t.key ? '<span class="uxi-tag k">Key: ' + esc(t.key) + '</span>' : '') + (t.unplug ? '<span class="uxi-tag">unplug ' + esc(t.unplug.join(', ')) + '</span>' : '') + '<span class="uxi-tag">' + (+t.cost).toFixed(1) + ' h</span></span></div></div>' +
           (needKey ? '<button type="button" class="uxi-btn sec" data-key="' + esc(t.cond) + '">Set key: ' + esc(KEYC[t.cond] || t.key) + '</button>' : '') +
-          '<button type="button" class="uxi-btn' + (t.done ? ' sec' : '') + '" data-tp="' + esc(t.tp) + '">' + (t.done ? 'Test again' : 'Do the test') + '</button></div>';
+          '<button type="button" class="uxi-btn' + (next && t.tp === next.tp ? '' : ' sec') + '" data-tp="' + esc(t.tp) + '">' + (t.done ? 'Test again' : 'Do the test') + '</button></div>';
       }).join('') + '</div>';
     } else {
       h += '<p class="uxi-empty">No listed checks for this part on this build. Check its pins below: each one is a voltage-to-ground test with the multimeter (RED on the pin, BLACK on chassis ground), at the key position you set.</p>';
@@ -209,10 +220,14 @@
     if (mode === 'off' || !id) return;
     if ((id === 'PDC-U' || id === 'PDC-I') && origPick) { origPick(id); return; }
     var A = api(); if (!A || !A.info(id)) { if (origPick) origPick(id); return; }
+    // the part is also put on the multimeter as before (CAR-02 pick: part face shown, meter in hand, page kept in place), so the
+    // sheet's tests, the part face and "Probe it yourself" all point at the same part; nothing that worked before changes
+    if (origPick) try { origPick(id); } catch (e) { /* pick is best effort */ }
     sel = id; lastRun = null; mountSheet(); sheet.classList.remove('hidden', 'min'); document.body.classList.add('uxi-open');
     if (!RM.matches) { sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in'); }
     var v = CS.view(); if (!v || v.z < 2.2 || fromChip === 'route') CS.focus(id);
-    render(); placeSheet(true); sig = ''; var t = sheet.querySelector('.uxi-t.next .uxi-btn[data-tp], .uxi-btn[data-tp]'); if (t && fromChip) t.focus({ preventScroll: true });
+    // after the pick's own hold-in-place (sim.js holdPlace re-checks on the next frame and at 60 ms)
+    render(); placeSheet(false); clearTimeout(open.t); open.t = setTimeout(function () { placeSheet(true); }, 110); sig = ''; var t = sheet.querySelector('.uxi-t.next .uxi-btn[data-tp], .uxi-btn[data-tp]'); if (t && fromChip) t.focus({ preventScroll: true });
     if (rail) { var pts = routePts(); railIdx = pts.indexOf(id); buildRail(); }
   }
   function closeSheet() { if (sheet) sheet.classList.add('hidden'); document.body.classList.remove('uxi-open'); sel = null; sig = ''; }
