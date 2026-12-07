@@ -131,7 +131,7 @@ try:
                 sy = pg.evaluate("scrollY"); pg.mouse.move(cx, cy); pg.mouse.wheel(0, 400); pg.wait_for_timeout(400)
                 ck(f'{tag} wheel down on the whole car scrolls the page (not trapped)', pg.evaluate("scrollY") > sy + 20 or pg.evaluate("scrollY + innerHeight >= document.documentElement.scrollHeight - 2"), [sy, pg.evaluate("scrollY"), pg.evaluate("[innerHeight, document.documentElement.scrollHeight]")])
                 pg.evaluate("document.getElementById('car-stage').scrollIntoView({block:'center'})"); pg.wait_for_timeout(250)
-                pg.evaluate("GDPCarStage.live(262,150,6);GDPCarStage.settle()"); pg.wait_for_timeout(300); g = pg.evaluate("GDPCarStage.pointOf('GEN')")
+                pg.evaluate("for(let i=0;i<2;i++){GDPCarStage.live(GDPCarStage.spot('GEN')[0],GDPCarStage.spot('GEN')[1],6);GDPCarStage.settle()}"); pg.wait_for_timeout(300); g = pg.evaluate("GDPCarStage.pointOf('GEN')")
                 pg.mouse.click(g['x'], g['y']); pg.wait_for_timeout(500)
                 ck(f'{tag} click on the alternator at max zoom picks it', pg.evaluate("window.__sim.state.part") == 'GEN', pg.evaluate("window.__sim.state.part"))
                 pg.evaluate("GDPCarStage.overview()"); pg.wait_for_timeout(600)
@@ -139,7 +139,7 @@ try:
             pg.evaluate("document.getElementById('car-stage').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
             bad = pg.evaluate("""(()=>{const ids=[...document.querySelectorAll('#car-stage .cs-hs circle')].map(c=>c.dataset.part), out=[];
                 const v=document.querySelector('#car-stage .cs-view').getBoundingClientRect(), zm=GDPCarStage.view().zmax;
-                ids.forEach(id=>{const p=GDPCarStage.LOC[id]; GDPCarStage.live(p[0],p[1],zm); const q=GDPCarStage.pointOf(id);
+                ids.forEach(id=>{const p=GDPCarStage.spot(id); GDPCarStage.live(p[0],p[1],zm); const q=GDPCarStage.pointOf(id);
                   if(!(q.x>=v.left+2&&q.x<=v.right-2&&q.y>=v.top+2&&q.y<=v.bottom-2)||GDPCarStage.nearest(q.x,q.y)===null) out.push(id);});
                 GDPCarStage.settle(); return [ids.length, out];})()""")
             ck(f'{tag} every hotspot ({bad[0]}) reachable at max zoom', bad[0] > 20 and not bad[1], bad)

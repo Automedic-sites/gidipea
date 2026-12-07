@@ -76,6 +76,15 @@
       [4, 5, 6].forEach(function (n, i) { o['COIL' + n] = [xs[i], 246, 3, 'Coil ' + n]; o['INJ' + n] = [xs[i] - 6, 222, 3, 'Injector ' + n]; o['DI' + n] = [xs[i] + 6, 232, 3, 'Direct injector ' + n]; });
       return o; })()
   };
+  // HOTSPOT-FIX-01 (2026-12-06): where the HD art paints a part somewhere else than the vector drawing, the dot follows the art
+  // that is on screen (spot()). Engine sprites (img/hd/engine-*.webp, drawn at x 125..289.8, y 129.3..292.6) per cylinder count;
+  // measured on the sprites with an svg-unit grid. I4: the injectors sit on the fuel rail (y 225, not 200) and the sprite paints
+  // the generator (alternator) at the lower left of the block; V8: one row of direct injectors shows below the rail. Parts not
+  // listed keep their vector spot (the V6 sprite was traced from the vector spots). Illustrative, like every spot here.
+  var HDENG = {
+    4: { INJ1: [172, 225], INJ2: [196, 225], INJ3: [220, 225], INJ4: [244, 225], GEN: [150, 258] },
+    8: { DI1: [172, 224], DI2: [196, 224], DI3: [220, 224], DI4: [244, 224], DI5: [184, 238], DI6: [208, 238], DI7: [232, 238], DI8: [256, 238], COIL5: [172, 252], COIL6: [196, 252], COIL7: [220, 252], COIL8: [244, 252] }
+  };
   var BOX = [26, 0, 964, 420]; // the car's own extent in the plan view (tyres included): the camera fits this, snugly
   var host = null, cam = null, mark = null, lbl = null, cur = null, picks = [], pickFn = null, tip = null, look = null, vkey = '', s0 = 1;
   var NS = 'cs'; // gradient id prefix
@@ -148,13 +157,13 @@
     }
     // coils and injectors exactly on their spots
     for (i = 1; i <= n; i++) {
-      var c = LOC['COIL' + i]; if (c) s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" fill="' + g('Black') + '" class="cs-ol"/><circle cx="' + (c[0] - 2.5) + '" cy="' + (c[1] - 2.5) + '" r="2.6" fill="#fff" fill-opacity=".35"/>';
-      var j = LOC['INJ' + i]; if (j && (v.engine !== 'V8G')) s += '<rect x="' + (j[0] - 4) + '" y="' + (j[1] - 7) + '" width="8" height="14" rx="3" fill="' + g('Blue') + '" class="cs-ol"/>';
-      var d = LOC['DI' + i]; if (d && v.engine !== 'I4P') s += '<rect x="' + (d[0] - 3.5) + '" y="' + (d[1] - 5) + '" width="7" height="10" rx="2" fill="' + g('Steel') + '" class="cs-ol"/>';
+      var c = LOC['COIL' + i]; if (c) s += '<circle data-pp="COIL' + i + '" cx="' + c[0] + '" cy="' + c[1] + '" r="9" fill="' + g('Black') + '" class="cs-ol"/><circle cx="' + (c[0] - 2.5) + '" cy="' + (c[1] - 2.5) + '" r="2.6" fill="#fff" fill-opacity=".35"/>';
+      var j = LOC['INJ' + i]; if (j && (v.engine !== 'V8G')) s += '<rect data-pp="INJ' + i + '" x="' + (j[0] - 4) + '" y="' + (j[1] - 7) + '" width="8" height="14" rx="3" fill="' + g('Blue') + '" class="cs-ol"/>';
+      var d = LOC['DI' + i]; if (d && v.engine !== 'I4P') s += '<rect data-pp="DI' + i + '" x="' + (d[0] - 3.5) + '" y="' + (d[1] - 5) + '" width="7" height="10" rx="2" fill="' + g('Steel') + '" class="cs-ol"/>';
     }
     s += '</g>';
     // starter + generator
-    s += '<g class="cs-b"><rect x="158" y="290" width="38" height="22" rx="9" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="19" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="7" fill="' + g('Black') + '"/></g>';
+    s += '<g class="cs-b"><rect data-pp="STARTER" x="158" y="290" width="38" height="22" rx="9" fill="' + g('Steel') + '" class="cs-ol"/><circle data-pp="GEN" cx="262" cy="150" r="19" fill="' + g('Steel') + '" class="cs-ol"/><circle cx="262" cy="150" r="7" fill="' + g('Black') + '"/></g>';
     // shifter on the console: manual H-gate or automatic selector (from the config's transmission)
     s += v.trans === 'MT' ? '<g class="cs-shift"><path d="M492 200v20M504 200v20M516 200v20M492 210h24" stroke="#A9ADB3" stroke-width="2"/><circle cx="504" cy="210" r="7" fill="' + g('Black') + '" stroke="#16181B"/></g>'
       : '<g class="cs-shift"><rect x="492" y="198" width="26" height="24" rx="6" fill="' + g('Black') + '" stroke="#16181B"/><text x="505" y="214" text-anchor="middle" class="cs-prnd">P R N D</text></g>';
@@ -288,7 +297,7 @@
     view.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch' || !tip) return; var id = nearest(e.clientX, e.clientY);
       if (!id) { tip.classList.add('hidden'); return; }
-      var r = view.getBoundingClientRect(); tip.textContent = LOC[id][3] + ' · tap to test'; tip.classList.remove('hidden');
+      var r = view.getBoundingClientRect(); tip.textContent = spot(id)[3] + ' · tap to test'; tip.classList.remove('hidden');
       tip.style.left = Math.min(r.width - 10, Math.max(10, e.clientX - r.left)) + 'px'; tip.style.top = Math.max(8, e.clientY - r.top - 34) + 'px';
     });
     view.addEventListener('pointerleave', function () { if (tip) tip.classList.add('hidden'); });
@@ -303,12 +312,12 @@
   function hdPref() { try { var v = localStorage.getItem(HDK); if (v === '0') return false; if (v === '1') return true; } catch (e) {} var c = navigator.connection; return !(c && c.saveData); }
   function hdSet(on) {
     if (!host) return; var b = host.querySelector('#cs-hdt'), hd = !!on && hdOk;
-    host.dataset.hd = hd ? '1' : ''; if (b) { b.hidden = !hdOk; b.setAttribute('aria-pressed', hd ? 'true' : 'false'); }
+    host.dataset.hd = hd ? '1' : ''; respot(); if (b) { b.hidden = !hdOk; b.setAttribute('aria-pressed', hd ? 'true' : 'false'); }
   }
   function hdEngine() {
     var e = host && host.querySelector('.cs-eng'), im = e && e.querySelector('.cs-hd-eng'); if (!im) return;
     var url = im.getAttribute('href'), pre = new Image();
-    pre.onload = function () { if (e.isConnected) e.setAttribute('data-hd', 'ok'); }; pre.src = url;
+    pre.onload = function () { if (e.isConnected) { e.setAttribute('data-hd', 'ok'); respot(true); } }; pre.src = url;
   }
   function hdInit() {
     var b = host.querySelector('#cs-hdt'), left = 2;
@@ -320,12 +329,37 @@
   }
   function resolve(id, meta) {
     meta = meta || {};
-    if (LOC[id]) return { p: LOC[id], approx: false };
+    if (locOf(id)) return { p: spot(id), approx: false };
     if (meta.owner && LOC[meta.owner]) return { p: LOC[meta.owner], approx: false };
     var base = String(id).replace(/-[A-Z]$/, ''); if (LOC[base]) return { p: LOC[base], approx: false };
     if (meta.box && LOC[meta.box]) return { p: LOC[meta.box], approx: false };
     if (meta.zone && ZONE[meta.zone]) return { p: ZONE[meta.zone], approx: true };
     return { p: ZONE[1], approx: true };
+  }
+  // HOTSPOT-FIX-01: one place decides where a part's dot sits. locOf(): the part's own spot, else its module's (ECM-B, ECM-C sit
+  // a few units right of ECM-A so each connector keeps its own dot). spot(): locOf() moved to the HD art when that art is on screen.
+  function locOf(id) {
+    if (LOC[id]) return LOC[id];
+    var m = /^(.*)-([A-Z])$/.exec(String(id)); if (!m || !LOC[m[1]]) return null;
+    var p = LOC[m[1]], k = m[2].charCodeAt(0) - 65; return [p[0] + k * 9, p[1] + (k ? 4 : 0), p[2], p[3] + (k ? ' (' + m[2] + ')' : '')];
+  }
+  function hdState() {
+    if (!host || host.dataset.hd !== '1') return { bay: false, eng: false };
+    var z = host.getAttribute('data-hdz') || '', e = host.querySelector('.cs-eng');
+    return { bay: !z, eng: z !== 'vec2' && !!(e && e.getAttribute('data-hd') === 'ok') };
+  }
+  function spot(id) {
+    var p = locOf(id); if (!p) return null;
+    var hs = hdState(), cyl = look && look.variant ? look.variant.cyl || 4 : 4, o = hs.eng && HDENG[cyl] && HDENG[cyl][id];
+    return o ? [o[0], o[1], p[2], p[3]] : p;
+  }
+  // move every drawn dot to spot() (called whenever the art on screen changes: HD on / off, the zoom swap, a new build)
+  var hdSig = '';
+  function respot(force) {
+    var hs = hdState(), sig = hs.bay + '|' + hs.eng + '|' + vkey; if (!force && sig === hdSig) return; hdSig = sig;
+    var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return;
+    svgEl.querySelectorAll('.cs-hs circle').forEach(function (c) { var p = spot(c.getAttribute('data-part')); if (p) { c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); } });
+    if (cur) dotR(cur.z);
   }
   // VIS-01: the camera fits the car's own extent (BOX) snugly into the stage, whatever its shape: base scale s0 = contain-fit,
   // the svg is drawn at W * s0 px, and a zoom of z scales that. A car smaller than the stage on one axis is centred on it.
@@ -340,7 +374,7 @@
   function dens(z) { var k = s0 * z * dpr(); return { car: SRC.car / k, eng: SRC.eng / k }; }
   // CAR-CLARITY-01: which HD layers stay raster at zoom z (attribute removed = all HD art shown)
   function hdzFor(z) { var d = dens(z); return d.eng < HDZ ? 'vec2' : d.car < HDZ ? 'vec' : ''; }
-  function setHdz(z) { if (!host) return; var v = hdzFor(z); if (v) host.setAttribute('data-hdz', v); else host.removeAttribute('data-hdz'); }
+  function setHdz(z) { if (!host) return; var v = hdzFor(z); if (v) host.setAttribute('data-hdz', v); else host.removeAttribute('data-hdz'); respot(); }
   // dots keep about the same on-screen radius at every zoom (4 px on the whole car, up to 6 px zoomed in; a bit less on a phone).
   // Dots closer than ~12 px on screen merge into one ringed dot (.grp) until the camera zooms in far enough to part them;
   // the hidden ones are still picked by a tap (nearest() works from the spots, not the drawn dots) and a crowded tap zooms first.
@@ -428,26 +462,26 @@
   var lastIds = [];
   function setParts(ids, fn) {
     if (fn) pickFn = fn; var seen = {}; picks = []; lastIds = (ids || []).slice();
-    (ids || []).forEach(function (id) { var p = LOC[id]; if (!p) return; var k = p[0] + ',' + p[1]; if (seen[k]) return; seen[k] = 1; picks.push(id); });
+    (ids || []).forEach(function (id) { var p = locOf(id); if (!p) return; var k = p[0] + ',' + p[1]; if (seen[k]) return; seen[k] = 1; picks.push(id); });
     var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return picks.length;
     var g = svgEl.querySelector('.cs-hs'); if (g) g.remove();
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cs-hs');
-    g.innerHTML = picks.map(function (id) { var p = LOC[id]; return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" data-part="' + id + '"/>'; }).join('');
-    svgEl.appendChild(g); if (cur) dotR(cur.z); return picks.length;
+    g.innerHTML = picks.map(function (id) { var p = spot(id); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" data-part="' + id + '"/>'; }).join('');
+    svgEl.appendChild(g); hdSig = hdState().bay + '|' + hdState().eng + '|' + vkey; if (cur) dotR(cur.z); return picks.length;
   }
   function nearest(cx, cy) {
     var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl || !picks.length) return null;
     var r = svgEl.getBoundingClientRect(), sc = r.width / W, best = null, bd = 1e9;
-    picks.forEach(function (id) { var p = LOC[id], dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = id; } });
+    picks.forEach(function (id) { var p = spot(id), dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = id; } });
     return bd <= 44 * 44 ? best : null;
   }
   function within(cx, cy, rad) {
     var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return [];
     var r = svgEl.getBoundingClientRect(), sc = r.width / W;
-    return picks.filter(function (id) { var p = LOC[id], dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy; return dx * dx + dy * dy <= rad * rad; });
+    return picks.filter(function (id) { var p = spot(id), dx = r.left + p[0] * sc - cx, dy = r.top + p[1] * sc - cy; return dx * dx + dy * dy <= rad * rad; });
   }
   function toCar(cx, cy) { var svgEl = host && host.querySelector('.cs-svg'); if (!svgEl) return null; var r = svgEl.getBoundingClientRect(), sc = r.width / W; return [(cx - r.left) / sc, (cy - r.top) / sc]; }
-  function pointOf(id) { var svgEl = host && host.querySelector('.cs-svg'), p = LOC[id]; if (!svgEl || !p) return null; var r = svgEl.getBoundingClientRect(), sc = r.width / W; return { x: r.left + p[0] * sc, y: r.top + p[1] * sc }; }
+  function pointOf(id) { var svgEl = host && host.querySelector('.cs-svg'), p = spot(id); if (!svgEl || !p) return null; var r = svgEl.getBoundingClientRect(), sc = r.width / W; return { x: r.left + p[0] * sc, y: r.top + p[1] * sc }; }
   // VIS-02: show this job's build and its symptoms. L = GDPCarVisuals.look(scenario). Rebuilds the drawing when the build
   // changes (variant spots move, hotspots are redrawn), then sets each lamp lit / dark, the dash lamps, battery posts, fans, idle.
   var TRANS = { AT: 'automatic', MT: 'manual', DCT: 'dual-clutch', CVT: 'CVT' };
@@ -468,7 +502,7 @@
       var ov = VAR_LOC[v.cyl] || {}; Object.keys(ov).forEach(function (k) { LOC[k] = ov[k]; });
       var old = host.querySelector('.cs-svg'); if (old) { var tmp = document.createElement('div'); tmp.innerHTML = svg(v); old.parentNode.replaceChild(tmp.firstChild, old); }
       if (lastIds.length) setParts(lastIds);
-      hdEngine();
+      hdEngine(); respot(true);
       if (cur) apply(cur, true);
     }
     var svgEl = host.querySelector('.cs-svg');
@@ -496,5 +530,5 @@
   function lampState(id) { var e = host && host.querySelector('.cs-lp[data-lamp="' + id + '"]'); return e ? e.getAttribute('data-state') : null; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { live: live, settle: settle, toCar: toCar, view: function () { return cur ? { x: cur.x, y: cur.y, z: cur.z, fit: s0, zmax: ZMAX } : null; }, clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { live: live, settle: settle, toCar: toCar, view: function () { return cur ? { x: cur.x, y: cur.y, z: cur.z, fit: s0, zmax: ZMAX } : null; }, clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, spot: spot, picks: function () { return picks.slice(); }, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

@@ -178,6 +178,14 @@ Priority: P0 = now, P1 = next, P2 = later, P3 = someday.
   - What: remove brand names (Power Probe, Fluke, Snap-on, Autel, Bosch ...) from everything players see; Power Probe -> Circuit Probe; Gidipea <name> <XX-n> names on tool labels + tool bar tooltips; web sanity check; test that fails on brand names in user-facing strings.
   - Notes: 2026-12-06 Hark. Names: Pulse DV-7, GildScan GS-9, TipRunner CP-4, GlowPick TL-1, LoomMap WD-3, WrenchHive RK-2 (founder let us choose, 2026-12-06; was placeholder Repair Kit RK-2). Collisions + replacements in CHANGELOG. Lessons reworded; brand-filter.js for frozen engine / data text; one YouTube title kept verbatim (founder decision). tests/test_toolshape.py.
 
+- [x] **HOTSPOT-FIX-01 · BUG: hotspots drift off their parts when zoomed; job build vs fault** · Status: done (branch role/ux) · Owner: Hark · P0 (founder, 2026-12-06 22:49 ET)
+  - What: founder on iPad: zoomed in, the alternator hotspot sat off the alternator; a cylinder-6 injector job while the build picker said inline-4, with no injector 6 to test.
+  - Notes: 2026-12-06 Hark. Root causes + fix in CHANGELOG. car-stage.js spot() / respot() (dot follows the art on screen: HD sprite spots for I4 injectors + generator and the V8 sprite), ghost parts from other builds removed from the car (sim.js partList uses the engine's connPresent), module connectors (ECM-A/B/C ...) and fuse boxes get hotspots, founder build picker follows the job and refuses a fault from another build. tests/test_hotspots.py (port 8851).
+
+- [ ] **UX-INSPECT-02 · Inspection UX overhaul: version A (refined) + version B (guided route)** · Status: in progress (branch role/ux) · Owner: Hark · P0 (founder, 2026-12-06 22:49 ET)
+- [ ] **CAR-PAINT-01 · Car paint picker** · Status: in progress (branch role/ux) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
+- [ ] **THEMES-01 · Three site themes to choose from (+ vector logo per theme)** · Status: in progress (branch role/ux) · Owner: Hark · P1 (founder, 2026-12-06 22:49 ET)
+
 - [ ] **ANI-01 · Animation pass** · Status: todo · Owner: · P2
   - What: leads clipping on, meter readout settling, scanner booting, fuse pulling, car camera moves. Purposeful and short.
   - Files: sim.css, sim.js, plus the files of SCN-01 / DMM-01 / FUS-01 / CAR-01.

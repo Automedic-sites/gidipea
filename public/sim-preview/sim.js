@@ -313,9 +313,17 @@
     var used = pins.filter(function (p) { return p.used; }).length;
     return { kind: kind, id: id, title: title, sub: id + ' · ' + pins.length + ' cavit' + (pins.length === 1 ? 'y' : 'ies') + (used < pins.length ? ', ' + used + ' used' : '') + (kind === 'module' ? ' · module (' + cm.moduleOfConn[id] + ') pins' : ''), pins: pins, owner: ow, module: cm.moduleOfConn[id] || null };
   }
+  // HOTSPOT-FIX-01: the car stage's hotspots = this build's parts + a hotspot on each fuse box that holds one of its fuses
+  // (a tap on a box opens the fuse box, as before)
+  function carParts() {
+    var ids = partList().map(function (P) { return P.id; }), cm = E.cm(S.cm.id);
+    Object.keys(cm.fuseById).forEach(function (f) { var b = cm.fuseById[f].box; if (b && ids.indexOf(b) < 0) ids.push(b); });
+    return ids;
+  }
   function partList() {
     var cm = E.cm(S.cm.id), out = [];
-    Object.keys(E.connectors).forEach(function (id) { var P = partInfo(id); if (P && P.pins.some(function (p) { return p.used; })) out.push(P); });
+    // HOTSPOT-FIX-01: only connectors this build has (no coil 5-8 on an inline-4, no coil 7-8 on a V6)
+    Object.keys(E.connectors).forEach(function (id) { if (cm.connPresent && !cm.connPresent(id)) return; var P = partInfo(id); if (P && P.pins.some(function (p) { return p.used; })) out.push(P); });
     Object.keys(cm.fuseById).forEach(function (id) { out.push(partInfo(id)); });
     var ord = { battery: 0, device: 1, relay: 2, fuse: 3, module: 4, inline: 5 };
     return out.sort(function (a, b) { return (ord[a.kind] - ord[b.kind]) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
@@ -777,13 +785,17 @@
   function startJob(cfg, faultId, seed, lvl) {
     try { S = E.newScenario(cfg, faultId, seed); }
     catch (e) { $('f-msg').textContent = (e.code ? e.code + ': ' : '') + e.message; return false; }
+    // HOTSPOT-FIX-01 (config follows the job): the founder tools' build picker shows the build of the job on the lift, with this
+    // job's fault selected, so a V6 injector-6 job never sits under an "inline-4" picker
+    if ($('f-cfg') && $('f-cfg').value !== cfg && [].some.call($('f-cfg').options, function (o) { return o.value === cfg; })) { $('f-cfg').value = cfg; fillFounderFaults(); }
+    if ($('f-fault') && [].some.call($('f-fault').options, function (o) { return o.value === faultId; })) $('f-fault').value = faultId;
     var R = rng(seed * 7 + 3), rv = S.reveal();
     job = { cfg: cfg, lvl: lvl, seed: seed, hours: 0, hints: 0, comebacks: 0, closed: false, won: false, initial: rv,
       name: pick(FIRST, R) + ' ' + pick(LAST, R), ro: 1001 + prof.jobs, notes: [], done: {}, pills: {}, good: {}, testXp: 0, tests: 0, xp0: prof.xp };
     // FRC-22 (design choice, with FRC-01): book time always includes the opening scan (0.2 h), so a tech who scans first is not pushed over book by it
     var scanInPath = rv.solution_path.some(function (p) { return p.tp === 'SCAN'; });
     job.book = Math.round((rv.solution_path.reduce(function (s, p) { return s + (p.tp === 'SCAN' ? 0.2 : costOf(entryFor(p.tp))); }, 0) + (scanInPath ? 0 : 0.2) + 0.5) * 10) / 10;
-    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) { window.GDPCarStage.overview(); window.GDPCarStage.setParts(partList().map(function (P) { return P.id; }), pickFromCar); carLook(); } if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
+    fbMarks = {}; if (window.GDPFuseBox) window.GDPFuseBox.close(); if (window.GDPCarStage) { window.GDPCarStage.overview(); window.GDPCarStage.setParts(carParts(), pickFromCar); carLook(); } if (window.GDPReadout) window.GDPReadout.clear(); st.scan = null; st.live = {}; st.stTab = 'codes'; st.stBoot = false; st.clearAsk = false; st.gSel = []; st.graph = false; st.tipsShown = {}; st.rCat = null; st.rTarget = null; st.rAction = null; st.mSys = 'ALL'; st.rSys = 'ALL'; st.revealed = null; $('m-search').value = '';
     st.part = 'BAT'; st.pb = { red: null, black: null, next: 'red', mode: 'V' }; st.pp = { tip: null }; st.unplugged = {}; st.qvSheet = null; allSheets = null; closeQV(); $('qh').classList.add('hidden');
     setKey('key_off');
     renderTicket(); renderNotes(); resetDmm(); renderScan(); renderMeterList(); resetRepair(); buildSheets(); renderBoards(); prefetchSheets();
@@ -1637,6 +1649,8 @@
     $('f-cfg').addEventListener('change', fillFounderFaults);
     $('f-start').addEventListener('click', function () {
       if (!E) return; var cfg = $('f-cfg').value, f = $('f-fault').value, seed = parseInt($('f-seed').value, 10) || 1;
+      // HOTSPOT-FIX-01: a fault picked for another build never starts on this one (the list is refilled for the picked build)
+      if (f !== 'random' && !E.faultsFor(cfg).some(function (x) { return x.id === f; })) { fillFounderFaults(); $('f-msg').textContent = 'That fault is not on this build. Pick one from the refreshed list.'; return; }
       if (f === 'random') { var pool = poolFor(cfg, st.lvl); if (!pool.length) { $('f-msg').textContent = 'No ' + LEVELS[st.lvl].name + ' faults on this build.'; return; } f = pool[Math.floor(Math.random() * pool.length)].id; }
       if (job && !job.closed) { job.closed = true; }
       startJob(cfg, f, seed, st.lvl);
@@ -1715,5 +1729,5 @@
   }
 
   // test hook (founder preview only)
-  window.__sim = { carLook: function () { carLook(); }, get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
+  window.__sim = { carLook: function () { carLook(); }, engine: function () { return E; }, partIds: function () { return S ? partList().map(function (P) { return P.id; }) : []; }, get scenario() { return S; }, get job() { return job; }, get profile() { return prof; }, get state() { return st; }, showPart: function (id) { return showPart(id); }, levelUp: function (n) { levelUp(n); }, startJob: function (c, f, s, l) { return startJob(c, f, s, l || st.lvl); }, entry: function (tp) { return entryFor(tp); }, levelOfFault: function (id, cfg) { var f = E.faultsFor(cfg).filter(function (x) { return x.id === id; })[0]; return f && levelOfFault(f); } };
 })();
