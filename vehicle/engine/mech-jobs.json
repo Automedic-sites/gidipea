@@ -1,0 +1,806 @@
+{
+ "meta": {
+  "id": "gidipea-mech-jobs",
+  "version": "0.1.0",
+  "written": "2026-12-07",
+  "task": "MECH-TESTS-01 (branch role/mechtests)",
+  "what": "Mech Bay jobs: hands-on, non-electrical (and charging) diagnostic tests: smoke machine, cooling pressure test, combustion leak (block) test, leak-down, charging system checks, wobble and play. Read by gdp-mech-engine.js.",
+  "rule": "Every real-world number is sourced (ref = an id in sources, or an expected-value id from gidipea-car.json) or labelled design / generated. Where no generic number is safe (cap rating, belt tension, amp output, allowable joint play), the text says 'per cap / service info'. Educational model: real vehicles differ; follow the manufacturer's procedure and specs.",
+  "docs": "docs/SOURCES-MECH.md"
+ },
+ "sources": {
+  "MS1": {
+   "title": "Toyota Quick Training Guide QT611B: Starting, Charging and Parasitic Draw Tests (charging voltage drop: under 0.2 V across the ground side, under 0.5 V across the B+ side; AC ripple under 0.50 V AC; output test at 2,000 rpm, without and with load; low output: check belt tension, then voltage drops, then the generator)",
+   "url": "https://static.nhtsa.gov/odi/inv/2021/INRD-PE21005-17157.pdf",
+   "retrieved": "2026-12-07"
+  },
+  "MS2": {
+   "title": "Combustion leak tester instructions #99081870 (combustion gas in the coolant air space turns the blue fluid yellow on gasoline engines, green on diesel; stays blue = no combustion gas; most often a head gasket, may be a cracked or warped head or block)",
+   "url": "https://www.cpsproducts.com/wp-content/uploads/99081870_comb-leak.pdf",
+   "retrieved": "2026-12-07"
+  },
+  "MS3": {
+   "title": "Cooling system pressure tester instruction manual, form 801943 (pump to the cap's rated range; a drop means a leak; most leaks are external and visible; a drop with no visible leak can mean a head gasket or cracked block; cap test with an adapter)",
+   "url": "https://www.matcotools.com/productassets/web-documents/MV4534_InstructionManual_01.pdf",
+   "retrieved": "2026-12-07"
+  },
+  "MS4": {
+   "title": "Train & Hire, Suspension and Steering Inspection (12 and 6 = wheel bearing or ball joint; 3 and 9 = tie rods / steering linkage; play that goes away with the brake held = bearing, stays = ball joint; watch the joint, not the tire; shake sway bar links by hand; CV clicking on tight turns = outer joint)",
+   "url": "https://trainandhire.com/guides/suspension-and-steering-inspection",
+   "retrieved": "2026-12-07"
+  },
+  "MS5": {
+   "title": "Mobil, Three steps on how to do an engine leakdown test (5-10 % loss great to good, 10-20 % still OK, above 20 % investigate; listen: intake = intake valve, tailpipe = exhaust valve, oil filler / PCV = rings, bubbles at the radiator = head gasket or cracked head)",
+   "url": "https://www.mobil.com/en/lubricants/for-personal-vehicles/auto-care/vehicle-maintenance/how-to-do-a-leakdown-test",
+   "retrieved": "2026-12-07"
+  },
+  "MS6": {
+   "title": "Brake & Front End, Tech Tip: Inspecting the Spring-Loaded Automatic Belt Tensioner (belt flutter / tensioner rocking = weak spring or worn bushing; pulley wobble = bearings; arm outside its range marks = problem; spin pulleys with the belt off)",
+   "url": "https://www.brakeandfrontend.com/tech-tip-inspecting-the-spring-loaded-automatic-belt-tensioner",
+   "retrieved": "2026-12-07"
+  },
+  "MS7": {
+   "title": "Brake & Front End, Tech Tip: Motor Mount Inspection Guidelines (visual check for cracked or collapsed rubber; transmission in drive, lightly load the engine with the brake held: excessive engine movement = loose or broken mount)",
+   "url": "https://www.brakeandfrontend.com/tech-tip-motor-mount-inspection-guidelines/",
+   "retrieved": "2026-12-07"
+  },
+  "MS8": {
+   "title": "MOTOR Shop Talk, Troubleshooting Lean Fuel Conditions (smoke test for vacuum leaks; smoke in the tailpipe to find an exhaust leak near the upstream O2 sensors, which read outside air as lean)",
+   "url": "http://www.motor.com/2025/05/motor-shop-talk-troubleshooting-lean-fuel-conditions",
+   "retrieved": "2026-12-07"
+  },
+  "MS9": {
+   "title": "Hagerty, Solving compression problems with a leakdown tester (leak paths: intake valve, exhaust valve, cracked head or blown head gasket into oil or coolant)",
+   "url": "https://www.hagerty.com/media/maintenance-and-tech/solving-compression-problems-with-a-leakdown-tester",
+   "retrieved": "2026-12-07"
+  },
+  "MS10": {
+   "title": "Nissan Engine Mechanical Service (2008 training text, p. 89): high leakage in two adjacent cylinders = head gasket or block crack between the cylinders",
+   "url": "http://ctoprework.lms.nnanet.com/tech/EngineMechanicalTextSection.pdf",
+   "retrieved": "2026-12-07"
+  }
+ },
+ "specs": {
+  "bat_rest_full": {
+   "value": 12.6,
+   "unit": "V",
+   "basis": "sourced",
+   "ref": "BAT-1",
+   "note": "rested flooded battery, full charge"
+  },
+  "bat_rest_75": {
+   "value": 12.4,
+   "unit": "V",
+   "basis": "sourced",
+   "ref": "BAT-2",
+   "note": "rested, about 75 % charge (a battery the generator has not been keeping up)"
+  },
+  "chg_band": {
+   "band": [
+    13.7,
+    14.7
+   ],
+   "unit": "V",
+   "basis": "sourced",
+   "ref": "CHG-1",
+   "note": "charging voltage band at the battery, engine running, conventional regulation"
+  },
+  "chg_idle_ok": {
+   "value": 14.2,
+   "unit": "V",
+   "basis": "design",
+   "ref": "CHG-1",
+   "note": "design pick inside CHG-1"
+  },
+  "chg_load_ok": {
+   "value": 14.0,
+   "unit": "V",
+   "basis": "design",
+   "ref": "CHG-1",
+   "note": "design pick inside CHG-1 (2,000 rpm, high beams + blower high)"
+  },
+  "vd_pos_max": {
+   "max": 0.5,
+   "unit": "V",
+   "basis": "sourced",
+   "ref": "MS1",
+   "note": "B+ side: generator B terminal to battery +, loaded"
+  },
+  "vd_gnd_max": {
+   "max": 0.2,
+   "unit": "V",
+   "basis": "sourced",
+   "ref": "MS1",
+   "note": "ground side: generator case to battery -, loaded"
+  },
+  "ripple_max": {
+   "max": 0.5,
+   "unit": "V AC",
+   "basis": "sourced",
+   "ref": "MS1",
+   "note": "AC ripple, B terminal to battery -, 2,000 rpm, loaded"
+  },
+  "evap_smoke_p": {
+   "value": 0.5,
+   "unit": "psi",
+   "basis": "sourced",
+   "ref": "EVAP-3",
+   "note": "EVAP smoke test pressure"
+  },
+  "ld_good": {
+   "band": [
+    5,
+    10
+   ],
+   "unit": "%",
+   "basis": "sourced",
+   "ref": "MS5",
+   "note": "great to good"
+  },
+  "ld_ok": {
+   "band": [
+    10,
+    20
+   ],
+   "unit": "%",
+   "basis": "sourced",
+   "ref": "MS5",
+   "note": "can still run OK"
+  },
+  "ld_investigate": {
+   "min": 20,
+   "unit": "%",
+   "basis": "sourced",
+   "ref": "MS5",
+   "note": "above 20 % investigate"
+  }
+ },
+ "dtc_titles": {
+  "P0455": "EVAP System Leak Detected - Large Leak",
+  "P0456": "EVAP System Leak Detected (very small leak)",
+  "P0442": "EVAP System Leak Detected (small leak)",
+  "P0171": "System Too Lean Bank 1",
+  "P0174": "System Too Lean Bank 2",
+  "P0562": "System Voltage Low",
+  "P0563": "System Voltage High",
+  "P0300": "Random/Multiple Cylinder Misfire Detected",
+  "P0217": "Engine Coolant Over Temperature Condition",
+  "P0301": "Cylinder 1 Misfire Detected",
+  "P0302": "Cylinder 2 Misfire Detected",
+  "P0303": "Cylinder 3 Misfire Detected",
+  "P0304": "Cylinder 4 Misfire Detected",
+  "P0305": "Cylinder 5 Misfire Detected",
+  "P0306": "Cylinder 6 Misfire Detected",
+  "P0307": "Cylinder 7 Misfire Detected",
+  "P0308": "Cylinder 8 Misfire Detected"
+ },
+ "tools": {
+  "smoke": {
+   "name": "Gidipea FogLine SM-3",
+   "kind": "Smoke machine",
+   "what": "Fills a sealed system with harmless visible vapour at low pressure. Smoke comes out wherever the system leaks."
+  },
+  "cool": {
+   "name": "Gidipea BrimGauge CP-5",
+   "kind": "Cooling system pressure tester",
+   "what": "A hand pump and gauge on an adapter for the filler neck. Pressurise a cold system to the cap's rating and watch the gauge. A second adapter tests the cap itself."
+  },
+  "block": {
+   "name": "Gidipea SniffTint BT-4",
+   "kind": "Combustion leak (block) tester",
+   "what": "Draws air from above the coolant through blue test fluid. Combustion gas turns it yellow on a gasoline engine."
+  },
+  "leakdown": {
+   "name": "Gidipea BreathLine LD-6",
+   "kind": "Cylinder leak-down tester",
+   "what": "Feeds shop air into one cylinder at top dead centre (both valves shut). One gauge shows how much leaks out; your ears show where it goes."
+  },
+  "meter": {
+   "name": "Gidipea Pulse DV-7",
+   "kind": "Multimeter",
+   "what": "DC volts at the battery, voltage drop across a cable under load, and AC volts for ripple."
+  },
+  "clamp": {
+   "name": "Gidipea AmpHoop IC-3",
+   "kind": "Inductive amp clamp",
+   "what": "Clamps around the generator output wire and reads the current without breaking the circuit."
+  },
+  "play": {
+   "name": "Hands + Gidipea LeverLine PB-2",
+   "kind": "Hands-on play check (pry bar)",
+   "what": "Grip, rock and shake parts, and watch one joint at a time. The pry bar loads a joint gently; never lever a good joint until it looks bad."
+  }
+ },
+ "repairs": {
+  "smoke": [
+   [
+    "fuel_cap",
+    "Replace the fuel filler cap"
+   ],
+   [
+    "vent_hose",
+    "Replace the EVAP vent hose (canister to vent valve)"
+   ],
+   [
+    "purge_line",
+    "Replace the EVAP purge line (canister to purge valve)"
+   ],
+   [
+    "purge_valve",
+    "Replace the purge valve"
+   ],
+   [
+    "booster_hose",
+    "Replace the brake booster vacuum hose"
+   ],
+   [
+    "pcv_hose",
+    "Replace the PCV hose"
+   ],
+   [
+    "intake_gasket",
+    "Replace the intake manifold gasket"
+   ],
+   [
+    "exh_gasket_B1",
+    "Replace the exhaust manifold gasket, bank 1"
+   ],
+   [
+    "exh_gasket_B2",
+    "Replace the exhaust manifold gasket, bank 2",
+    {
+     "banks": 2
+    }
+   ],
+   [
+    "o2_B1S1",
+    "Replace the upstream O2 sensor, bank 1"
+   ],
+   [
+    "o2_B2S1",
+    "Replace the upstream O2 sensor, bank 2",
+    {
+     "banks": 2
+    }
+   ],
+   [
+    "maf",
+    "Replace the mass air flow sensor"
+   ]
+  ],
+  "cool": [
+   [
+    "upper_hose",
+    "Replace the upper radiator hose"
+   ],
+   [
+    "lower_hose",
+    "Replace the lower radiator hose"
+   ],
+   [
+    "radiator",
+    "Replace the radiator"
+   ],
+   [
+    "water_pump",
+    "Replace the water pump"
+   ],
+   [
+    "rad_cap",
+    "Replace the pressure cap"
+   ],
+   [
+    "thermostat",
+    "Replace the thermostat"
+   ],
+   [
+    "head_gasket_B1",
+    "Head gasket, bank 1: remove the head, check it for flatness and cracks, new gasket"
+   ],
+   [
+    "head_gasket_B2",
+    "Head gasket, bank 2: remove the head, check it for flatness and cracks, new gasket",
+    {
+     "banks": 2
+    }
+   ],
+   [
+    "valve_job",
+    "Cylinder head valve job (the head of the bad cylinder)"
+   ],
+   [
+    "rings",
+    "Engine overhaul: rings / cylinder walls"
+   ]
+  ],
+  "chg": [
+   [
+    "generator",
+    "Replace the generator (alternator)"
+   ],
+   [
+    "belt_tensioner",
+    "Replace the drive belt and the belt tensioner"
+   ],
+   [
+    "bplus_cable",
+    "Repair the B+ output cable and its terminals (generator to battery +)"
+   ],
+   [
+    "ground_strap",
+    "Clean and replace the engine ground strap (engine block to body / battery -)"
+   ],
+   [
+    "battery",
+    "Replace the battery"
+   ],
+   [
+    "belt_only",
+    "Replace the drive belt only"
+   ]
+  ],
+  "play": [
+   [
+    "outer_tr",
+    "Replace the outer tie rod end"
+   ],
+   [
+    "inner_tr",
+    "Replace the inner tie rod"
+   ],
+   [
+    "hub_bearing",
+    "Replace the wheel hub bearing"
+   ],
+   [
+    "ball_joint",
+    "Replace the lower ball joint"
+   ],
+   [
+    "cv_axle",
+    "Replace the CV axle (outer joint worn)",
+    {
+     "cv": true
+    }
+   ],
+   [
+    "sway_link",
+    "Replace the sway bar link"
+   ],
+   [
+    "strut",
+    "Replace the strut assembly"
+   ],
+   [
+    "mount",
+    "Replace the engine / transmission mount you saw move"
+   ],
+   [
+    "idler",
+    "Replace the idler pulley"
+   ],
+   [
+    "tensioner",
+    "Replace the belt tensioner"
+   ],
+   [
+    "belt_only",
+    "Replace the drive belt only"
+   ],
+   [
+    "alignment",
+    "Four-wheel alignment only"
+   ]
+  ]
+ },
+ "faults": [
+  {
+   "id": "SMK-CAP",
+   "family": "smoke",
+   "level": "apprentice",
+   "name": "Fuel cap seal leaking",
+   "complaint": "Check engine light came on a few days after I filled up.",
+   "symptom": "Runs fine. Light is on.",
+   "codes": [
+    "P0456"
+   ],
+   "leak": "cap",
+   "test": "smoke:evap",
+   "fix": "fuel_cap",
+   "lesson": "The cap seal was worn. Smoke escaped round the cap. A cap is part of the sealed EVAP system; the cheapest part is often the leak, so prove it with smoke before you sell anything."
+  },
+  {
+   "id": "SMK-VENT",
+   "family": "smoke",
+   "level": "tech",
+   "name": "EVAP vent hose cracked",
+   "complaint": "Check engine light. The cap was replaced last month and it came back.",
+   "symptom": "Runs fine. Light is on. New cap fitted.",
+   "codes": [
+    "P0455"
+   ],
+   "leak": "vent_hose",
+   "test": "smoke:evap",
+   "fix": "vent_hose",
+   "lesson": "The vent hose between the canister and the vent valve was split. Smoke found it at the back of the car. A second cap would have been a comeback."
+  },
+  {
+   "id": "SMK-PURGE",
+   "family": "smoke",
+   "level": "tech",
+   "name": "EVAP purge line cracked",
+   "complaint": "Check engine light, and I smell fuel near the front wheel sometimes.",
+   "symptom": "Light is on; faint fuel smell along the frame rail.",
+   "codes": [
+    "P0455"
+   ],
+   "leak": "purge_line",
+   "test": "smoke:evap",
+   "fix": "purge_line",
+   "lesson": "The purge line from the canister forward to the purge valve was cracked where it runs along the frame. The valve itself was fine."
+  },
+  {
+   "id": "SMK-BOOST",
+   "family": "smoke",
+   "level": "apprentice",
+   "name": "Brake booster vacuum hose split",
+   "complaint": "Idle is rough and I hear a hiss under the hood.",
+   "symptom": "Rough idle, hiss from the engine bay.",
+   "codes_by_banks": {
+    "1": [
+     "P0171"
+    ],
+    "2": [
+     "P0171",
+     "P0174"
+    ]
+   },
+   "leak": "booster_hose",
+   "test": "smoke:intake",
+   "fix": "booster_hose",
+   "lesson": "A split vacuum hose to the brake booster let in air the MAF never measured. A leak in the shared intake leans out both banks on a V engine."
+  },
+  {
+   "id": "SMK-PCV",
+   "family": "smoke",
+   "level": "tech",
+   "name": "PCV hose cracked",
+   "complaint": "Check engine light and a whistle at idle.",
+   "symptom": "Whistle at idle; light on.",
+   "codes_by_banks": {
+    "1": [
+     "P0171"
+    ],
+    "2": [
+     "P0171",
+     "P0174"
+    ]
+   },
+   "leak": "pcv_hose",
+   "test": "smoke:intake",
+   "fix": "pcv_hose",
+   "lesson": "The crankcase ventilation hose was cracked underneath. Smoke showed it. PCV leaks are a common lean cause."
+  },
+  {
+   "id": "SMK-INTAKE-B2",
+   "family": "smoke",
+   "level": "tech",
+   "applies_banks": 2,
+   "name": "Intake manifold gasket leaking, bank 2 side",
+   "complaint": "Check engine light. Shop down the road replaced the O2 sensor; it came back.",
+   "symptom": "Light on, slight stumble at idle.",
+   "codes": [
+    "P0174"
+   ],
+   "leak": "intake_B2",
+   "test": "smoke:intake",
+   "fix": "intake_gasket",
+   "lesson": "Smoke curled out of the intake gasket on the bank 2 side only, which fits a bank 2 lean code. The O2 sensor was reporting the truth."
+  },
+  {
+   "id": "SMK-EXH-B1",
+   "family": "smoke",
+   "level": "master",
+   "name": "Exhaust manifold gasket leaking ahead of the bank 1 O2 sensor",
+   "complaint": "Ticking from the engine when cold, and the check engine light.",
+   "symptom": "Tick when cold that fades as it warms; light on.",
+   "codes": [
+    "P0171"
+   ],
+   "leak": "exh_B1",
+   "test": "smoke:exhaust",
+   "fix": "exh_gasket_B1",
+   "lesson": "Outside air was pulled in at the manifold gasket, upstream of the O2 sensor, so the sensor read lean and the computer added fuel. No intake leak existed: the intake smoke test was clean. Smoke in the tailpipe found it."
+  },
+  {
+   "id": "SMK-EXH-B2",
+   "family": "smoke",
+   "level": "master",
+   "applies_banks": 2,
+   "name": "Exhaust manifold gasket leaking ahead of the bank 2 O2 sensor",
+   "complaint": "Ticking on cold start and a lean code for one side.",
+   "symptom": "Tick when cold; light on.",
+   "codes": [
+    "P0174"
+   ],
+   "leak": "exh_B2",
+   "test": "smoke:exhaust",
+   "fix": "exh_gasket_B2",
+   "lesson": "The bank 2 manifold gasket leaked upstream of the bank 2 O2 sensor. A lean code on one bank with a clean intake smoke test points you at that bank's exhaust."
+  },
+  {
+   "id": "COOL-UPPER",
+   "family": "cool",
+   "level": "apprentice",
+   "name": "Upper radiator hose leaking",
+   "complaint": "Coolant light comes on, and there is a sweet smell after driving.",
+   "symptom": "Coolant low; dried coolant crust on the upper hose clamp.",
+   "leak": "upper_hose",
+   "drop": "slow",
+   "fix": "upper_hose",
+   "lesson": "Under pressure the upper hose dripped at its clamp. Pressure testing a cold system shows leaks that only open up when it is warm."
+  },
+  {
+   "id": "COOL-LOWER",
+   "family": "cool",
+   "level": "apprentice",
+   "name": "Lower radiator hose leaking",
+   "complaint": "Puddle of green under the front of the car overnight.",
+   "symptom": "Coolant low; drips under the front.",
+   "leak": "lower_hose",
+   "drop": "fast",
+   "fix": "lower_hose",
+   "lesson": "The lower hose was split underneath. The gauge fell fast and the drip was easy to see once pressurised."
+  },
+  {
+   "id": "COOL-RAD",
+   "family": "cool",
+   "level": "apprentice",
+   "name": "Radiator side tank cracked",
+   "complaint": "I keep topping up the coolant.",
+   "symptom": "Coolant low; white crust on the radiator end tank.",
+   "leak": "radiator",
+   "drop": "slow",
+   "fix": "radiator",
+   "lesson": "A hairline crack in the plastic end tank seeped under pressure. Tanks are not repaired; the radiator is replaced."
+  },
+  {
+   "id": "COOL-PUMP",
+   "family": "cool",
+   "level": "tech",
+   "name": "Water pump seal weeping",
+   "complaint": "Slow coolant loss, nothing on the ground.",
+   "symptom": "Coolant low; a stain below the pump pulley.",
+   "leak": "water_pump",
+   "drop": "slow",
+   "fix": "water_pump",
+   "lesson": "Coolant seeped out of the water pump's weep hole: the shaft seal has failed. The weep hole is there to show you exactly that."
+  },
+  {
+   "id": "COOL-CAP",
+   "family": "cool",
+   "level": "tech",
+   "name": "Pressure cap not holding",
+   "complaint": "Overheats on hills and coolant ends up in the overflow bottle.",
+   "symptom": "Overflow bottle full, radiator low after a drive.",
+   "leak": null,
+   "drop": "hold",
+   "cap_bad": true,
+   "fix": "rad_cap",
+   "lesson": "The system held pressure with the tester, so nothing leaked. The cap failed its own test: it would not hold its rating, so coolant boiled and pushed out. Always test the cap too."
+  },
+  {
+   "id": "COOL-INTERNAL",
+   "family": "cool",
+   "level": "master",
+   "name": "Internal leak: head gasket breach into a cylinder",
+   "complaint": "Losing coolant with no leaks anywhere. White smoke on start-up.",
+   "symptom": "Coolant low; no drips, no stains; sweet-smelling smoke at the tailpipe on cold start.",
+   "leak": null,
+   "drop": "slow",
+   "internal": true,
+   "cyl": "pick",
+   "fix": "head_gasket",
+   "lesson": "Pressure fell with no visible leak, so the coolant was going inside. The block tester turned yellow and the leak-down test bubbled into the coolant on one cylinder: a head gasket breach. Pressure test, then block test, then leak-down: each test narrows it."
+  },
+  {
+   "id": "BLK-HG",
+   "family": "block",
+   "level": "tech",
+   "name": "Head gasket leaking combustion gas into the coolant",
+   "complaint": "Temperature gauge climbs on the highway and the overflow bottle bubbles.",
+   "symptom": "Overflow bottle bubbles with the engine running.",
+   "codes": [
+    "P0217"
+   ],
+   "cyl": "pick",
+   "hg_coolant": true,
+   "fix": "head_gasket",
+   "lesson": "Combustion gas in the coolant turned the test fluid yellow, and leak-down air bubbled up at the radiator neck on one cylinder. The head is checked for flatness and cracks when it comes off: a cracked head shows the same test results."
+  },
+  {
+   "id": "BLK-HG-PAIR",
+   "family": "block",
+   "level": "master",
+   "name": "Head gasket blown between two cylinders",
+   "complaint": "Misfire and low power since it overheated once.",
+   "symptom": "Rough idle; misfire on two neighbouring cylinders.",
+   "cyl": "pair",
+   "fix": "head_gasket",
+   "lesson": "The block test stayed blue: no gas reached the coolant. Two neighbouring cylinders leaked badly, and air fed into one came out of the other. The gasket had burned through between them. A negative block test does not clear a head gasket."
+  },
+  {
+   "id": "BLK-VALVE",
+   "family": "block",
+   "level": "tech",
+   "name": "Burnt exhaust valve",
+   "complaint": "Misfire on one cylinder and a puffing sound at the tailpipe.",
+   "symptom": "Steady misfire on one cylinder; rhythmic puff at the tailpipe.",
+   "cyl": "pick",
+   "valve": true,
+   "fix": "valve_job",
+   "lesson": "Normal coolant (block test blue). Leak-down was high on one cylinder and the air hissed out of the tailpipe: the exhaust valve is not sealing. A head gasket job would not fix it."
+  },
+  {
+   "id": "CHG-DIODE",
+   "family": "chg",
+   "level": "tech",
+   "name": "Generator diode failed",
+   "complaint": "Battery light flickers at night and the headlights pulse.",
+   "symptom": "Lights pulse at idle; battery light flickers.",
+   "codes": [
+    "P0562"
+   ],
+   "fix": "generator",
+   "lesson": "Ripple was far over the limit and output current low: a failed rectifier diode lets AC through and cuts output. The belt and cables tested good, so the generator was the part."
+  },
+  {
+   "id": "CHG-REG",
+   "family": "chg",
+   "level": "apprentice",
+   "name": "Generator regulator overcharging",
+   "complaint": "Headlight bulbs keep burning out and the battery smells.",
+   "symptom": "Battery case warm; bulbs failing.",
+   "codes": [
+    "P0563"
+   ],
+   "fix": "generator",
+   "lesson": "Charging voltage sat above the band even with no load. The regulator is inside the generator here, so the generator is replaced. Smart-charge systems can run high on purpose, so always check the service info first."
+  },
+  {
+   "id": "CHG-BELT",
+   "family": "chg",
+   "level": "apprentice",
+   "name": "Drive belt glazed, tensioner past its range",
+   "complaint": "Squeal on cold mornings and the battery is getting weak.",
+   "symptom": "Squeal on start-up; battery slow to crank.",
+   "codes": [],
+   "fix": "belt_tensioner",
+   "lesson": "The belt slipped under load, so voltage fell when lights and blower came on. The tensioner arm sat outside its range marks and the belt was glazed. Check the belt first: it is the cheapest test."
+  },
+  {
+   "id": "CHG-BPLUS",
+   "family": "chg",
+   "level": "tech",
+   "name": "High resistance in the B+ output cable",
+   "complaint": "New generator last month and the battery still goes flat.",
+   "symptom": "Battery low; generator already replaced.",
+   "codes": [
+    "P0562"
+   ],
+   "fix": "bplus_cable",
+   "lesson": "The generator made good voltage at its own terminal, but too much was lost in the corroded output cable before it reached the battery. A voltage drop test under load finds what a resting meter cannot."
+  },
+  {
+   "id": "CHG-GND",
+   "family": "chg",
+   "level": "master",
+   "name": "Engine ground strap corroded",
+   "complaint": "Dim lights at idle and slow charging; two generators in a year.",
+   "symptom": "Lights dim at idle; battery low.",
+   "codes": [
+    "P0562"
+   ],
+   "fix": "ground_strap",
+   "lesson": "The ground side dropped far more than its limit: the current from the generator case back to the battery went through a corroded strap. Every circuit has two sides; test both."
+  },
+  {
+   "id": "PLY-OTR",
+   "family": "play",
+   "level": "apprentice",
+   "corner": true,
+   "name": "Outer tie rod end worn",
+   "complaint": "Steering feels loose and the front tyre is wearing on one edge.",
+   "symptom": "Loose on-centre steering; feathered tyre.",
+   "fix": "outer_tr",
+   "lesson": "Rocking at 3 and 9 o'clock, the outer tie rod stud moved in its socket. 3 and 9 checks the steering linkage."
+  },
+  {
+   "id": "PLY-ITR",
+   "family": "play",
+   "level": "tech",
+   "corner": true,
+   "name": "Inner tie rod worn",
+   "complaint": "Wanders on the highway. Outer tie rods were replaced last year.",
+   "symptom": "Wander; outer tie rods look new.",
+   "fix": "inner_tr",
+   "lesson": "There was play at 3 and 9, but the new outer end was tight. With your hand on the rack boot you felt the inner joint knock. Watch each joint, not just the tyre."
+  },
+  {
+   "id": "PLY-BRG",
+   "family": "play",
+   "level": "tech",
+   "corner": true,
+   "name": "Wheel hub bearing loose",
+   "complaint": "Humming that gets louder with speed and changes in turns.",
+   "symptom": "Hum from the front that changes when turning.",
+   "fix": "hub_bearing",
+   "lesson": "There was play at 12 and 6 that disappeared with the brake held, because the brake locks the hub to the knuckle. The ball joint stayed still. That is the bearing."
+  },
+  {
+   "id": "PLY-BJ",
+   "family": "play",
+   "level": "master",
+   "corner": true,
+   "name": "Lower ball joint worn",
+   "complaint": "Clunk over bumps from the front.",
+   "symptom": "Clunk over bumps; tyre wear on the inner edge.",
+   "fix": "ball_joint",
+   "lesson": "Play at 12 and 6 stayed with the brake held, and the knuckle moved at the lower ball joint. A bearing would have gone quiet with the brake on. This is a safety part."
+  },
+  {
+   "id": "PLY-LINK",
+   "family": "play",
+   "level": "apprentice",
+   "corner": true,
+   "name": "Sway bar link worn",
+   "complaint": "Rattle from the front over small bumps.",
+   "symptom": "Rattle over small bumps.",
+   "fix": "sway_link",
+   "lesson": "Shaking the sway bar link by hand showed free movement and a knock at its ball stud. Links are a very common rattle."
+  },
+  {
+   "id": "PLY-CV",
+   "family": "play",
+   "level": "tech",
+   "corner": true,
+   "cv_only": true,
+   "name": "Outer CV joint worn",
+   "complaint": "Clicking when turning sharply in parking lots.",
+   "symptom": "Click on tight turns under power.",
+   "fix": "cv_axle",
+   "lesson": "Rotating and shaking the axle, the outer joint knocked. Clicking on tight turns points at the outer CV joint."
+  },
+  {
+   "id": "PLY-MOUNT",
+   "family": "play",
+   "level": "tech",
+   "name": "Engine mount torn",
+   "complaint": "Clunk when I shift into drive or reverse.",
+   "symptom": "Clunk on gear engagement; vibration at idle in gear.",
+   "mount": "pick",
+   "fix": "mount",
+   "lesson": "Under a light brake-torque load the engine lifted hard at one mount, and the rubber was split. The other mounts moved only a little. Stand to the side, never in front of the car, for this test."
+  },
+  {
+   "id": "PLY-IDLER",
+   "family": "play",
+   "level": "apprentice",
+   "name": "Idler pulley bearing worn",
+   "complaint": "Chirp and rumble from the front of the engine.",
+   "symptom": "Rumble at idle from the belt area.",
+   "fix": "idler",
+   "lesson": "With the belt off, the idler pulley rocked and felt rough: the bearing is worn. The tensioner pulley was smooth."
+  },
+  {
+   "id": "PLY-TENS",
+   "family": "play",
+   "level": "tech",
+   "name": "Belt tensioner weak",
+   "complaint": "The belt flaps and squeaks at idle.",
+   "symptom": "Belt flutters at idle.",
+   "fix": "tensioner",
+   "lesson": "With the engine running, the tensioner arm bounced and the belt fluttered, but the pulley bearing was smooth: the spring or bushing is weak. A new belt alone would have come back."
+  }
+ ]
+}

@@ -8,6 +8,9 @@ same() { if cmp -s "$1" "$2"; then echo "OK    $1 == $2"; else echo "DIFF  $1 !=
 same vehicle/engine/gdp-fault-engine.js   public/sim-preview/gdp-fault-engine.js
 same vehicle/engine/fault-templates.json  public/sim-preview/data/engine/fault-templates.json
 same vehicle/engine/gdp-dtc-subset.json   public/sim-preview/data/engine/gdp-dtc-subset.json
+# MECH-TESTS-01: Mech Bay engine + data
+same vehicle/engine/gdp-mech-engine.js   public/sim-preview/gdp-mech-engine.js
+same vehicle/engine/mech-jobs.json        public/sim-preview/data/engine/mech-jobs.json
 # the site's car JSON is a minified copy: compare as data, not bytes
 python3 - <<'PY' || fail=1
 import json,sys
