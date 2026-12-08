@@ -78,6 +78,9 @@ public/                   EVERYTHING the website serves (this folder is what get
     touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
     section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
     tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
+    mech-bay.css / .js    MECH-TESTS-01: Mech Bay (?mech=1): hands-on tests (smoke, cooling pressure + cap, block test, leak-down,
+                          charging, wobble + play), lesson diagrams, job screen, XP; GDPMechBay.shake(dx,dy) for the gamepad layer
+    gdp-mech-engine.js    SERVED COPY of the Mech engine (must equal vehicle/engine/gdp-mech-engine.js; data/engine/mech-jobs.json too)
     brand-filter.js       TOOL-NAMES-01: rewrites real brand names in engine / data text on screen (loaded first; data files unchanged)
     hd.css                HD-3D-01: HD art mode for the car stage (generated, illustrative art in img/hd/; vector car one tap away via the HD toggle)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
@@ -99,6 +102,8 @@ vehicle/                  the Gidipea Reference Vehicle: SOURCE of truth for car
     gdp-fault-engine.js   the fault engine (plain JS, works in browser and node)
     fault-templates.json  fault templates, monitors, behaviour tables (faults are data)
     gdp-dtc-subset.json   DTC titles used by the engine (built by build-dtc-subset.js)
+    gdp-mech-engine.js    MECH-TESTS-01: Mech Bay job engine (31 hands-on fault templates, config-aware; browser + node)
+    mech-jobs.json        Mech Bay data: faults, specs, sources MS1-MS10, tools, repairs (numbers: docs/SOURCES-MECH.md)
     gen-scenarios.js      scenario generator + realism checks
     scenario-catalog.json generated catalog
     test.js               engine tests (node vehicle/engine/test.js)
@@ -118,6 +123,9 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_sync.py            SIGNIN-SYNC-01: header Sign in at tablet widths, Shop Bay account chip, sync end to end with a fake Firebase (port 8841)
   test_sync_merge.js      SIGNIN-SYNC-01: node unit test of the progress merge (node tests/test_sync_merge.js)
   test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
+  test_mech_engine.js     MECH-TESTS-01: node, every v1 config x mech fault: solvable, comebacks, diagnosable, sourcing, no brands
+  test_mech_bay.py        MECH-TESTS-01: Mech Bay UI at 390/768/1024/1280 x themes 1-3, drawings, keyboard, loop, reduced motion (port 8867;
+                          parts t1 t2 t3 loop rm)
   shots.py                screenshot helper (python3 tests/shots.py after)
 tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served
 scripts/
