@@ -13,6 +13,8 @@
    HD <-> vector swap still happen. No momentum (kept simple on purpose).
    Wiring diagram: diagram-tools.js already pans / pinches the sheet; this file adds the same mouse drag-to-pan, blocks iOS
    gesturestart / page bounce on the sheet, and keeps the sheet's Fit (recenter) button at 46 px (CSS).
+   ZOOM-FIX-01 (2026-12-08): a finger on the car halts a running camera move first (no tap-to-focus vs pinch fight), double-tap is
+   timed from input timestamps, a pen double-tap zooms once (not in then out), and the Shop Bay page has no Safari double-tap zoom.
    Who uses it: loaded by sim-preview/index.html after car-clarity.js. window.GDPTouchPan for tests. Styles: touch-pan.css. */
 (function () {
   'use strict';
@@ -21,6 +23,8 @@
   function CS() { return window.GDPCarStage; }
   function view() { var h = $('car-stage'); return h && h.querySelector('.cs-view'); }
   function n() { return Object.keys(pts).length; }
+  // ZOOM-FIX-01: when the finger actually touched / lifted (input time), not when a busy page got round to the handler
+  function ts(e) { var t = e && e.timeStamp, now = performance.now(); return t > 0 && t <= now + 50 ? t : now; }
   function mid() { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; }
   // the car point under screen point (sx, sy) stays there at zoom z
   function centreFor(P, sx, sy, z) {
@@ -43,10 +47,11 @@
     if (!e.target.closest || !e.target.closest('.cs-view') || e.target.closest('#tp-fit')) return;
     lastPtr = e.pointerType;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var c = CS(), v = c && c.view(); if (!v) return;
+    // ZOOM-FIX-01: a finger on the car stops any camera move where it is on screen, so the gesture starts from what you see
+    var c = CS(); if (c && c.halt) c.halt(); var v = c && c.view(); if (!v) return;
     // UX-INSPECT-02: a press on a labelled part chip still pans when it moves, but is not captured, so a tap clicks the chip
     var chip = !!e.target.closest('.uxi-chip');
-    pts[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.pointerType, chip: chip };
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.pointerType, chip: chip, d: ts(e) };
     if (!chip) try { view().setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     if (n() === 1) st = { mode: 'tap', x0: e.clientX, y0: e.clientY, c0: [v.x, v.y], z0: v.z };
     else if (n() === 2) { var m = mid(); st = { mode: 'pinch', z0: v.z, d0: m.d, P: c.toCar(m.x, m.y) }; }
@@ -76,17 +81,19 @@
     st = null; if (e.type !== 'pointerup') return;
     if (p.chip) { e.stopPropagation(); lastTap = null; return; } // UX-INSPECT-02: the chip's own click opens its sheet
     // a real tap: car-stage.js picks a part under it; on an empty spot, a second quick tap zooms
-    var c = CS(), hit = c && c.nearest(e.clientX, e.clientY), now = Date.now();
+    // ZOOM-FIX-01: double-tap = the second touch-down within DBL ms of the first lift (input times), so a busy page never
+    // turns a double-tap into two single taps
+    var c = CS(), hit = c && c.nearest(e.clientX, e.clientY);
     if (hit) { lastTap = null; setTimeout(sync, 0); return; }
-    if (p.t !== 'mouse' && lastTap && now - lastTap.t < DBL && Math.abs(e.clientX - lastTap.x) < 30 && Math.abs(e.clientY - lastTap.y) < 30) {
+    if (p.t !== 'mouse' && lastTap && p.d - lastTap.t < DBL && p.d >= lastTap.t && Math.abs(e.clientX - lastTap.x) < 30 && Math.abs(e.clientY - lastTap.y) < 30) {
       lastTap = null; e.stopPropagation(); dbl(e.clientX, e.clientY); return;
     }
-    lastTap = { t: now, x: e.clientX, y: e.clientY }; setTimeout(sync, 0);
+    lastTap = { t: ts(e), x: e.clientX, y: e.clientY }; setTimeout(sync, 0);
   }
-  function dbl(x, y) { var v = CS().view(); if (!v) return; if (v.z < 1.6) zoomAt(Math.max(2.5, v.z * 2), x, y); else fit(); }
+  function dbl(x, y) { if (CS().halt) CS().halt(); var v = CS().view(); if (!v) return; if (v.z < 1.6) zoomAt(Math.max(2.5, v.z * 2), x, y); else fit(); }
   function wheel(e) {
     if (!e.target.closest || !e.target.closest('.cs-view')) return;
-    var v = CS() && CS().view(); if (!v) return;
+    if (CS() && CS().halt) CS().halt(); var v = CS() && CS().view(); if (!v) return;
     if (!e.ctrlKey && e.deltaY > 0 && v.z <= 1.001) return; // whole car + wheel down: let the page scroll
     e.preventDefault();
     var k = Math.exp(-e.deltaY / (e.ctrlKey ? 120 : 400));
@@ -101,11 +108,14 @@
     h.addEventListener('pointermove', move, { capture: true, passive: false });
     h.addEventListener('pointerup', up, true); h.addEventListener('pointercancel', up, true);
     h.addEventListener('wheel', wheel, { passive: false });
-    h.addEventListener('dblclick', function (e) { if (lastPtr === 'touch') return; /* a finger double-tap is handled in up() (Chrome also fires dblclick for it) */ if (!e.target.closest('.cs-view') || e.target.closest('#tp-fit')) return; if (CS().nearest(e.clientX, e.clientY)) return; e.preventDefault(); dbl(e.clientX, e.clientY); });
+    h.addEventListener('dblclick', function (e) { if (lastPtr !== 'mouse') return; /* a finger / pen double-tap is handled in up() (browsers also fire dblclick for it; ZOOM-FIX-01: a pen used to zoom twice, in then straight back out) */ if (!e.target.closest('.cs-view') || e.target.closest('#tp-fit')) return; if (CS().nearest(e.clientX, e.clientY)) return; e.preventDefault(); dbl(e.clientX, e.clientY); });
     // iOS Safari: no page scroll / bounce / zoom while a finger is on the car
     vw.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
     vw.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { vw.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    // ZOOM-FIX-01: a pinch with one finger on the car and one beside it is the car's pinch: Safari must not zoom the page too
+    ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if (n()) e.preventDefault(); }, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (n() && e.touches.length > 1) e.preventDefault(); }, { passive: false });
     // recenter / fit (46 px, over the car, shown once the camera is zoomed or panned)
     var b = document.createElement('button'); b.type = 'button'; b.id = 'tp-fit'; b.className = 'tp-fit';
     b.setAttribute('aria-label', 'Recenter: fit the whole car'); b.title = 'Recenter: fit the whole car';

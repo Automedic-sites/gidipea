@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, 'public'); OUT = os.path.join(ROOT, 'tests', 'out') + '/'; SHOTS = OUT + 'tools/'
 os.makedirs(SHOTS, exist_ok=True)
-PORT = 8793
+PORT = int(os.environ.get('GDP_PORT', '8793'))
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', PUB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 results, fails, errors = {}, [], []

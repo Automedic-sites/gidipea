@@ -9,7 +9,7 @@
 import subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUB = os.path.join(ROOT, 'public'); PORT = 8835
+PUB = os.path.join(ROOT, 'public'); PORT = int(os.environ.get('GDP_PORT', '8835'))
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', PUB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1); B = f'http://localhost:{PORT}/sim-preview/'
 P = F = 0; errs = []
@@ -49,6 +49,7 @@ def bring(pg, T, pid, tries=16):
         T.drag(cx - dx / 2, cy - dy / 2, dx, dy)
     return pg.evaluate(f"GDPCarStage.pointOf('{pid}')")
 VPS = [('phone', 375, 812, True), ('ipad', 820, 1180, True), ('ipadL', 1180, 820, True), ('desktop', 1440, 900, False)]
+if os.environ.get('TP_ONLY'): VPS = [v for v in VPS if v[0] in os.environ['TP_ONLY'].split(',')]  # e.g. TP_ONLY=ipad,ipadL
 try:
     with sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -103,6 +104,26 @@ try:
                     pg.tap('#tp-fit'); pg.wait_for_timeout(700)
                     ck(f'{tag} recenter button fits the whole car', abs(cam(pg)['z'] - 1) < 1e-3)
                 else: ck(f'{tag} empty spot for double-tap found', False)
+                if tag == 'ipad':
+                    # ZOOM-FIX-01 (2026-12-08): zoom timing must not depend on load, and a finger stops a camera move where it is
+                    T.c.send('Emulation.setCPUThrottlingRate', {'rate': 6})
+                    pg.evaluate("GDPCarStage.focus('BAT')"); pg.wait_for_timeout(700)
+                    zb = pg.evaluate("(()=>{const c=GDPCarStage.clarity(),v=document.querySelector('#car-stage .cs-view'),m=document.getElementById('cs-cam');return [c.z,m.getBoundingClientRect().width/v.clientWidth,c.crisp,c.drawnAt]})()")
+                    ck(f'{tag} 6x CPU load: tap-to-focus zoom lands on time, crisp ({zb[0]:.2f}x, drawn {zb[3]:.2f})', zb[0] > 1.5 and zb[1] > 1.5 and zb[2] and abs(zb[3] - zb[0]) < 1e-3, zb)
+                    pg.evaluate("GDPCarStage.overview()"); pg.wait_for_timeout(700); r = vrect(pg)
+                    if spot:
+                        T.tap(*spot); pg.wait_for_timeout(60); T.tap(*spot); pg.wait_for_timeout(500)
+                        zd = cam(pg)['z']; ck(f'{tag} 6x CPU load: double-tap still zooms in ({zd:.2f}x)', zd >= 2.4, zd)
+                        pg.evaluate("GDPCarStage.overview()"); pg.wait_for_timeout(700)
+                    T.c.send('Emulation.setCPUThrottlingRate', {'rate': 1})
+                    # a finger landing mid-move freezes the camera where it is on screen (no jump to the target, no move fighting the finger)
+                    pg.evaluate("GDPCarStage.focus('GEN')"); pg.wait_for_timeout(200)
+                    w0 = pg.evaluate("document.getElementById('cs-cam').getBoundingClientRect().width"); r = vrect(pg)
+                    T.ev('touchStart', [(r['l'] + r['w'] * .92, r['t'] + r['h'] * .9)])
+                    h1 = pg.evaluate("(()=>({w:document.getElementById('cs-cam').getBoundingClientRect().width,m:GDPCarStage.moving()}))()"); pg.wait_for_timeout(450)
+                    w2 = pg.evaluate("document.getElementById('cs-cam').getBoundingClientRect().width"); T.ev('touchEnd', []); pg.wait_for_timeout(120)
+                    ck(f'{tag} finger mid-zoom halts the camera where it is ({w0:.0f} -> {h1["w"]:.0f} -> {w2:.0f} px)', not h1['m'] and abs(h1['w'] - w0) < w0 * .25 and abs(w2 - h1['w']) < 2, [w0, h1, w2])
+                    pg.evaluate("GDPCarStage.overview()"); pg.wait_for_timeout(700)
                 # page still scrolls outside the car (finger on the job card / grip strip)
                 pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(200)
                 tk = pg.evaluate("(()=>{const e=document.getElementById('p-empty');const t=e&&e.offsetParent!==null?e:document.getElementById('keybar');const r=t.getBoundingClientRect();return [r.left+r.width/2,Math.max(r.top+20,Math.min(r.top+r.height/2,innerHeight-170))]})()")

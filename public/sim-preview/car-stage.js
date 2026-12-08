@@ -25,7 +25,9 @@
    that layer to the vector drawing (data-hdz="vec": body + bay art; "vec2": engine sprite too) and back when zoomed out.
    Declutter: hotspot dots keep one on-screen size at every zoom, zone labels hide once zoomed in, under-floor parts are clipped
    to the bay / rear in HD (no x-ray through the painted cabin), and an HD dash rail puts the dash dots on drawn modules.
-   TOUCH-PAN-01 (2026-12-06): live() / settle() / view() / toCar() let touch-pan.js drag, pinch and wheel-zoom the camera (max 6x). */
+   TOUCH-PAN-01 (2026-12-06): live() / settle() / view() / toCar() let touch-pan.js drag, pinch and wheel-zoom the camera (max 6x).
+   ZOOM-FIX-01 (2026-12-08): one camera move at a time, timed from when it was asked for (Web Animation, 550 ms) instead of a CSS
+   transition that started late under load; halt() freezes a move where it is on screen when a finger lands. See commit(). */
 (function () {
   'use strict';
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -389,11 +391,32 @@
     });
     shown.forEach(function (d) { d.el.classList.toggle('grp', d.n > 0); if (d.n) d.el.setAttribute('data-n', d.n + 1); else d.el.removeAttribute('data-n'); });
   }
+  // ZOOM-FIX-01 (2026-12-08): the camera move is a Web Animation anchored to the moment it was asked for (startTime = now), so
+  // it lands DUR ms later however busy the page is (a CSS transition started late on a loaded iPad and then snapped to the
+  // crisp redraw). One move at a time: a new move, a finger on the car (halt) or a read after the deadline (flush) ends the
+  // old one, so tap-to-focus never fights a pinch, drag or double-tap. The cam keeps .instant: no CSS transition competes.
+  var DUR = 550, EASE = 'cubic-bezier(.22,.8,.2,1)', anim = null, pend = null;
+  function stopAnim() { var a = anim; anim = null; pend = null; if (a) try { a.cancel(); } catch (e) { /* already gone */ } }
+  // the camera as it is on screen right now: translate (tx, ty) and scale k of the svg drawn at zc
+  function onScreen() {
+    var m = cam && getComputedStyle(cam).transform, v = m && /matrix\(([^)]+)\)/.exec(m);
+    if (!v) return null; var a = v[1].split(',').map(parseFloat); return { tx: a[4], ty: a[5], k: a[0] };
+  }
+  // finish a move whose time is up (or every move, when all is set): commits it crisp at once
+  function flush(all) { if (pend && (all || performance.now() >= pend.end)) { var p = pend; stopAnim(); commit(p.z, p.tx, p.ty, p.tok); } }
+  // a finger / mouse is on the car: freeze the camera where it is on screen and make that the current view
+  function halt() {
+    if (!pend || !host) return; flush(); if (!pend) return;
+    var o = onScreen(), v = host.querySelector('.cs-view'); stopAnim(); ++ctok; clearTimeout(ctimer); if (!o || !v) { if (cur) apply(cur, true); return; }
+    var z = zc * o.k, A = s0 * z; cur = { x: (v.clientWidth / 2 - o.tx) / A, y: (v.clientHeight / 2 - o.ty) / A, z: z, mark: false };
+    var fz = host.dataset.focus; live(cur.x, cur.y, cur.z); host.dataset.focus = fz || ''; // a halt alone does not leave the part
+  }
   function commit(z, tx, ty, tok) {
     if (tok !== ctok || !cam) return;
+    stopAnim(); clearTimeout(ctimer);
     cam.classList.add('instant'); cam.style.width = (W * s0 * z).toFixed(2) + 'px';
     cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)'; mark.style.setProperty('--z', 1); zc = z;
-    cam.style.willChange = 'auto'; void cam.offsetWidth; if (!RM.matches) cam.classList.remove('instant');
+    cam.style.willChange = 'auto';
     setHdz(z); host.dataset.crisp = '1';
   }
   function apply(c, instant) {
@@ -411,15 +434,21 @@
     clearTimeout(ctimer); dotR(z);
     mark.style.left = (c.x / W * 100) + '%'; mark.style.top = (c.y / H * 100) + '%';
     mark.classList.toggle('hidden', !c.mark);
-    if (instant || RM.matches || Math.abs(z - zc) < 1e-3 && !cam.style.transform) { commit(z, tx, ty, tok); }
+    var to = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (z / zc).toFixed(4) + ')';
+    if (instant || RM.matches || !cam.animate || Math.abs(z - zc) < 1e-3 && !cam.style.transform) { stopAnim(); commit(z, tx, ty, tok); }
     else {
+      // ZOOM-FIX-01: start from where the camera is on screen (mid-move included), end on time, then commit crisp
+      var o = onScreen(), from = o ? 'translate(' + o.tx.toFixed(1) + 'px,' + o.ty.toFixed(1) + 'px) scale(' + o.k.toFixed(4) + ')' : cam.style.transform || 'none';
+      stopAnim();
       // zooming in: swap to the crisp layer first; zooming out: swap back to the art after the move lands
       if (z > zc) setHdz(z);
-      cam.classList.remove('instant'); cam.style.willChange = 'transform'; host.dataset.crisp = '';
-      cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (z / zc).toFixed(4) + ')';
-      mark.style.setProperty('--z', z / zc);
-      var done = function (e) { if (e && e.target !== cam) return; cam.removeEventListener('transitionend', done); commit(z, tx, ty, tok); };
-      cam.addEventListener('transitionend', done); ctimer = setTimeout(done, 700);
+      cam.classList.add('instant'); cam.style.willChange = 'transform'; host.dataset.crisp = '';
+      cam.style.transform = to; mark.style.setProperty('--z', z / zc);
+      var a = cam.animate([{ transform: from }, { transform: to }], { duration: DUR, easing: EASE });
+      try { if (document.timeline && document.timeline.currentTime != null) a.startTime = document.timeline.currentTime; } catch (e) { /* old Safari: starts next frame */ }
+      anim = a; pend = { z: z, tx: tx, ty: ty, tok: tok, end: performance.now() + DUR };
+      a.onfinish = function () { if (anim === a) flush(true); };
+      ctimer = setTimeout(function () { if (anim === a) flush(true); }, DUR + 20);
     }
     if (c.mark && !RM.matches) { mark.classList.remove('ping'); void mark.offsetWidth; mark.classList.add('ping'); }
   }
@@ -439,7 +468,7 @@
   function live(x, y, z) {
     if (!cam || !host) return null; var v = host.querySelector('.cs-view'), vw = v.clientWidth, vh = v.clientHeight; if (!vw || !vh) return null;
     z = Math.max(ZMIN, Math.min(ZMAX, z)); var c = clampC(x, y, z), A = s0 * z;
-    cur = { x: c[0], y: c[1], z: z, mark: false }; ++ctok; clearTimeout(ctimer);
+    stopAnim(); cur = { x: c[0], y: c[1], z: z, mark: false }; ++ctok; clearTimeout(ctimer);
     var tx = axis(vw, BOX[0], BOX[2], A, c[0]), ty = axis(vh, BOX[1], BOX[3], A, c[1]);
     cam.classList.add('instant'); cam.style.willChange = 'transform'; host.dataset.crisp = '';
     cam.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (z / zc).toFixed(4) + ')';
@@ -530,5 +559,5 @@
   function lampState(id) { var e = host && host.querySelector('.cs-lp[data-lamp="' + id + '"]'); return e ? e.getAttribute('data-state') : null; }
   // UI-READ: the current reading as a chip on the bar, next to the zoomed spot (readout.js calls this; '' hides it)
   function reading(t, tone) { var r = host && host.querySelector('#cs-read'); if (!r) return; r.textContent = t || ''; r.className = 'cs-read' + (t ? '' : ' hidden') + (tone ? ' ' + tone : ''); }
-  window.GDPCarStage = { live: live, settle: settle, toCar: toCar, view: function () { return cur ? { x: cur.x, y: cur.y, z: cur.z, fit: s0, zmax: ZMAX } : null; }, clarity: function () { return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, spot: spot, picks: function () { return picks.slice(); }, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
+  window.GDPCarStage = { live: live, settle: settle, halt: halt, moving: function () { flush(); return !!pend; }, toCar: toCar, view: function () { flush(); return cur ? { x: cur.x, y: cur.y, z: cur.z, fit: s0, zmax: ZMAX } : null; }, clarity: function () { flush(); return { z: cur ? cur.z : 1, drawnAt: zc, fit: s0, dpr: dpr(), density: dens(cur ? cur.z : 1), hdz: host ? host.getAttribute('data-hdz') || '' : '', crisp: !!(host && host.dataset.crisp === '1'), threshold: HDZ }; }, setThreshold: function (t) { HDZ = +t || .6; if (cur) setHdz(cur.z); }, hd: function (on) { if (on !== undefined) hdSet(on); return !!(host && host.dataset.hd === '1'); }, setLook: setLook, lampState: lampState, look: function () { return look; }, setParts: setParts, nearest: nearest, within: within, zoom: function () { return cur ? cur.z : 1; }, pointOf: pointOf, spot: spot, picks: function () { return picks.slice(); }, mount: mount, focus: focus, overview: overview, resolve: resolve, reading: reading, LOC: LOC, ZONE: ZONE };
 })();

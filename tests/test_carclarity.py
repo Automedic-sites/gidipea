@@ -5,7 +5,7 @@
 import subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUB = os.path.join(ROOT, 'public'); PORT = 8831
+PUB = os.path.join(ROOT, 'public'); PORT = int(os.environ.get('GDP_PORT', '8831'))
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', PUB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1); B = f'http://localhost:{PORT}/sim-preview/'
 P = F = 0; errs = []

@@ -21,3 +21,6 @@
 .sheet-wrap:not(.trace-on){cursor:grab}
 .sheet-wrap.tp-drag{cursor:grabbing;user-select:none}
 #p-diagram .zoom .zb .btn{min-width:46px;min-height:46px}
+/* ZOOM-FIX-01 (2026-12-08): no Safari double-tap page zoom anywhere in the Shop Bay (quick taps on the job card or readout used to
+   zoom the whole page on iPad); pinch-zoom of the page outside the car stays for accessibility */
+html{touch-action:manipulation}
