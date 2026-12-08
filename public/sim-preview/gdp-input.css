@@ -31,27 +31,15 @@
 .gdp-ring-c.br { right: -11px; bottom: -11px; border-right-width: 3px; border-bottom-width: 3px; }
 .gdp-ring-small .gdp-ring-c { width: 8px; height: 8px; }
 
-/* label chip: which button to press (A / Enter) and, on a repair, "Hold to repair" */
-.gdp-ring-b {
-  position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--gdp-ink); color: var(--gdp-paper);
-  font: 700 12px/1.2 var(--sans, Inter, system-ui, sans-serif); box-shadow: 0 0 0 2px var(--gdp-paper), 0 4px 10px rgba(0, 0, 0, .3);
-}
-.gdp-ring-b:empty { display: none; }
-.gdp-ring-b > span { padding-right: 2px; }
-.gdp-ring-up .gdp-ring-b { top: auto; bottom: calc(100% + 10px); }
-.gdp-ring-b .gdp-kbd { background: var(--gdp-paper); color: var(--gdp-ink); border-color: var(--gdp-paper); }
-.gdp-ring-b .gdp-g { width: 20px; height: 20px; }
-.gdp-ring-b .gdp-g-b { fill: var(--gdp-paper); stroke: none; }
-.gdp-ring-b .gdp-g-t { fill: var(--gdp-ink); }
-.gdp-ring-b .gdp-g-s { stroke: var(--gdp-ink); }
+/* no button chip on the ring (UI QA 2026-12-07: it covered neighbouring controls); a hold-to-confirm control says so in the toast */
+.gdp-ring-b { display: none !important; }
 
 /* hold-to-confirm progress */
-.gdp-ring-h { position: absolute; right: -18px; top: -18px; width: 36px; height: 36px; display: none; transform: rotate(-90deg); }
+.gdp-ring-h { position: absolute; right: -20px; top: -20px; width: 40px; height: 40px; display: none; transform: rotate(-90deg); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+.gdp-ring-hl .gdp-ring-h { right: auto; left: -20px; }
 .gdp-ring-hold .gdp-ring-h { display: block; }
-.gdp-ring-ht { fill: var(--gdp-ink); stroke: var(--gdp-paper); stroke-width: 4; }
-.gdp-ring-hp { fill: none; stroke: var(--gdp-ring); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 94.25; stroke-dashoffset: 94.25; }
+.gdp-ring-ht { fill: var(--gdp-ink); stroke: var(--gdp-paper); stroke-width: 6; }
+.gdp-ring-hp { fill: none; stroke: var(--gdp-ring); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 94.25; stroke-dashoffset: 94.25; }
 .gdp-ring.gdp-holding { box-shadow: 0 0 0 2px var(--gdp-paper), 0 0 0 7px var(--gdp-ring), 0 0 0 9px var(--gdp-ink); }
 
 /* a press with nowhere to go: a short nudge in that direction */
@@ -74,7 +62,9 @@ html.gdp-in-nav .tp-grip, html.gdp-in-nav #cs-tip { display: none !important; }
 .gdp-g { display: inline-block; vertical-align: middle; flex: none; overflow: visible; }
 .gdp-g-b { fill: var(--gdp-ink); }
 .gdp-g-t { fill: var(--gdp-paper); font: 800 12px var(--sans, Inter, system-ui, sans-serif); }
-.gdp-g-sm { font-size: 8.5px; font-weight: 800; letter-spacing: .02em; }
+.gdp-g-sm { font-size: 9.6px; font-weight: 800; letter-spacing: .02em; }
+.gdp-g-xs { font-size: 9.4px; font-weight: 800; letter-spacing: -.02em; }
+.gdp-g-th { stroke-width: 1.1; opacity: .55; }
 .gdp-g-s { fill: none; stroke: var(--gdp-paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gdp-g-w { stroke-width: 2.6; }
 .gdp-g-bk { fill: var(--gdp-ink); }
@@ -113,16 +103,17 @@ html.gdp-in-nav .tp-grip, html.gdp-in-nav #cs-tip { display: none !important; }
 .gdp-map tbody tr { border-bottom: 1px solid var(--gdp-line); }
 .gdp-map tr.gdp-hg th { padding: 12px 6px 4px; text-align: left; font: 800 12px var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .08em; color: var(--mango-t, #B4430F); border-bottom: 0; }
 .gdp-map tr.gdp-hg { border-bottom: 0; }
-.gdp-map .gdp-pc .gdp-g { width: 26px; height: 26px; }
-.gdp-map .gdp-pc .gdp-g[viewBox$="30 24"] { width: 33px; }
-.gdp-map .gdp-pc .gdp-g[viewBox$="40 24"] { width: 43px; }
-.gdp-map .gdp-pc .gdp-g[viewBox$="44 24"] { width: 47px; }
+.gdp-map .gdp-pc .gdp-g { width: 30px; height: 30px; }
+.gdp-map .gdp-pc .gdp-g[viewBox$="30 24"] { width: 38px; }
+.gdp-map .gdp-pc .gdp-g[viewBox$="40 24"] { width: 50px; }
+.gdp-map .gdp-pc .gdp-g[viewBox$="44 24"] { width: 55px; }
 .gdp-or { margin: 0 4px; color: var(--gdp-mute); }
 .gdp-na { color: var(--gdp-mute); }
 .gdp-kc .gdp-kbd { margin: 1px 2px 1px 0; }
 .gdp-note { margin: 12px 0 4px; font-size: 13.5px; line-height: 1.45; color: var(--gdp-mute); }
 .gdp-note b { color: var(--gdp-ink); }
-.gdp-card-f { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* footer sticks to the bottom of the card, so the card opens at its top and the close button is always in view */
+.gdp-card-f { position: sticky; bottom: -16px; z-index: 1; display: flex; justify-content: flex-end; margin: 12px -20px -16px; padding: 10px 20px 16px; background: var(--gdp-card); border-top: 1px solid var(--gdp-line); }
 .gdp-card-f .btn, .gdp-mi { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; }
 .gdp-card-f .btn .gdp-g, .gdp-mi .gdp-g { width: 24px; height: 24px; }
 .gdp-menu-card { width: min(420px, 100%); }
@@ -137,19 +128,19 @@ html.gdp-in-nav .tp-grip, html.gdp-in-nav #cs-tip { display: none !important; }
 .gdp-sw:disabled { opacity: .7; }
 @media (max-width: 420px) {
   .gdp-card { padding: 16px 14px 12px; }
+  .gdp-card-f { bottom: -12px; margin: 10px -14px -12px; padding: 10px 14px 12px; }
   .gdp-card h2 { font-size: 19px; }
   .gdp-map { font-size: 13px; }
   .gdp-map tbody th[scope="row"] { white-space: normal; }
   .gdp-map td { padding: 5px 3px; }
-  .gdp-map .gdp-pc .gdp-g { width: 22px; height: 22px; }
-  .gdp-map .gdp-pc .gdp-g[viewBox$="30 24"] { width: 28px; }
+  .gdp-or { margin: 0 2px; }
   .gdp-kbd { min-width: 20px; padding: 1px 4px; font-size: 11px; }
 }
 
 /* ---------------------------------------------------------------- toast */
 .gdp-toast {
   position: fixed; left: 50%; bottom: calc(var(--gx-bottom, 0px) + 18px); z-index: 10002; transform: translate(-50%, 12px);
-  display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 24px)); box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 24px)); box-sizing: border-box;
   padding: 10px 14px 10px 10px; border-radius: var(--gx-r, 10px); background: var(--gdp-ink); color: var(--gdp-paper);
   font: 500 14px/1.4 var(--sans, Inter, system-ui, sans-serif); box-shadow: 0 0 0 2px var(--gdp-paper), 0 12px 28px -10px rgba(0, 0, 0, .6);
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s;

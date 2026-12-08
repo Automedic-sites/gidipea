@@ -11,7 +11,7 @@ fail=0
 busy=$(python3 -c "
 import socket
 out=[]
-for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802, 8807, 8815, 8817, 8831, 8833, 8835, 8837, 8823, 8841, 8851, 8853, 8855, 8857):
+for p in (8766, 8773, 8781, 8791, 8793, 8799, 8802, 8807, 8815, 8817, 8831, 8833, 8835, 8837, 8823, 8841, 8851, 8853, 8855, 8857, 8865):
     s=socket.socket(); s.settimeout(0.3)
     if s.connect_ex(('127.0.0.1', p)) == 0: out.append(str(p))
     s.close()
@@ -41,6 +41,7 @@ run python3 tests/test_uxinspect.py    # UX-INSPECT-02: labelled chips, one insp
 run python3 tests/test_carpaint.py     # CAR-PAINT-01: paint picker, HD + vector repaint, prefs synced, contrast (port 8855)
 run python3 tests/test_themes.py       # THEMES-01: 3 themes (?theme / founder switch / prefs), fonts, no purple, vector logo, contrast, no-diagram build guard (port 8857)
 run python3 tests/test_hotspots.py     # HOTSPOT-FIX-01: every hotspot on its part at every zoom / pan / HD swap; build matches the fault (port 8851)
+run python3 tests/test_gamepad.py     # GAMEPAD-01: pad-only + keyboard-only Apprentice job to the payout, focus never lost / trapped, controls card, 4 widths x 3 themes (port 8865)
 if [ "${1:-}" = "--full" ]; then
   for part in core fuse visual overhaul; do run python3 tests/test_game.py "$part"; done
   run python3 tests/test_pprobe.py

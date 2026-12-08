@@ -37,7 +37,7 @@
   // ------------------------------------------------------------------ state
   var mode = 'touch', padIdx = -1, padId = '', kind = 'xbox', subs = {}, holdSel = [], scopes = [], menuItems = [], labels = {};
   var cur = null, lastRect = null, lastScope = null, scopeMemo = [], ring = null, badge = null, toastEl = null, toastT = 0, frameOn = false;
-  var hold = null, prevBtn = [], prevAxes = [], rep = {}, panOn = false, zoomOn = 0, pollT = 0, helpKind = '';
+  var hold = null, holdSaid = null, prevBtn = [], prevAxes = [], rep = {}, panOn = false, zoomOn = 0, pollT = 0, helpKind = '';
   // standard mapping indices (W3C Gamepad "standard" layout)
   var B = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, SELECT: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 
@@ -66,9 +66,11 @@
   // ------------------------------------------------------------------ pad family + glyphs
   function detect(id) {
     id = String(id || '').toLowerCase();
-    if (/054c|playstation|dualshock|dualsense|wireless controller|ps[345]/.test(id)) return 'ps';
-    if (/057e|nintendo|pro controller|switch|joy-con/.test(id)) return 'switch';
+    // vendor ids and maker names first: "Xbox Wireless Controller" must not read as Sony's generic "Wireless Controller" name
     if (/045e|xbox|xinput|x-box|microsoft/.test(id)) return 'xbox';
+    if (/054c|playstation|dualshock|dualsense|ps[345]/.test(id)) return 'ps';
+    if (/057e|nintendo|pro controller|switch|joy-con/.test(id)) return 'switch';
+    if (/wireless controller/.test(id)) return 'ps';
     return 'generic';
   }
   var FAM = { xbox: 'Xbox-style controller', ps: 'PlayStation-style controller', 'switch': 'Switch-style controller', generic: 'Controller' };
@@ -103,7 +105,8 @@
       case 'LT': return shoulder('L', true, k); case 'RT': return shoulder('R', true, k);
       case 'DPAD': return svgw('<path d="M9 2.5h6v6.5h6.5v6H15v6.5H9V15H2.5V9H9z" class="gdp-g-b"/><path d="M12 5.2l1.8 2.3h-3.6zM12 18.8l1.8-2.3h-3.6zM5.2 12l2.3-1.8v3.6zM18.8 12l-2.3-1.8v3.6z" class="gdp-g-f"/>');
       case 'LS': case 'RS': case 'L3': case 'R3':
-        return svgw('<circle cx="12" cy="12" r="10.5" class="gdp-g-b"/><circle cx="12" cy="12" r="6.3" class="gdp-g-s"/><text x="12" y="15.4" text-anchor="middle" class="gdp-g-t gdp-g-sm">' + name.charAt(0) + '</text>' + (name.charAt(1) === '3' ? '<path d="M12 .9v2.6" class="gdp-g-s"/>' : ''));
+        // a stick: the full name (LS / RS, or L3 / R3 when it is pressed in) so it never reads as a single circled letter
+        return svgw('<circle cx="12" cy="12" r="11" class="gdp-g-b"/><text x="12" y="15.4" text-anchor="middle" class="gdp-g-t gdp-g-xs">' + name + '</text>' + (name.charAt(1) === '3' ? '<path d="M7 3.4h10" class="gdp-g-s gdp-g-th"/>' : ''));
       case 'START':
         if (k === 'switch') return svgw('<circle cx="12" cy="12" r="9.5" class="gdp-g-b"/><path d="M12 7.5v9M7.5 12h9" class="gdp-g-s gdp-g-w"/>');
         if (k === 'generic') return pill('START', 40);
@@ -168,17 +171,35 @@
     var prim, gap, ov, off;
     if (dir === 'down') { if (!(c.cy > a.cy + 2 && c.t > a.t + 2)) return null; prim = Math.max(0, c.t - a.b); gap = Math.max(0, c.l - a.r, a.l - c.r); ov = Math.min(c.r, a.r) - Math.max(c.l, a.l); off = Math.abs(c.cx - a.cx); }
     else if (dir === 'up') { if (!(c.cy < a.cy - 2 && c.b < a.b - 2)) return null; prim = Math.max(0, a.t - c.b); gap = Math.max(0, c.l - a.r, a.l - c.r); ov = Math.min(c.r, a.r) - Math.max(c.l, a.l); off = Math.abs(c.cx - a.cx); }
+    // left / right stay in the row band: nothing more than ~one screen-row (160 px) above or below, so Right never jumps from a
+    // panel up into the car stage or the HUD just because nothing else is further right
+    else if ((dir === 'right' || dir === 'left') && Math.max(0, c.t - a.b, a.t - c.b) > 160) return null;
     else if (dir === 'right') { if (!(c.cx > a.cx + 2 && c.l > a.l + 2)) return null; prim = Math.max(0, c.l - a.r); gap = Math.max(0, c.t - a.b, a.t - c.b); ov = Math.min(c.b, a.b) - Math.max(c.t, a.t); off = Math.abs(c.cy - a.cy); }
     else { if (!(c.cx < a.cx - 2 && c.r < a.r - 2)) return null; prim = Math.max(0, a.l - c.r); gap = Math.max(0, c.t - a.b, a.t - c.b); ov = Math.min(c.b, a.b) - Math.max(c.t, a.t); off = Math.abs(c.cy - a.cy); }
     return prim + gap * 3 + off * 0.15 - (ov > 0 ? Math.min(ov, 40) * 0.25 : 0);
   }
   function move(dir) {
     if (!valid(cur)) { ensureFocus(true); if (cur) return cur; }
-    var a = cur ? R(cur) : lastRect, list = candidates(), best = null, bs = Infinity;
+    var a = cur ? R(cur) : lastRect, list = candidates(), best = null, bs = Infinity, alt = null, as = Infinity;
     if (!a) { setFocus(primary(list)); return cur; }
-    list.forEach(function (el) { if (el === cur || (cur && (el.contains(cur) || cur.contains(el)))) return; var s = score(a, R(el), dir); if (s != null && s < bs) { bs = s; best = el; } });
+    // two layers: the page that scrolls, and the bars fixed over it (tool tray, next action, readout window). A move stays in its own
+    // layer while that layer has something in that direction, so Down walks the page to its end instead of jumping to a bar that
+    // happens to float over the bottom of the screen (X / B jump to the tray any time).
+    var lay = cur ? fixedLayer(cur) : false, memoF = new Map();
+    list.forEach(function (el) {
+      if (el === cur || (cur && (el.contains(cur) || cur.contains(el)))) return; var s = score(a, R(el), dir); if (s == null) return;
+      if (fixedLayer(el, memoF) === lay) { if (s < bs) { bs = s; best = el; } } else if (s < as) { as = s; alt = el; }
+    });
+    best = best || alt;
     if (best) setFocus(best); else bump(dir);
     return cur;
+  }
+  function fixedLayer(el, memo) {
+    for (var e = el; e && e !== doc.body && e.nodeType === 1; e = e.parentElement) {
+      if (memo && memo.has(e)) { var v = memo.get(e); if (memo) memo.set(el, v); return v; }
+      if (e instanceof Element && root.getComputedStyle(e).position === 'fixed') { if (memo) memo.set(el, true); return true; }
+    }
+    if (memo) memo.set(el, false); return false;
   }
   function primary(list) {
     list = list || candidates(); var sc = scopeEl(), d = scopeDef(sc), pick = null;
@@ -206,6 +227,7 @@
     if (!el) return;
     var stage = el.closest('.cs-view');
     var tgt = stage || el;
+    if (el.closest('.gdp-card-f, [data-gdp-fixed]')) return; // sticky / fixed: already in view (scrollIntoView would still scroll the card)
     if (!stage) { try { tgt.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old */ } }
     var sc = scopeEl(); if (sc !== doc.body && root.getComputedStyle(sc).position === 'fixed') return; // dialogs scroll themselves
     var r = tgt.getBoundingClientRect(), I = insets(), fixed = tgt.closest('#tray, #hud, #gx-next, .gx-next, [data-gdp-fixed]');
@@ -218,13 +240,22 @@
   function setFocus(el, opt) {
     if (!el) return; cur = el;
     if (!el.matches(BASE) || el.getAttribute('tabindex') == null && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) { if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); el.setAttribute('data-gdp-ti', ''); } }
-    try { el.focus({ preventScroll: true }); } catch (e) { /* svg in old browsers */ }
+    // a text field gets the ring but not the caret: arrows / W A S D keep moving, A / Enter starts typing, Esc leaves the field
+    if (typing(el)) { var ae = doc.activeElement; if (ae && ae !== doc.body && ae !== el && ae.blur) ae.blur(); else if (ae === el && opt && opt.keepCaret) { /* typing */ } else if (ae === el) el.blur(); }
+    else { try { el.focus({ preventScroll: true }); } catch (e) { /* svg in old browsers */ } }
     if (!opt || opt.scroll !== false) reveal(el);
     lastRect = R(el); placeRing();
     var s = scopeEl(); memo(s, el);
   }
   function memo(s, el) { for (var i = 0; i < scopeMemo.length; i++) if (scopeMemo[i][0] === s) { scopeMemo[i][1] = el; return; } scopeMemo.push([s, el]); if (scopeMemo.length > 12) scopeMemo.shift(); }
   function recall(s) { for (var i = 0; i < scopeMemo.length; i++) if (scopeMemo[i][0] === s) return scopeMemo[i][1]; return null; }
+  var TWIN = ['data-tp', 'data-id', 'data-part', 'data-pt', 'data-sys', 'data-sheet', 'data-st', 'data-lvl', 'data-cat', 'data-act', 'data-c', 'data-tool', 'data-box', 'data-gdp-mi', 'data-gdp-kind'];
+  function twin(old, list) {
+    if (old.id) { var byId = doc.getElementById(old.id); if (byId && list.indexOf(byId) >= 0) return byId; }
+    var keys = TWIN.filter(function (k) { return old.hasAttribute && old.hasAttribute(k); }); if (!keys.length) return null;
+    for (var i = 0; i < list.length; i++) { var c = list[i]; if (c.tagName === old.tagName && keys.every(function (k) { return c.getAttribute(k) === old.getAttribute(k); })) return c; }
+    return null;
+  }
   function ensureFocus(force) {
     var sc = scopeEl(), changed = sc !== lastScope; lastScope = sc;
     if (!force && !changed && valid(cur)) return;
@@ -232,7 +263,8 @@
     if (changed) { var m = recall(sc); if (valid(m)) { setFocus(m); return; } }
     var list = candidates(), pick = null;
     var lostScreen = cur && cur.closest && (!cur.isConnected || (cur.closest('main.screen') && cur.closest('main.screen').classList.contains('hidden')));
-    if (!changed && !lostScreen && lastRect) pick = nearest(list.filter(inView), lastRect) || nearest(list, lastRect);
+    if (cur && !cur.isConnected) pick = twin(cur, list); // the same control, re-rendered (lists, chips, tabs redraw on every pick)
+    if (!pick && !changed && !lostScreen && lastRect) pick = nearest(list.filter(inView), lastRect) || nearest(list, lastRect);
     if (!pick) pick = primary(list);
     if (pick) setFocus(pick); else { cur = null; hideRing(); }
   }
@@ -247,13 +279,23 @@
   function placeRing() {
     if (mode === 'touch' || !cur) { hideRing(); return; }
     mkRing(); var r = cur.getBoundingClientRect(), p = r.width < 30 || r.height < 30 ? 5 : 4;
-    ring.style.transform = 'translate(' + Math.round(r.left - p) + 'px,' + Math.round(r.top - p) + 'px)';
-    ring.style.width = Math.round(r.width + p * 2) + 'px'; ring.style.height = Math.round(r.height + p * 2) + 'px';
+    // kept inside the screen (its halo is 7 px wide), so a control flush with an edge still shows the whole ring
+    var W = root.innerWidth, H = root.innerHeight, x0 = Math.max(9, r.left - p), y0 = Math.max(9, r.top - p), x1 = Math.min(W - 9, r.right + p), y1 = Math.min(H - 9, r.bottom + p);
+    if (x1 - x0 < 12) { x0 = r.left - p; x1 = r.right + p; } if (y1 - y0 < 12) { y0 = r.top - p; y1 = r.bottom + p; }
+    ring.style.transform = 'translate(' + Math.round(x0) + 'px,' + Math.round(y0) + 'px)';
+    ring.style.width = Math.round(x1 - x0) + 'px'; ring.style.height = Math.round(y1 - y0) + 'px';
     ring.classList.add('on'); ring.classList.toggle('gdp-ring-small', r.width < 60 || r.height < 30);
-    var hs = holdOf(cur), want = (mode === 'pad' ? glyph('A') : keycap('Enter')) + (hs ? '<span>' + esc(hs.label || 'Hold to confirm') + '</span>' : '');
+    // UI QA (2026-12-07): no button chip on every ring (it sat on neighbouring controls / text). A hold-to-confirm control says so
+    // once in the toast strip above the tray, and its ring carries the hold progress dial; the controls card explains the rest.
+    var hs = holdOf(cur), want = hs ? (mode === 'pad' ? glyph('A') : keycap('Enter')) + '<span>' + esc(hs.label || 'Hold to confirm') + '</span>' : '';
     if (badge.getAttribute('data-k') !== want) { badge.innerHTML = want; badge.setAttribute('data-k', want); }
-    ring.classList.toggle('gdp-ring-hold', !!hs);
-    var up = r.bottom + 30 > root.innerHeight; ring.classList.toggle('gdp-ring-up', up);
+    if (hs && holdSaid !== cur) { holdSaid = cur; toast(want, 3200); } else if (!hs) holdSaid = null;
+    ring.classList.toggle('gdp-ring-hold', !!hs); ring.classList.toggle('gdp-ring-hl', r.right + 26 > root.innerWidth); // hold dial on the left corner at the screen edge
+    // label chip under the ring; beside it (left) when there is no room below (screen edge, or the bottom of the open dialog), so it
+    // never sits on the dialog's text; above it only when there is no room on the left either
+    var sc = scopeEl(), lim = root.innerHeight; if (sc !== doc.body) lim = Math.min(lim, sc.getBoundingClientRect().bottom); var sr = sc !== doc.body ? sc.firstElementChild || sc : null; if (sr && sr !== sc) lim = Math.min(lim, sr.getBoundingClientRect().bottom);
+    var noRoom = r.bottom + 36 > lim, side = noRoom && r.left > 96, up = noRoom && !side;
+    ring.classList.toggle('gdp-ring-side', side); ring.classList.toggle('gdp-ring-up', up);
   }
   function hideRing() { if (ring) ring.classList.remove('on'); }
   function bump(dir) { if (!ring || RM.matches) return; ring.setAttribute('data-bump', dir); ring.classList.remove('gdp-bump'); void ring.offsetWidth; ring.classList.add('gdp-bump'); }
@@ -483,7 +525,9 @@
   var KEYS = { ArrowUp: ['nav', 'up'], ArrowDown: ['nav', 'down'], ArrowLeft: ['nav', 'left'], ArrowRight: ['nav', 'right'],
     w: ['nav', 'up'], s: ['nav', 'down'], a: ['nav', 'left'], d: ['nav', 'right'],
     t: ['tools'], i: ['info'], q: ['prev'], e: ['next'], '-': ['zoom', -1], _: ['zoom', -1], '=': ['zoom', 1], '+': ['zoom', 1], m: ['menu'], h: ['help'], '?': ['help'], r: ['recenter'] };
-  var NATIVE_ARROWS = ['[data-dial]', '[data-sf]'];
+  // controls that already use the arrows themselves (the meter dial; the Car | Wiring | Tools switch, left / right only). Buttons only:
+  // body[data-sf] also exists (section-focus.js), so a bare [data-sf] would swallow left / right on the whole page. W A S D still move on.
+  var NATIVE_ARROWS = ['button[data-dial]', 'button[data-sf]'];
   function typing(t) { return t && (t.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset)$/.test(t.type) || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
   function keydown(e) {
     var t = e.target, k = e.key;
@@ -513,7 +557,7 @@
       return;
     }
     var m = KEYS[kk] || KEYS[k]; if (!m) return;
-    if (m[0] === 'nav' && /^Arrow/.test(k)) { for (var i = 0; i < NATIVE_ARROWS.length; i++) if (t && t.closest && t.closest(NATIVE_ARROWS[i])) { if (!(NATIVE_ARROWS[i] === '[data-sf]' && (k === 'ArrowUp' || k === 'ArrowDown'))) return; } }
+    if (m[0] === 'nav' && /^Arrow/.test(k)) { for (var i = 0; i < NATIVE_ARROWS.length; i++) if (t && t.closest && t.closest(NATIVE_ARROWS[i])) { if (!(NATIVE_ARROWS[i] === 'button[data-sf]' && (k === 'ArrowUp' || k === 'ArrowDown'))) return; } }
     if (e.shiftKey && m[0] === 'nav') return;
     e.preventDefault(); setMode('key');
     if (m[0] === 'nav') emit('nav', { dir: m[1], source: 'key' });

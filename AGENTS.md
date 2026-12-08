@@ -78,6 +78,8 @@ public/                   EVERYTHING the website serves (this folder is what get
     touch-pan.css / .js   TOUCH-PAN-01: the car view owns touch (drag pans, pinch zooms, double-tap, 46 px recenter, clamp, iOS no-bounce); mouse drag + wheel
     section-focus.css/.js SECTION-FOCUS-01: Car | Wiring | Tools | Both view switch (46 px), the chosen section full width / height, session memory
     tool-shape.css / .js  TOOL-SHAPE-01 + TOOL-NAMES-01: real tool silhouettes (SVG clip paths + shaped shadows), tray silhouettes, Gidipea tool names
+    gdp-input.js / .css   GAMEPAD-01: controller + keyboard input layer (Gamepad API, spatial focus ring, hold-to-confirm, controls card,
+                          Start menu, rumble pref, glyphs); gdp-input-shopbay.js binds the Shop Bay. Loaded LAST. Map + API: CONTROLLER.md
     brand-filter.js       TOOL-NAMES-01: rewrites real brand names in engine / data text on screen (loaded first; data files unchanged)
     hd.css                HD-3D-01: HD art mode for the car stage (generated, illustrative art in img/hd/; vector car one tap away via the HD toggle)
     diagram-tools.js      DIA-01: wiring diagram pinch / double-tap zoom, wire highlight (car-data colour + function),
@@ -118,6 +120,7 @@ tests/                    browser tests (Python + Playwright). Output goes to te
   test_sync.py            SIGNIN-SYNC-01: header Sign in at tablet widths, Shop Bay account chip, sync end to end with a fake Firebase (port 8841)
   test_sync_merge.js      SIGNIN-SYNC-01: node unit test of the progress merge (node tests/test_sync_merge.js)
   test_hd.py              HD-3D-01: HD art on by default, toggle + memory, engine sprite per build, symptoms on top, image-fail fallback (port 8815)
+  test_gamepad.py         GAMEPAD-01: pad-only + keyboard-only job to the payout, focus never lost / trapped, controls card, 4 widths x 3 themes (port 8865)
   shots.py                screenshot helper (python3 tests/shots.py after)
 tools/hd-art/             how the HD car art was made (render, key, weight, shots, 3D attempt); not served
 scripts/

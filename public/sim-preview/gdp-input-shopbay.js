@@ -215,6 +215,19 @@
     return false;
   });
 
+  // ---------------------------------------------------------------- repair steps: the ring follows the flow 1 -> 2 -> 3 -> repair
+  // (with a controller or keys only; touch is untouched). Category -> its system chips (or the list); part -> its action chips;
+  // action -> the repair button, so a pad player never has to hunt for the next step under the tray.
+  document.addEventListener('click', function (e) {
+    if (I.mode() === 'touch' || !e.target.closest) return;
+    var next = null;
+    if (e.target.closest('#r-cats .cat')) next = function () { return document.querySelector('#r-sys .chip.on') || document.querySelector('#r-list .ck'); };
+    else if (e.target.closest('#r-list .ck')) next = function () { return document.querySelector('#r-acts .chip.on') || document.querySelector('#r-acts .chip'); };
+    else if (e.target.closest('#r-acts .chip')) next = function () { var b = $('b-repair'); return b && !b.disabled ? b : null; };
+    if (!next) return;
+    later(function () { var el = next(); if (el && shown(el)) I.focus(el); }, 140);
+  }, true); // capture: the game re-renders these lists in its own click handler, so read the target before it is replaced
+
   // ---------------------------------------------------------------- rumble when the comeback card opens
   var cb = $('ov-comeback');
   if (cb && window.MutationObserver) {
