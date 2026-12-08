@@ -748,6 +748,7 @@
     if (window.GDPDiagram && window.GDPDiagram.wireTap(inQV ? $('qv-sheet') : $('sheet'), t)) return; // DIA-01: a wire lights its whole circuit
     var g = t.closest('g[data-connector], g[data-fuse]');
     if (g) { var id = g.getAttribute('data-connector') || g.getAttribute('data-fuse'); if (id) jumpToProbe(id); }
+    else if (window.GDPWiring) window.GDPWiring.clearSoon(inQV ? $('qv-sheet') : $('sheet')); // WIRING-TRACE-01: tap empty space clears
   }
   function jumpToProbe(part, pt) {
     if (!partInfo(part)) { say('That one has no connector face to probe yet. Use the Multimeter list.'); return; }

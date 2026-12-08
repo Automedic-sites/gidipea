@@ -121,15 +121,18 @@ with sync_playwright() as pw:
               return [s0, parseFloat(document.querySelector('#sheet svg').style.width), t.tagName]; })()""")
             ck(f'{tag} double-tap zooms in', dbl[1] > dbl[0] * 1.5, dbl)
             pg.click('#z-fit'); pg.wait_for_timeout(100)
-        # wire highlight: tap a wire, its whole circuit lights up, the bar shows id + colour + function from the car data
-        wire = pg.evaluate("""(()=>{const h=document.querySelector('#sheet path.wire-hit'); if(!h) return null; const cid=h.getAttribute('data-circuit').split(/\\s+/)[0];
+        # wire highlight: tap a wire, its whole circuit lights up (WIRING-TRACE-01: the whole electrical net it belongs to, i.e. every circuit id
+        # joined to it through fuses / splices / grounds per the car data), the bar shows id + colour + function from the car data
+        wire = pg.evaluate("""(()=>{const h=document.querySelector('#sheet path.wire-hit'); if(!h) return null; const cids=h.getAttribute('data-circuit').split(/\\s+/), cid=cids[0];
+              const M=window.GDPWiring&&GDPWiring.model(document.querySelector('#sheet svg').getAttribute('data-config')); const net=new Set();
+              cids.forEach(c=>{ if(M&&M.netOf[c]) M.nets[M.netOf[c]].circuits.forEach(x=>net.add(x)); else net.add(c); });
               h.dispatchEvent(new MouseEvent('click',{bubbles:true})); const lit=document.querySelectorAll('#sheet path.wire-hl').length;
-              const same=[...document.querySelectorAll('#sheet path[data-circuit]:not(.wire-hit)')].filter(p=>p.getAttribute('data-circuit').split(/\\s+/).includes(cid)).length;
-              return {cid, lit, same, bar: document.getElementById('dz-info').textContent, hidden: document.getElementById('dz-info').classList.contains('hidden')}; })()""")
+              const same=[...document.querySelectorAll('#sheet path[data-circuit]:not(.wire-hit)')].filter(p=>p.getAttribute('data-circuit').split(/\\s+/).some(c=>net.has(c))).length;
+              return {cid, net: net.size, lit, same, bar: document.getElementById('dz-info').textContent, hidden: document.getElementById('dz-info').classList.contains('hidden')}; })()""")
         car = json.load(open(os.path.join(PUB, 'sim-preview', 'data', 'gidipea-car.json')))
         cc = {c['id']: c for c in car['circuits']}
         ok = wire and wire['lit'] == wire['same'] and wire['lit'] > 0 and not wire['hidden'] and wire['cid'] in wire['bar'] and cc[wire['cid']]['color'] in wire['bar'] and cc[wire['cid']]['function'] in wire['bar']
-        ck(f'{tag} tap a wire lights its whole circuit, bar = car-data colour + function', ok, wire)
+        ck(f'{tag} tap a wire lights its whole circuit (whole net), bar = car-data colour + function', ok, wire)
         pg.evaluate("document.querySelector('#dz-info .dz-x').click()")
         ck(f'{tag} Clear removes the highlight', pg.evaluate("!document.querySelector('#sheet .wire-hl') && document.getElementById('dz-info').classList.contains('hidden')"))
         if lay == 'tabletP' or (lay == 'desk' and w == 1440):

@@ -34,6 +34,7 @@
   function circuitsOf(el) { return (el.getAttribute('data-circuit') || '').split(/\s+/).filter(Boolean); }
   function highlight(box, cid) {
     box = box || sheetBox; if (!box) return 0;
+    if (window.GDPWiring) return window.GDPWiring.show(box, cid ? String(cid).split(/\s+/) : [], 'net', cfg && cfg.circuitInfo); // WIRING-TRACE-01: the whole net
     var n = 0; box.querySelectorAll('.wire-hl').forEach(function (x) { x.classList.remove('wire-hl'); });
     if (cid) box.querySelectorAll('path[data-circuit]:not(.wire-hit), line[data-circuit]').forEach(function (p) { if (circuitsOf(p).indexOf(cid) >= 0) { p.classList.add('wire-hl'); n++; } });
     box.classList.toggle('has-hl', !!cid && n > 0); box.dataset.hl = cid || '';
@@ -54,12 +55,14 @@
   function wireTap(box, el) {
     var w = el && el.closest && el.closest('[data-circuit]'); if (!w) return false;
     var cid = circuitsOf(w)[0]; if (!cid) return false;
+    if (window.GDPWiring) { window.GDPWiring.tap(box, circuitsOf(w), cfg && cfg.circuitInfo); return true; } // WIRING-TRACE-01: net -> full path -> off
     highlight(box, box.dataset.hl === cid ? null : cid); return true;
   }
 
   // ---- after a sheet loads: fat invisible hit lines under every wire, pen marks for this sheet, legibility class
   function decorate(box, key) {
     var svg = svgOf(box); if (!svg) return;
+    if (window.GDPWiring) window.GDPWiring.annotate(box); // WIRING-TRACE-01: tag junction risers / ground symbols / inline chevrons first
     svg.querySelectorAll('path[data-circuit], line[data-circuit]').forEach(function (p) {
       if (p.classList.contains('wire-hit')) return;
       var h = p.cloneNode(false); h.setAttribute('class', 'wire-hit'); h.setAttribute('stroke', 'transparent'); h.setAttribute('stroke-width', '14'); h.setAttribute('fill', 'none'); h.removeAttribute('stroke-dasharray');
@@ -67,6 +70,7 @@
     });
     if (box === sheetBox) { sheetKey = key || ''; redrawMarks(); legible(); highlight(box, null); }
     else highlight(box, null);
+    if (window.GDPWiring) window.GDPWiring.keys(box, cfg && cfg.circuitInfo); // WIRING-TRACE-01: one tab stop per circuit
   }
 
   // ---- pen marks
@@ -141,12 +145,12 @@
   }
   // double-tap (finger or pen) zooms in 2x at the spot, or back to Fit when already zoomed in. Not on a test point / pin / part (those measure).
   function dbl(e) {
-    var now = Date.now(), hit = e.target && e.target.closest && e.target.closest('[data-tp],[data-pin],.part-hit');
+    var now = Date.now(), hit = e.target && e.target.closest && e.target.closest('[data-tp],[data-pin],.part-hit,.wire-hit'); // WIRING-TRACE-01: a 2nd tap on a wire = full path, not zoom
     if (hit) { lastTap = null; return; }
     if (lastTap && now - lastTap.t < 320 && Math.abs(e.clientX - lastTap.x) < 28 && Math.abs(e.clientY - lastTap.y) < 28) { lastTap = null; toggleZoom(e.clientX, e.clientY); return; }
     lastTap = { t: now, x: e.clientX, y: e.clientY };
   }
-  function toggleZoom(x, y) { var f = fitScale(), s = scale(); if (s < f * 1.6) zoomAt(Math.min(3, Math.max(f * 2.2, 0.9)), x, y); else { cfg.fit(); legible(); } }
+  function toggleZoom(x, y) { if (window.GDPWiring) window.GDPWiring.cancelClear(); var f = fitScale(), s = scale(); if (s < f * 1.6) zoomAt(Math.min(3, Math.max(f * 2.2, 0.9)), x, y); else { cfg.fit(); legible(); } }
   function hover(e) {
     if (!tip) return;
     var el = e.target && e.target.closest && e.target.closest('[data-tp],[data-pin],g[data-connector],g[data-fuse],[data-circuit]');
@@ -171,7 +175,7 @@
     wrap.addEventListener('pointerup', onUp); wrap.addEventListener('pointercancel', onUp);
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch' && tip) tip.classList.add('hidden'); });
     wrap.addEventListener('click', function (e) { if (Date.now() - justDrew < 400) { e.stopPropagation(); e.preventDefault(); } }, true); // a pen stroke is not a tap
-    wrap.addEventListener('dblclick', function (e) { if (e.target.closest('[data-tp],[data-pin],.part-hit')) return; e.preventDefault(); toggleZoom(e.clientX, e.clientY); });
+    wrap.addEventListener('dblclick', function (e) { if (e.target.closest('[data-tp],[data-pin],.part-hit')) return; e.preventDefault(); if (e.target.closest('.wire-hit')) return; toggleZoom(e.clientX, e.clientY); });
     wrap.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(scale() * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, { passive: false });
     // iPadOS Safari: Apple Pencil arrives as touches with touchType "stylus"; in Mark mode keep them from scrolling the sheet
     wrap.addEventListener('touchstart', function (e) { if (!wrap.classList.contains('trace-on')) return; for (var i = 0; i < e.touches.length; i++) if (e.touches[i].touchType === 'stylus') { e.preventDefault(); return; } }, { passive: false });

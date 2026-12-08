@@ -1,0 +1,50 @@
+/* Gidipea Shop Bay: wiring circuit trace styles (WIRING-TRACE-01, 2026-12-07). Loaded after themes.css.
+   Used by wiring-trace.js on #sheet (Wiring tool) and #qv-sheet (quick view).
+   Lit = Go Mango, thicker stroke + glow (the tapped wire thickest); Full path extras = dashed (a pattern, so colour is not the only cue);
+   everything else dims. Strokes are non-scaling, so the highlight reads the same at every zoom. */
+
+/* lit wires: <path> and <line> (DIA-01 only styled path, so vertical risers never lit) */
+.wt-on svg .wire-hl{stroke:#E85920!important;stroke-width:4.5px!important;vector-effect:non-scaling-stroke;stroke-dasharray:none;opacity:1!important;
+  filter:drop-shadow(0 0 2.5px rgba(232,89,32,.65))}
+.wt-on svg .wire-hl.wt-tap{stroke-width:6.5px!important}
+.wt-on svg .wire-hl.wt-path,.wt-on svg .wt-feed{stroke:#B4430F!important;stroke-width:4px!important;vector-effect:non-scaling-stroke;stroke-dasharray:10 6!important;opacity:1!important;filter:none}
+.wt-on svg path.wire-hl.wt-join[d*="V"]{stroke-width:3px!important} /* ground symbol bars stay a symbol */
+
+/* everything else steps back */
+.wt-on.has-hl svg > path:not(.wire-hl):not(.wire-hit):not(.wt-feed),
+.wt-on.has-hl svg > line:not(.wire-hl):not(.wt-feed),
+.wt-on.has-hl svg > circle{opacity:.22}
+.wt-on.has-hl svg > text:not(.wt-lab){opacity:.5}
+.wt-on.has-hl svg > g[data-component]:not(.wt-dev),.wt-on.has-hl svg > g[data-module]:not(.wt-dev),
+.wt-on.has-hl svg > g[data-relay]:not(.wt-dev),.wt-on.has-hl svg > g[data-fuse]:not(.wt-dev){opacity:.45}
+.wt-on svg > *{transition:opacity .16s ease-out}
+
+/* terminals at the ends of the net */
+.wt-on svg rect.wt-pin{fill:#E85920!important;stroke:#16181B!important;stroke-width:1.6px;transform-box:fill-box;transform-origin:center;transform:scale(1.7)}
+.wt-on svg .wt-dev > rect:first-of-type{stroke:#E85920!important;stroke-width:2.6px!important}
+.wt-on svg text.wt-lab{font-weight:800}
+
+/* keyboard: one tab stop per circuit */
+svg .wire-hit:focus{outline:none}
+svg .wire-hit:focus-visible{stroke:rgba(47,111,219,.42)!important}
+
+/* info chip (the DIA-01 bar, grown) */
+.dz-info.wt-chip,.dz-info:has(.wt-row1){display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 8px 8px 12px}
+.dz-info .wt-row1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.dz-info .wt-ft,.dz-info .wt-net,.dz-info .wt-pins{font-size:12.5px;line-height:1.45;color:#E4E1DB;overflow-wrap:anywhere}
+.dz-info .wt-ft b{font:700 13px var(--mono);color:#F6F3EE}
+.dz-info .wt-k{font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#A9ADB3;margin-right:4px}
+.dz-info .wt-pins code{font:600 12px var(--mono);background:#2A2E34;color:#F6F3EE;border-radius:5px;padding:1px 5px;margin:1px 2px 1px 0;display:inline-block}
+.dz-info .wt-off,.dz-info .wt-more{color:#A9ADB3}
+.dz-info .wt-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:2px}
+.dz-info .wt-act .dz-n{margin-right:auto}
+.dz-info .wt-key{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--sans);color:#C9CCD1}
+.dz-info .wt-sw{display:inline-block;width:20px;height:0;border-top:4px solid #E85920;margin-left:4px}
+.dz-info .wt-sw.d{border-top:4px dashed #FF8A50}
+.dz-info .dz-x,.dz-info .wt-full-b{min-height:46px;min-width:46px;padding:0 14px;border-radius:9px;font:700 13px var(--sans);cursor:pointer}
+.dz-info .wt-full-b{border:1.5px solid #E85920;background:transparent;color:#FFB27F}
+.dz-info .wt-full-b[aria-pressed="true"]{background:#E85920;color:#fff}
+.dz-info .dz-x:focus-visible,.dz-info .wt-full-b:focus-visible{outline:3px solid #7FB2FF;outline-offset:2px}
+.dz-info .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion: reduce){ .wt-on svg > *{transition:none} }
