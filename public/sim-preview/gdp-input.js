@@ -187,6 +187,8 @@
       var pref = ['#gx-next', '[autofocus]', '.btn.go:not(:disabled)', '.btn.huge', '.btn'];
       for (var i = 0; i < pref.length && !pick; i++) { for (var j = 0; j < list.length; j++) if (list[j].matches(pref[i]) && inView(list[j])) { pick = list[j]; break; } }
     }
+    // the screen's main action below the fold (e.g. Next customer on a phone) beats whatever small control happens to be in view
+    if (!pick) for (var m = 0; m < list.length; m++) if (list[m].matches('.btn.go:not(:disabled), .btn.huge:not(:disabled)')) { pick = list[m]; break; }
     if (!pick) for (var k = 0; k < list.length; k++) if (inView(list[k])) { pick = list[k]; break; }
     return pick || list[0] || null;
   }
