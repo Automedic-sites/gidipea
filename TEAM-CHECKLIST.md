@@ -376,6 +376,10 @@ From human-review/FERRARI-CRITIQUE.md (master-technician play-through). Each ite
   - What: design an invented-brand Gidipea oscilloscope tool (traditional handheld scope silhouette, live waveform canvas, V/div, time/div, trigger; no real brand names), plus waveform-based jobs (injector, ignition, CKP/CMP, PWM).
   - Depends on: TOOL-SHAPE-01, TOOL-NAMES-01; PWM-01 for the PWM jobs.
 
+- [ ] **MECH-TESTS-01 · Mech Bay: hands-on mechanical tests** · Status: in progress · Owner: Hark (branch `role/mechtests`, worktree `../gidipea-mech`) · P2 (founder, 2026-12-07)
+  - What: a Mech Bay (opened with `?mech=1`, like the Signal Bay's `?signal=1`) for hands-on tests the main fault engine does not model: smoke machine (EVAP / intake / exhaust ahead of the O2 sensor), cooling system pressure test + cap test, combustion leak (block) test, cylinder leak-down, charging system (rest / charging volts, voltage drop, ripple, amp clamp, belt), wobble and play (12-6 / 3-9, brake held, tie rods, ball joint, bearing, CV, links, mounts, pulleys). Invented Gidipea tool names only; every number sourced or labelled design / generated / 'per service info'.
+  - Files: vehicle/engine/gdp-mech-engine.js + mech-jobs.json (served copies in public/sim-preview/), public/sim-preview/mech-bay.js/.css, tests/test_mech_engine.js, tests/test_mech_bay.py, docs/SOURCES-MECH.md.
+
 - [ ] **JOB-01 · Drivetrain Shop Bay jobs (ABS wheel-speed sensor)** · Status: todo · Owner: · P2
   - What: Shop Bay jobs so the Drivetrain lesson quests (GDP-DRV-101..103) get a "Prove it" step. Most realistic first job: an ABS wheel-speed sensor circuit fault (car data already has WSS-LF/RF/LR/RR components, BRK circuits, and the sourced WSS-1 expected values).
   - Files: vehicle/gen_car.py (test points for BRK), vehicle/engine/fault-templates.json and gdp-fault-engine.js (template + monitor + codes), vehicle/gen_svg.py (BRK sheet, see SVG-03), then scripts/sync-engine.sh; public/gdp-player.js (PRACTICE entries for GDP-DRV-*); sim.js (system names).
