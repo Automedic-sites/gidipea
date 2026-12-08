@@ -93,7 +93,7 @@
         'cool:inspect': [
           { id: 'upper_hose', label: 'Upper radiator hose', x: 42, y: 14 }, { id: 'lower_hose', label: 'Lower radiator hose', x: 64, y: 16 },
           { id: 'radiator', label: 'Radiator end tank', x: 14, y: 8 }, { id: 'water_pump', label: 'Water pump weep hole', x: two ? 50 : 30, y: 22 },
-          { id: 'heater_hoses', label: 'Heater hoses at the firewall', x: 60, y: 46 }, { id: 'tstat_housing', label: 'Thermostat housing', x: 50, y: 26 }]
+          { id: 'heater_hoses', label: 'Heater hoses at the firewall', x: 60, y: 46 }, { id: 'tstat_housing', label: 'Thermostat housing', x: two ? 66 : 50, y: two ? 32 : 26 }]
       };
       return {};
     }
