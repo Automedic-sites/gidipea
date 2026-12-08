@@ -192,6 +192,9 @@ body.mkb-open{overflow:hidden}
 /* plan-view car */
 .mkb-plan{max-width:380px;margin:0 auto}
 .mkb-plansvg{max-height:440px}
+.mkb-plan.front{max-width:520px}
+.mkb-svg .ld.thin{stroke-width:.5}
+.mkb-svg .radf{fill:#9A9388;stroke:#16181B;stroke-width:.6}
 .mkb-svg .body{fill:#ECE7DD;stroke:#16181B;stroke-width:1.2}
 .mkb-svg .bay{fill:#DCD5C8;stroke:#16181B;stroke-width:.7}
 .mkb-svg .glass2{fill:#C9D4DB;stroke:#16181B;stroke-width:.6}
@@ -269,4 +272,5 @@ body.mkb-open{overflow:hidden}
 .mkb-legend .lead{fill:none;stroke-width:2.2}
 .mkb-legend .lead.red{stroke:#B91C1C}
 .mkb-legend .lead.blk{stroke:#16181B;stroke-dasharray:5 3}
-.mkb-mvt{font-weight:800;color:#8A2A06;margin:6px 0 0}
+.mkb-mvt{font-weight:800;color:#8A2A06;margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mkb-mvt .mkb-cue{margin:0}

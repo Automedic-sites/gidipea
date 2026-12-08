@@ -490,8 +490,8 @@
       if (check === 'mount') { h.textContent = 'Engine and mounts, from above'; sub.textContent = 'Front at the top'; v.innerHTML = mountFig(moving); }
       else if (check === 'belt' || check === 'pulley') { h.textContent = 'Front of the engine: drive belt'; sub.textContent = ''; v.innerHTML = beltFig(moving, id === 'chg:belt' && r && r.judge === 'out'); }
       else { h.textContent = (st.corner === 'RF' ? 'Front right' : 'Front left') + ' corner, from the front'; sub.textContent = 'Wheel off the ground'; v.innerHTML = cornerFig(moving, st.corner); }
-      if (moving && r.clunk) v.insertAdjacentHTML('beforeend', '<p class="mkb-cue" aria-hidden="true">CLUNK</p>');
-      if (moving) v.insertAdjacentHTML('beforeend', legend([['mv', 'Orange outline + “moves” tag: the part that moved']]));
+      if (moving) { var ch = I.checks[id] || I.checks['play:mount'] || {}; var nm = (I.checks['play:mount'].labels || {})[moving] || I.watchNames[moving] || moving; v.insertAdjacentHTML('beforeend', '<p class="mkb-mvt">Moves: ' + esc(cap1(nm)) + (r.clunk ? ' <span class="mkb-cue" aria-hidden="true">CLUNK</span>' : '') + '</p>'); void ch; }
+      if (moving) v.insertAdjacentHTML('beforeend', legend([['mv', 'Orange outline: the part that moved']]));
       return;
     }
     h.textContent = 'The car'; sub.textContent = '';
@@ -508,17 +508,25 @@
     b += '<rect x="' + (two ? 32 : 36) + '" y="14" width="' + (two ? 36 : 28) + '" height="26" rx="4" class="eng"/>';
     b += '<path d="M50 40 L50 98 L44 150 L44 160" class="exh"/>';
     b += '<rect x="14" y="124" width="26" height="16" rx="3" class="tank"/>';
-    b += '<text x="50" y="-3" class="lb tiny" text-anchor="middle">FRONT</text>';
-    b += '<text x="27" y="134" class="lb tiny2" text-anchor="middle">fuel tank</text>';
+    b += '<text x="104" y="-4" class="lb tiny" text-anchor="end">FRONT ▲</text>';
     var spots = test ? I.spots[test] || [] : [], leak = (r && (r.smokeAt || r.dripAt)) || [];
+    // spots all in the engine bay (cooling, intake): zoom to the front half so the numbers stay big and apart
+    var front = spots.length && spots.every(function (q) { return q.y <= 50; });
+    if (!front) b += '<text x="27" y="134" class="lb tiny2" text-anchor="middle">fuel tank</text>';
+    if (test === 'cool:inspect') b += '<rect x="16" y="2.5" width="68" height="5" rx="1.5" class="radf"/><text x="-6" y="-4" class="lb tiny2">Radiator</text><line x1="12" y1="-3" x2="20" y2="3" class="ld thin"/>';
     spots.forEach(function (s, i) {
       var hit = leak.indexOf(s.id) >= 0, found = st.lastSpot === s.id;
-      if (hit && /^smoke/.test(test)) b += '<g class="puffs' + (RM.matches ? ' static' : '') + '" transform="translate(' + s.x + ' ' + s.y + ')"><circle cx="0" cy="-7" r="4.5"/><circle cx="5" cy="-12" r="5.5"/><circle cx="-4" cy="-16" r="5"/></g>';
-      if (hit && test === 'cool:inspect') b += '<g class="drips' + (RM.matches ? ' static' : '') + '" transform="translate(' + s.x + ' ' + s.y + ')"><path d="M0 5 C-2.6 9 -2.6 11.5 0 11.5 C2.6 11.5 2.6 9 0 5 Z" class="drip"/><ellipse cx="0" cy="15" rx="4.5" ry="1.4" class="pud"/></g>';
+      // the smoke / drip is drawn on the side away from the nearest other spot, so it can only point at this one
+      var ax = 0, ay = 1;
+      if (hit) { var best = -1; for (var k = 0; k < 8; k++) { var dx = Math.cos(k * Math.PI / 4), dy = Math.sin(k * Math.PI / 4), px = s.x + dx * 9, py = s.y + dy * 9, m = 1e9;
+        spots.forEach(function (o) { if (o !== s) m = Math.min(m, Math.hypot(o.x - px, o.y - py)); }); if (m > best + 0.01) { best = m; ax = dx; ay = dy; } } }
+      var ox = (s.x + ax * 9).toFixed(1), oy = (s.y + ay * 9).toFixed(1);
+      if (hit && /^smoke/.test(test)) b += '<g class="puffs' + (RM.matches ? ' static' : '') + '" transform="translate(' + ox + ' ' + (+oy + 4) + ')"><circle cx="0" cy="-7" r="4.5"/><circle cx="5" cy="-12" r="5.5"/><circle cx="-4" cy="-16" r="5"/></g>';
+      if (hit && test === 'cool:inspect') b += '<g class="drips' + (RM.matches ? ' static' : '') + '" transform="translate(' + ox + ' ' + oy + ')"><path d="M0 -3.5 C-2.6 0.5 -2.6 3 0 3 C2.6 3 2.6 0.5 0 -3.5 Z" class="drip"/><ellipse cx="0" cy="6" rx="4.2" ry="1.3" class="pud"/></g>';
       b += '<g class="mk' + (found ? ' on' : '') + '" data-spot="' + esc(s.id) + '"><circle cx="' + s.x + '" cy="' + s.y + '" r="4.4"/><text x="' + s.x + '" y="' + (s.y + 2) + '" text-anchor="middle">' + (i + 1) + '</text></g>';
     });
     var smokeTxt = leak.length ? (test === 'cool:inspect' ? 'Coolant drips at one spot.' : 'Smoke escapes at one spot.') : '';
-    return '<div class="mkb-plan">' + svg('-12 -12 124 182', 'Plan view of the car' + (test ? ' with numbered check spots' : ''), 'Car from above, front at the top. ' + smokeTxt + ' Numbered spots match the list below.', b, 'mkb-plansvg') + '</div>';
+    return '<div class="mkb-plan' + (front ? ' front' : '') + '">' + svg(front ? '-8 -10 116 80' : '-12 -12 124 182', 'Plan view of the car' + (front ? ', front half' : '') + (test ? ' with numbered check spots' : ''), 'Car from above, front at the top. ' + smokeTxt + ' Numbered spots match the list below.', b, 'mkb-plansvg') + '</div>';
   }
   function spotKey() { return ''; }
   function bindMarkers(v, test) {
@@ -623,7 +631,6 @@
     b += L(8, 186, 'Sway bar', 'start', [42, 162]);
     b += L(120, 228, 'Sway bar link', 'end', [150, 196]);
     b += L(228, 248, 'Lower ball joint', 'end', [212, 202]);
-    if (moving) { var tag = { tire: [278, 66], hub: [238, 172], outer_tr: [192, 116], inner_tr: [100, 116], balljoint: [180, 178], link: [170, 180], outer_cv: [186, 156], inner_cv: [98, 162] }[moving]; if (tag) b += '<g class="mvtag"><rect x="' + ((m ? 360 - tag[0] : tag[0]) - 26) + '" y="' + (tag[1] - 13) + '" width="52" height="18" rx="9"/><text x="' + (m ? 360 - tag[0] : tag[0]) + '" y="' + (tag[1] + 1) + '" text-anchor="middle">moves</text></g>'; }
     return '<div class="mkb-corner">' + svg('0 0 360 256', (corner === 'RF' ? 'Front right' : 'Front left') + ' corner from the front, labelled', 'Steering rack, inner and outer tie rods, strut, knuckle, lower ball joint, sway bar and link, CV axle with inner and outer joints, hub and bearing, tyre.' + (moving ? ' The ' + moving.replace('_', ' ') + ' moves.' : ''), b) + '</div>';
   }
   function mountFig(moving) {
@@ -638,16 +645,15 @@
       b += lab(352, 160, 'Right (engine side) mount', 'end', [282, 75]);
       b += lab(150, 160, 'Rear torque strut', 'end', [208, 128]);
     } else {
-      b += '<rect x="130" y="16" width="100" height="78" rx="8" class="eng"/><rect x="152" y="94" width="56" height="58" rx="10" class="part"/>';
-      b += '<text x="180" y="58" class="lb sm" text-anchor="middle">Engine</text><text x="180" y="128" class="lb sm" text-anchor="middle">Gearbox</text>';
-      var pos2 = { mt_lh: [118, 56], mt_rh: [242, 56], mt_trans: [180, 160] };
+      b += '<rect x="140" y="16" width="80" height="78" rx="8" class="eng"/><rect x="134" y="94" width="92" height="58" rx="10" class="part"/>';
+      b += '<text x="180" y="58" class="lb sm" text-anchor="middle">Engine</text><text x="180" y="128" class="lb sm" text-anchor="middle">Transmission</text>';
+      var pos2 = { mt_lh: [126, 60], mt_rh: [234, 60], mt_trans: [180, 160] };
       ms.forEach(function (m) { var p = pos2[m.id]; b += '<g class="pt' + (moving === m.id ? ' mv' + (RM.matches ? ' still' : '') : '') + '" data-part="' + m.id + '"><rect x="' + (p[0] - 11) + '" y="' + (p[1] - 11) + '" width="22" height="22" rx="5" class="mount"/></g>'; });
-      b += lab(14, 104, 'Left engine mount', 'start', [114, 66]);
-      b += lab(346, 104, 'Right engine mount', 'end', [246, 66]);
+      b += lab(8, 30, 'Left engine mount', 'start', [124, 49]);
+      b += lab(352, 30, 'Right engine mount', 'end', [236, 49]);
       b += lab(180, 196, 'Transmission crossmember mount', 'middle', [180, 172]);
     }
-    var mv = moving && labs[moving] ? '<p class="mkb-mvt">Moves: ' + esc(labs[moving]) + '</p>' : '';
-    return '<div class="mkb-mount">' + svg('0 0 360 200', 'Engine and transmission from above with the mounts labelled', 'Front at the top. The mounts are labelled. Stand to the side, never in front, for the brake-torque test.', b) + mv + '</div>';
+    return '<div class="mkb-mount">' + svg('0 0 360 200', 'Engine and transmission from above with the mounts labelled', 'Front at the top. The mounts are labelled. Stand to the side, never in front, for the brake-torque test.', b) + '</div>';
   }
   function beltFig(moving, glazed) {
     var b = '', pul = { crank: [180, 168, 30, 'Crankshaft'], wp: [180, 70, 20, 'Water pump'], gen: [286, 52, 22, 'Generator'], idler: [92, 92, 15, 'Idler pulley'], tens: [268, 136, 15, 'Tensioner pulley'] };

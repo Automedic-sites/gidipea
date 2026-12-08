@@ -1,6 +1,6 @@
 # MECH-TESTS-01 (2026-12-07): Mech Bay browser tests. Own static server on port 8867.
 # Usage: python3 tests/test_mech_bay.py [part ...] [--shots DIR]   (prints COUNT; exits 1 on any FAIL)
-#   parts: t1 t2 t3 (one theme at all four sizes), loop, rm; none = all (about 4 min). Run parts one at a time (one port).
+#   parts: t1 t2 t3 (one theme at all four sizes), loop (or loop390 / loop1280), rm; none = all (about 4 min). One part at a time (one port).
 # Checks at 390x844 (phone), 768x1024 + 1024x1366 (iPad), 1280x900 (desktop), each in themes 1, 2 and 3:
 #   entry card on the bay screen, lobby (one labelled diagram per tool), a job of every family on the way round;
 #   every drawing: labels inside the drawing, no two labels overlapping, no leader line through another label, text >= 12 px;
@@ -152,7 +152,7 @@ try:
                     if SHOTS: shot(pg, f'{tag}-t{theme}-{name}-view.png', '.mkb-viewc'); shot(pg, f'{tag}-t{theme}-{name}-job.png')
                 ctx.close()
         # ---------------- theme 1, phone + desktop: every job kind, keyboard, full loop, shake API
-        for tag, w, h, touch in ((SIZES[0], SIZES[3]) if 'loop' in PARTS else ()):
+        for tag, w, h, touch in [z for z in (SIZES[0], SIZES[3]) if 'loop' in PARTS or 'loop' + z[0] in PARTS]:
             T = f'{tag} loop'
             ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
             pg = ctx.new_page(); pg.set_default_timeout(20000)
@@ -223,7 +223,7 @@ try:
             open_job(pg, 'SMK-PCV', 'GDP-I4P-FWD-AT'); pg.click('.mkb-test[data-test="smoke:intake"]')
             ck('reduced motion: smoke drawn static', pg.evaluate("(()=>{const g=document.querySelector('#mkb-view .puffs'); return !!g && g.classList.contains('static') && getComputedStyle(g.querySelector('circle')).animationName==='none';})()"))
             open_job(pg, 'PLY-LINK:LF', 'GDP-I4P-FWD-AT'); pg.click('.mkb-test[data-test="play:link"]'); pg.click('#mkb-shake')
-            ck('reduced motion: wobble replaced by a static double image + tag', pg.evaluate("(()=>{const p=document.querySelector('#mkb-view .pt.mv'); return !!p && p.classList.contains('still') && getComputedStyle(p).animationName==='none';})()") and 'moves' in pg.inner_text('#mkb-view'))
+            ck('reduced motion: wobble replaced by a static double image + tag', pg.evaluate("(()=>{const p=document.querySelector('#mkb-view .pt.mv'); return !!p && p.classList.contains('still') && getComputedStyle(p).animationName==='none';})()") and 'moves' in pg.inner_text('#mkb-view').lower())
             if SHOTS: shot(pg, 'rm-1024-play-link-view.png', '#mkb-view')
             open_job(pg, 'COOL-LOWER', 'GDP-I4P-FWD-AT'); pg.click('.mkb-test[data-test="cool:pressurize"]'); pg.wait_for_timeout(150)
             ck('reduced motion: gauge needle at its end value at once', pg.evaluate("document.getElementById('mkb-needle').style.transform") == f'rotate({240*0.23}deg)' or '55.2' in pg.evaluate("document.getElementById('mkb-needle').style.transform"))
